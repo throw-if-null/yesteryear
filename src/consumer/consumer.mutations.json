@@ -132,6 +132,30 @@
       "find": "commandfor=\"sheet\" command=\"show-modal\"",
       "replace": "commandfor=\"missing\" command=\"show-modal\"",
       "test": "nested-overlays"
+    },
+    {
+      "id": "lifecycle-open-popup-positioning",
+      "criterion": "lifecycle-open-close-cycles: positioning writes return to baseline",
+      "file": "src/select/select.ts",
+      "find": "    for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {\n      popup.style.removeProperty(property)\n    }",
+      "replace": "    for (const property of []) {\n      popup.style.removeProperty(property)\n    }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-pending-tooltip-timer",
+      "criterion": "lifecycle-pending-tooltip: no old timer opens a later instance",
+      "file": "src/tooltip/tooltip.ts",
+      "find": "    clearTimeout(showTimer)\n    clearTimeout(hideTimer)\n    showTimer = undefined\n",
+      "replace": "    showTimer = undefined\n",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-toast-timer",
+      "criterion": "lifecycle-toast-open-state: no timer survives destroy()",
+      "file": "src/toast/toast.ts",
+      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
+      "replace": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
+      "test": "lifecycle-page"
     }
   ]
 }

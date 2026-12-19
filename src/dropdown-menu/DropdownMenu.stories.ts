@@ -19,12 +19,12 @@ const menuMarkup = `
   <button type="button" class="y2-button" id="outside" style="margin-left: 16px">Outside</button>`
 
 // Renders the markup and creates the controller, as a consumer's script does. `open` shows the
-// popover in a microtask, once Storybook has put the root on the page.
+// popover in the next frame, once Storybook has put the root on the page.
 function renderMenu(open = false): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = menuMarkup
   createDropdownMenu(root.querySelector<HTMLButtonElement>('button')!)
-  if (open) queueMicrotask(() => root.querySelector<HTMLDivElement>('#menu')?.showPopover())
+  if (open) requestAnimationFrame(() => root.querySelector<HTMLDivElement>('#menu')?.showPopover())
   return root
 }
 

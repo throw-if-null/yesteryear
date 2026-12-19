@@ -40,6 +40,23 @@ const meta = {
 export default meta
 type Story = StoryObj
 
+// Holds the tooltip open for the visual and accessibility capture: the visual suite runs no play
+// function, so the render enhances the trigger and focuses it, which opens the tooltip instantly.
+// Its entry transition settles before the screenshot (UI-076).
+export const Open: Story = {
+  render: () => {
+    const root = document.createElement('div')
+    root.innerHTML = pinTooltip('open-tip', 'Place pin (P)')
+    const trigger = root.querySelector('button')!
+    // One frame: the tooltip is connected only after the harness has added the render's element.
+    requestAnimationFrame(() => {
+      handles.push(createTooltip(trigger, { delay: 0 }))
+      trigger.focus()
+    })
+    return root
+  },
+}
+
 export const ShowsOnHoverAndFocus: Story = {
   render: () => pinTooltip('pin-tip', 'Place pin (P)'),
   play: async ({ canvas, step }) => {

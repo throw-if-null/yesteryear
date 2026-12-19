@@ -43,8 +43,47 @@ const stories = Object.keys(storyModules).sort().flatMap(path => {
     })
 })
 
+// Stories left out of the visual matrix on purpose (UI-076): each one's pre-play render is
+// byte-identical, in every theme, to another story's, so their baselines would repeat one image
+// per theme and add no static evidence. Their behavior stays tested by their play functions in
+// `npm test`. Re-including one needs a fresh baseline from CI.
+const EXCLUDED_STORIES: Record<string, string> = {
+  'components-dropdownmenu-dismiss-returns-focus': 'identical pre-play render to components-dropdownmenu-trigger-state',
+  'components-dropdownmenu-item-runs-and-closes': 'identical pre-play render to components-dropdownmenu-trigger-state',
+  'components-dropdownmenu-keyboard-navigates': 'identical pre-play render to components-dropdownmenu-trigger-state',
+  'components-dropdownmenu-keyboard-opens': 'identical pre-play render to components-dropdownmenu-trigger-state',
+  'components-scrollarea-bounded-scroll': 'identical pre-play render to components-scrollarea-long-list',
+  'components-scrollarea-scrollbar-approved': 'identical pre-play render to components-scrollarea-long-list',
+  'components-slider-keyboard-step': 'identical pre-play render to components-slider-fill-shown',
+  'components-toast-error-stays-until-closed': 'identical pre-play render to components-toast-shows-and-closes',
+  'components-toast-two-managers': 'identical pre-play render to components-toast-shows-and-closes',
+  'components-toolbar-arrow-keys-toggles-and-tooltips': 'identical pre-play render to components-toolbar-horizontal',
+  'components-toolbar-composed-tooltip': 'identical pre-play render to components-toolbar-horizontal',
+  'components-tooltip-adjacent-opens-instantly': 'identical pre-play render to components-tooltip-group-shows-without-delay',
+  'components-tooltip-escape-hides': 'identical pre-play render to components-tooltip-describes-the-trigger',
+  'components-tooltip-shows-on-hover-and-focus': 'identical pre-play render to components-tooltip-describes-the-trigger',
+  'components-tooltip-stays-while-hovered': 'identical pre-play render to components-tooltip-describes-the-trigger',
+  'foundations-palettes-palettes-differ': 'identical pre-play render to foundations-palettes-all-palettes-and-modes',
+}
+
+// Every opening transition, popover toggle and animation finishes before the capture, so the
+// screenshot shows the settled state and repeated runs render the same pixels (UI-076). Infinite
+// animations have no end and are left running.
+async function settleAnimations() {
+  const running = document
+    .getAnimations()
+    .filter(animation => animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime))
+  await Promise.all(running.map(animation => animation.finished.catch(() => {})))
+}
+
 describe.skipIf(!inject('nativeVisualEnabled'))('native stories look as in their baselines', () => {
-  for (const story of stories) {
+  // The map is keyed by the screenshot folder form of the id; the check below fails loudly if an
+  // entry ever stops matching, instead of silently re-including its story.
+  const excluded = new Set(stories.filter(({ id }) => EXCLUDED_STORIES[id.replaceAll('--', '-')] !== undefined))
+  const entries = Object.keys(EXCLUDED_STORIES).length
+  if (excluded.size !== entries) throw new Error(`the visual exclusion list has ${entries} entries but ${excluded.size} stories matched`)
+
+  for (const story of stories.filter(story => !excluded.has(story))) {
     describe(story.id, () => {
       for (const theme of themes) {
         test(theme.name, async () => {
@@ -53,7 +92,11 @@ describe.skipIf(!inject('nativeVisualEnabled'))('native stories look as in their
           // legacy screenshots do.
           await userEvent.hover(page.elementLocator(document.documentElement), { position: { x: -1, y: -1 }, force: true })
           await story.render(theme.globals)
+          // One frame, so that a story that opens its popup after insertion (requestAnimationFrame)
+          // has done it before the capture.
+          await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
           await document.fonts.ready
+          await settleAnimations()
           // The whole <body>, so elements outside the story's root are in the screenshot.
           await expect.element(page.elementLocator(document.body)).toMatchScreenshot(`${story.id}/${theme.name}`)
         })

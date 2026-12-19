@@ -74,6 +74,19 @@ export const SelectsAndShowsLabel: Story = {
   },
 }
 
+// Holds the listbox open for the visual and accessibility capture: the visual suite runs no play
+// function, so the render opens it. The controller positions the popup and focuses the selected
+// option synchronously on open, and nothing closes it before the screenshot (UI-076).
+export const ListboxOpen: Story = {
+  render: () => {
+    const root = renderSelect(countryMarkup)
+    const trigger = root.querySelector<HTMLButtonElement>('.y2-select-trigger')!
+    // One frame: the popup is connected only after the harness has added the render's element.
+    requestAnimationFrame(() => trigger.click())
+    return root
+  },
+}
+
 // A trigger whose content shows the value itself, such as a color swatch, has no chevron.
 // Native tier: a plain <select class="y2-select"> needs no JavaScript and renders with the trigger
 // styles. The theme toolbar switches themes; no controller is created here.

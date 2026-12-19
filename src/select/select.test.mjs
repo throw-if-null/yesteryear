@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners, listenerSnapshot } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
@@ -141,6 +142,7 @@ async function openPage(browser, body, { viewport = { width: 800, height: 600 } 
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
+  await installListeners(context)
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -218,18 +220,7 @@ const html = page => page.evaluate(() => document.documentElement.outerHTML)
 
 // The event types of the listeners on each target, read through the Chrome DevTools Protocol.
 // Chromium only; elsewhere null.
-async function listeners(page, engine, expressions) {
-  if (engine !== 'chromium') return null
-  const cdp = await page.context().newCDPSession(page)
-  const result = {}
-  for (const expression of expressions) {
-    const { result: object } = await cdp.send('Runtime.evaluate', { expression })
-    const { listeners: found } = await cdp.send('DOMDebugger.getEventListeners', { objectId: object.objectId })
-    result[expression] = found.map(listener => listener.type).sort()
-  }
-  await cdp.detach()
-  return result
-}
+const listeners = (page, expressions) => listenerSnapshot(page, expressions)
 
 const listenerTargets = (trigger, popup) => [
   'window',
@@ -606,7 +597,7 @@ for (const engine of ENGINES) {
     test('controller: a second createSelect raises invalid-state, and the first keeps control', async () => {
       const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${countrySelect('menu')}</div>`)
       await create(page, '#menu-trigger')
-      const once = await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup'))
+      const once = await listeners(page, listenerTargets('menu-trigger', 'menu-popup'))
 
       const error = await create(page, '#menu-trigger', {})
       assert.deepEqual(
@@ -614,7 +605,7 @@ for (const engine of ENGINES) {
         { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'select/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup')), once)
+      assert.deepEqual(await listeners(page, listenerTargets('menu-trigger', 'menu-popup')), once)
 
       await page.evaluate(() => document.getElementById('menu-trigger').focus())
       await page.keyboard.press('Enter')
@@ -625,7 +616,7 @@ for (const engine of ENGINES) {
     test('controller: wrong markup or options raise an error and change nothing', async () => {
       const page = await openPage(browser, brokenTriggers)
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup'))
+      const initialListeners = await listeners(page, listenerTargets('menu-trigger', 'menu-popup'))
 
       const cases = [
         [null, undefined, 'select/not-a-button'],
@@ -658,7 +649,7 @@ for (const engine of ENGINES) {
         assert.ok(error.message.length > 0)
       }
       assert.equal(await html(page), initial, 'a failed call changed the markup')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('menu-trigger', 'menu-popup')), initialListeners)
 
       // None of the failed calls marked the trigger as enhanced.
       assert.equal(await create(page, '#menu-trigger'), null)
@@ -675,7 +666,7 @@ for (const engine of ENGINES) {
       assert.equal(await settledOpen(page, 'menu-popup', true), true)
       await page.keyboard.press('Escape')
       assert.equal(await settledOpen(page, 'menu-popup', false), false)
-      const initialListeners = await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup'))
+      const initialListeners = await listeners(page, listenerTargets('menu-trigger', 'menu-popup'))
 
       await create(page, '#menu-trigger')
       await page.keyboard.press('Enter')
@@ -685,7 +676,7 @@ for (const engine of ENGINES) {
 
       await destroy(page, '#menu-trigger')
       assert.equal(await settledOpen(page, 'menu-popup', false), false, 'destroy() left the listbox open')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('menu-trigger', 'menu-popup')), initialListeners)
       assert.equal(await html(page), initial, 'destroy() left an added attribute, a tabindex or a positioning write')
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('menu-trigger')).length), 0)
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('menu-popup')).length), 0)
@@ -714,9 +705,9 @@ for (const engine of ENGINES) {
 
     test('controller: importing the entry enhances nothing and adds no listener', async () => {
       const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${countrySelect('menu')}</div>`)
-      const initial = await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup'))
+      const initial = await listeners(page, listenerTargets('menu-trigger', 'menu-popup'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
-      assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup')), initial)
+      assert.deepEqual(await listeners(page, listenerTargets('menu-trigger', 'menu-popup')), initial)
       await page.context().close()
     })
 

@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners, listenerSnapshot } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
@@ -87,6 +88,7 @@ async function openPage(browser, body) {
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
+  await installListeners(context)
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -221,18 +223,7 @@ const html = page => page.evaluate(() => document.documentElement.outerHTML)
 
 // The event types of the listeners on each target, read through the Chrome DevTools Protocol.
 // Chromium only; elsewhere null.
-async function listeners(page, engine, expressions) {
-  if (engine !== 'chromium') return null
-  const cdp = await page.context().newCDPSession(page)
-  const result = {}
-  for (const expression of expressions) {
-    const { result: object } = await cdp.send('Runtime.evaluate', { expression })
-    const { listeners: found } = await cdp.send('DOMDebugger.getEventListeners', { objectId: object.objectId })
-    result[expression] = found.map(listener => listener.type).sort()
-  }
-  await cdp.detach()
-  return result
-}
+const listeners = (page, expressions) => listenerSnapshot(page, expressions)
 
 const listenerTargets = (trigger, tooltip) => [
   'window',
@@ -538,16 +529,16 @@ for (const engine of ENGINES) {
 
     test('controller: importing the entry enhances nothing and adds no listener', async () => {
       const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}</div>`)
-      const initial = await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip'))
+      const initial = await listeners(page, listenerTargets('tooltip-trigger', 'tooltip'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
-      assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), initial)
+      assert.deepEqual(await listeners(page, listenerTargets('tooltip-trigger', 'tooltip')), initial)
       await page.context().close()
     })
 
     test('controller: a second createTooltip raises invalid-state, and the first keeps control', async () => {
       const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}</div>`)
       await create(page, '#tooltip-trigger')
-      const once = await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip'))
+      const once = await listeners(page, listenerTargets('tooltip-trigger', 'tooltip'))
 
       const error = await create(page, '#tooltip-trigger', {})
       assert.deepEqual(
@@ -555,7 +546,7 @@ for (const engine of ENGINES) {
         { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'tooltip/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), once)
+      assert.deepEqual(await listeners(page, listenerTargets('tooltip-trigger', 'tooltip')), once)
 
       await page.keyboard.press('Tab')
       assert.equal(await settledOpen(page, 'tooltip', true), true)
@@ -565,7 +556,7 @@ for (const engine of ENGINES) {
     test('controller: wrong markup or options raise an error and change nothing', async () => {
       const page = await openPage(browser, brokenTriggers)
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip'))
+      const initialListeners = await listeners(page, listenerTargets('tooltip-trigger', 'tooltip'))
 
       const cases = [
         [null, undefined, 'tooltip/not-a-button'],
@@ -594,7 +585,7 @@ for (const engine of ENGINES) {
         assert.ok(error.message.length > 0)
       }
       assert.equal(await html(page), initial, 'a failed call changed the markup')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('tooltip-trigger', 'tooltip')), initialListeners)
 
       // None of the failed calls marked the trigger as enhanced.
       assert.equal(await create(page, '#tooltip-trigger'), null)
@@ -611,7 +602,7 @@ for (const engine of ENGINES) {
       await page.mouse.move(700, 550)
       assert.equal(await settledOpen(page, 'tooltip', false), false)
       await destroy(page, '#tooltip-trigger')
-      const initialListeners = await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip'))
+      const initialListeners = await listeners(page, listenerTargets('tooltip-trigger', 'tooltip'))
 
       // A pending show timer must not survive destroy(): hover and destroy before the delay ends.
       await create(page, '#tooltip-trigger', { delay: 500 })
@@ -619,7 +610,7 @@ for (const engine of ENGINES) {
       await destroy(page, '#tooltip-trigger')
       await page.waitForTimeout(600)
       assert.equal(await isOpen(page, 'tooltip'), false, 'a show timer outlived destroy()')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('tooltip-trigger', 'tooltip')), initialListeners)
       assert.equal(await html(page), initial, 'destroy() left an added attribute or a positioning write')
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('tooltip-trigger')).length), 0)
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('tooltip')).length), 0)
@@ -630,7 +621,7 @@ for (const engine of ENGINES) {
       assert.equal(await settledOpen(page, 'tooltip', true), true)
       await destroy(page, '#tooltip-trigger')
       assert.equal(await settledOpen(page, 'tooltip', false), false, 'destroy() left the tooltip open')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('tooltip-trigger', 'tooltip')), initialListeners)
       assert.equal(await html(page), initial)
 
       // A second destroy() does nothing, and the markup stays clean for a new controller.

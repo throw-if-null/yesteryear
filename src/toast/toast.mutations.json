@@ -540,6 +540,14 @@
       "find": "    announcement.remove()",
       "replace": "    void announcement",
       "test": "destroy-supplied"
+    },
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-import-neutral: importing the entry adds no listener",
+      "file": "src/toast/toast.ts",
+      "find": "const DEFAULT_LIMIT = 3\n",
+      "replace": "const DEFAULT_LIMIT = 3\ndocument.addEventListener('y2:import-probe', () => {})\n",
+      "test": "import"
     }
   ]
 }

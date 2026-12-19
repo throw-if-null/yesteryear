@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners, listenerSnapshot } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
@@ -44,6 +45,7 @@ async function openPage(browser, body, { duration } = {}) {
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
+  await installListeners(context)
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -114,18 +116,7 @@ const tokenColor = (page, token) => page.evaluate(token => {
 
 // The event types of the listeners on each target, read through the Chrome DevTools Protocol.
 // Chromium only; elsewhere null.
-async function listeners(page, engine, targets) {
-  if (engine !== 'chromium') return null
-  const cdp = await page.context().newCDPSession(page)
-  const result = {}
-  for (const expression of targets) {
-    const { result: object } = await cdp.send('Runtime.evaluate', { expression })
-    const { listeners: found } = await cdp.send('DOMDebugger.getEventListeners', { objectId: object.objectId })
-    result[expression] = found.map(listener => listener.type).sort()
-  }
-  await cdp.detach()
-  return result
-}
+const listeners = (page, expressions) => listenerSnapshot(page, expressions)
 
 // Waits until `check` holds, up to `timeout`, and returns whether it held.
 async function eventually(page, check, timeout = 2000) {
@@ -686,12 +677,12 @@ for (const engine of ENGINES) {
     test('import: importing the entry creates no viewport, adds no listener and raises nothing', async () => {
       const page = await openPage(browser)
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, ['window', 'document'])
+      const initialListeners = await listeners(page, ['window', 'document'])
       const pageErrors = []
       page.on('pageerror', error => pageErrors.push(error.message))
       await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.equal(await html(page), initial, 'importing the entry created a viewport')
-      if (initialListeners !== null) assert.deepEqual(await listeners(page, engine, ['window', 'document']), initialListeners)
+      assert.deepEqual(await listeners(page, ['window', 'document']), initialListeners)
       assert.deepEqual(pageErrors, [])
       await page.context().close()
     })

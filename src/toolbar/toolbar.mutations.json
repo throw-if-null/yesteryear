@@ -12,6 +12,7 @@
     "node-duplicate": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: a second createToolbar" },
     "node-invalid": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: wrong markup" },
     "node-destroy": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: destroy" },
+    "node-import-neutral": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: importing the entry enhances nothing" },
     "node-import-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
     "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" }
   },
@@ -143,6 +144,14 @@
       "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
       "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nconsole.log('toolbar')\n",
       "test": "node-import-handler"
+    },
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-import-neutral: importing the entry adds no listener",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\ndocument.querySelector('[role=\"toolbar\"]')?.addEventListener('y2:import-probe', () => {})\n",
+      "test": "node-import-neutral"
     }
   ]
 }

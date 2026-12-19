@@ -862,6 +862,14 @@
       "find": ".y2-__select-input {",
       "replace": ".y2-select-input {",
       "test": "class-contract"
+    },
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-engine-neutral: every controller-added listener is observed and removed",
+      "file": "src/listeners.test-support.mjs",
+      "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
+      "replace": "add.call(signal, 'abort', () => {}, { once: true })",
+      "test": "node-destroy"
     }
   ]
 }

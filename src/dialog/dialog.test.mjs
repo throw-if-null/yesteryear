@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners, listenerSnapshot } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
@@ -97,6 +98,7 @@ async function openPage(browser, body, { invokerCommands = false, duration } = {
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
+  await installListeners(context)
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -140,8 +142,8 @@ const html = page => page.evaluate(() => document.documentElement.outerHTML)
 
 // The event types of the listeners on each target, read through the Chrome DevTools Protocol.
 // Chromium only; elsewhere null.
-async function listeners(page, engine, expressions) {
-  if (engine !== 'chromium') return null
+const listeners = (page, expressions) => listenerSnapshot(page, expressions)
+async function cdpListeners(page, expressions) {
   const cdp = await page.context().newCDPSession(page)
   const result = {}
   for (const expression of expressions) {
@@ -334,12 +336,48 @@ for (const engine of ENGINES) {
 
     test('controller: importing the entry enhances no dialog and adds no listener', async () => {
       const page = await openPage(browser, loginDialog('login'))
-      const initial = await listeners(page, engine, listenerTargets('login'))
+      const initial = await listeners(page, listenerTargets('login'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
-      assert.deepEqual(await listeners(page, engine, listenerTargets('login')), initial)
+      assert.deepEqual(await listeners(page, listenerTargets('login')), initial)
 
       await page.getByRole('button', { name: 'Open login' }).click()
       assert.equal(await isOpen(page, 'login', true), false)
+      await page.context().close()
+    })
+
+    // The in-page registry is the cross-engine evidence; the DevTools Protocol view is the
+    // optional extra, and it exists in Chromium only. Unavailable inspection is an explicit
+    // skip, never a pass on a null comparison (UI-073).
+    test('listeners-engine-neutral: the registry observes the controller\'s listeners, and destroy() removes them, in every engine', async () => {
+      const page = await openPage(browser, loginDialog('login'))
+      const targets = listenerTargets('login')
+      const before = await listeners(page, targets)
+      await create(page, '#login')
+      const during = await listeners(page, targets)
+      // The evidence is real: the controller's listeners are recorded, not an empty set.
+      const trigger = targets[3]
+      assert.ok(during[trigger].length > 0, `the registry observed no listener on the trigger (${engine})`)
+      await destroy(page, '#login')
+      assert.deepEqual(await listeners(page, targets), before, 'destroy() left a listener behind')
+      await page.context().close()
+    })
+
+    test('listeners-cdp-agrees: the in-page registry and the Chromium CDP view agree, and destroy restores the initial set', async t => {
+      if (engine !== 'chromium') {
+        t.skip(`CDP listener inspection is Chromium-only (${engine}); the in-page registry is the cross-engine evidence`)
+        return
+      }
+      const page = await openPage(browser, loginDialog('login'))
+      const targets = listenerTargets('login')
+      const before = await listeners(page, targets)
+      await create(page, '#login')
+      const registry = await listeners(page, targets)
+      const cdp = await cdpListeners(page, targets)
+      for (const target of targets) {
+        assert.deepEqual(registry[target], cdp[target], target)
+      }
+      await destroy(page, '#login')
+      assert.deepEqual(await listeners(page, targets), before, 'destroy() left a listener behind')
       await page.context().close()
     })
 
@@ -502,7 +540,7 @@ for (const engine of ENGINES) {
     test('controller: a second createDialog on the same dialog raises invalid-state', async () => {
       const page = await openPage(browser, loginDialog('login'))
       await create(page, '#login')
-      const once = await listeners(page, engine, listenerTargets('login'))
+      const once = await listeners(page, listenerTargets('login'))
 
       const error = await create(page, '#login', {})
       assert.deepEqual(
@@ -510,7 +548,7 @@ for (const engine of ENGINES) {
         { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'dialog/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('login')), once)
+      assert.deepEqual(await listeners(page, listenerTargets('login')), once)
 
       // The first controller keeps working.
       await page.getByRole('button', { name: 'Open login' }).click()
@@ -523,7 +561,7 @@ for (const engine of ENGINES) {
     test('controller: wrong markup or options raise an error and change nothing', async () => {
       const page = await openPage(browser, loginDialog('login'))
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('login'))
+      const initialListeners = await listeners(page, listenerTargets('login'))
 
       for (const selector of [null, '.y2-dialog-description', '[commandfor="login"]']) {
         const error = await create(page, selector)
@@ -544,7 +582,7 @@ for (const engine of ENGINES) {
         assert.ok(error.message.length > 0)
       }
       assert.equal(await html(page), initial)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('login')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('login')), initialListeners)
 
       // None of the failed calls marked the dialog as enhanced.
       assert.equal(await create(page, '#login'), null)
@@ -554,12 +592,12 @@ for (const engine of ENGINES) {
     test('controller: destroy() removes what the controller added, and the dialog can be enhanced again', async () => {
       const page = await openPage(browser, loginDialog('login'))
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('login'))
+      const initialListeners = await listeners(page, listenerTargets('login'))
 
       await create(page, '#login')
       assert.equal(await html(page), initial, 'the controller added an attribute or an element')
       await destroy(page, '#login')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('login')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('login')), initialListeners)
       assert.equal(await html(page), initial)
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('login')).length), 0)
 

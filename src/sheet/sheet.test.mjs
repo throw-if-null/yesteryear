@@ -16,6 +16,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners, listenerSnapshot } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
@@ -84,6 +85,7 @@ async function openPage(browser, body, { duration } = {}) {
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
+  await installListeners(context)
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -128,18 +130,7 @@ const html = page => page.evaluate(() => document.documentElement.outerHTML)
 
 // The event types of the listeners on each target, read through the Chrome DevTools Protocol.
 // Chromium only; elsewhere null.
-async function listeners(page, engine, expressions) {
-  if (engine !== 'chromium') return null
-  const cdp = await page.context().newCDPSession(page)
-  const result = {}
-  for (const expression of expressions) {
-    const { result: object } = await cdp.send('Runtime.evaluate', { expression })
-    const { listeners: found } = await cdp.send('DOMDebugger.getEventListeners', { objectId: object.objectId })
-    result[expression] = found.map(listener => listener.type).sort()
-  }
-  await cdp.detach()
-  return result
-}
+const listeners = (page, expressions) => listenerSnapshot(page, expressions)
 
 const listenerTargets = id => ['window', 'document', `document.getElementById('${id}')`, `document.querySelector('[commandfor="${id}"]')`]
 
@@ -380,7 +371,7 @@ for (const engine of ENGINES) {
     test('controller: a second createSheet on the same sheet raises invalid-state', async () => {
       const page = await openPage(browser, settingsSheet('sheet-dup', 'right'))
       await create(page, '#sheet-dup')
-      const once = await listeners(page, engine, listenerTargets('sheet-dup'))
+      const once = await listeners(page, listenerTargets('sheet-dup'))
 
       const error = await create(page, '#sheet-dup', {})
       assert.deepEqual(
@@ -388,7 +379,7 @@ for (const engine of ENGINES) {
         { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'sheet/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('sheet-dup')), once)
+      assert.deepEqual(await listeners(page, listenerTargets('sheet-dup')), once)
 
       // The first controller keeps working.
       await page.getByRole('button', { name: 'Open sheet-dup' }).click()
@@ -401,7 +392,7 @@ for (const engine of ENGINES) {
     test('controller: wrong markup or options raise an error and change nothing', async () => {
       const page = await openPage(browser, settingsSheet('sheet-invalid', 'right'))
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('sheet-invalid'))
+      const initialListeners = await listeners(page, listenerTargets('sheet-invalid'))
 
       for (const selector of [null, '.y2-sheet-description', '[commandfor="sheet-invalid"]']) {
         const error = await create(page, selector)
@@ -422,7 +413,7 @@ for (const engine of ENGINES) {
         assert.ok(error.message.length > 0)
       }
       assert.equal(await html(page), initial)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('sheet-invalid')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('sheet-invalid')), initialListeners)
 
       // None of the failed calls marked the sheet as enhanced.
       assert.equal(await create(page, '#sheet-invalid'), null)
@@ -432,12 +423,12 @@ for (const engine of ENGINES) {
     test('controller: destroy() removes what the controller added, and the sheet can be enhanced again', async () => {
       const page = await openPage(browser, settingsSheet('sheet-destroy', 'right'))
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('sheet-destroy'))
+      const initialListeners = await listeners(page, listenerTargets('sheet-destroy'))
 
       await create(page, '#sheet-destroy')
       assert.equal(await html(page), initial, 'the controller added an attribute or an element')
       await destroy(page, '#sheet-destroy')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('sheet-destroy')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('sheet-destroy')), initialListeners)
       assert.equal(await html(page), initial)
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('sheet-destroy')).length), 0)
 
@@ -470,9 +461,9 @@ for (const engine of ENGINES) {
 
     test('controller: importing the entry enhances no sheet and adds no listener', async () => {
       const page = await openPage(browser, settingsSheet('sheet-import', 'right'))
-      const initial = await listeners(page, engine, listenerTargets('sheet-import'))
+      const initial = await listeners(page, listenerTargets('sheet-import'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
-      assert.deepEqual(await listeners(page, engine, listenerTargets('sheet-import')), initial)
+      assert.deepEqual(await listeners(page, listenerTargets('sheet-import')), initial)
 
       await page.getByRole('button', { name: 'Open sheet-import' }).click()
       assert.equal(await isOpen(page, 'sheet-import', true), false)

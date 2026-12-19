@@ -292,6 +292,14 @@
       "find": "dialog.y2-sheet {\n  height: auto;",
       "replace": "dialog.y2-sheet {",
       "test": "sides"
+    },
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-engine-neutral: every controller-added listener is observed and removed",
+      "file": "src/listeners.test-support.mjs",
+      "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
+      "replace": "add.call(signal, 'abort', () => {}, { once: true })",
+      "test": "destroy"
     }
   ]
 }

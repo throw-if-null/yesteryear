@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners, listenerSnapshot } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
@@ -81,6 +82,7 @@ async function openPage(browser, body, { invokerCommands = false } = {}) {
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
+  await installListeners(context)
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -131,18 +133,7 @@ const html = page => page.evaluate(() => document.documentElement.outerHTML)
 
 // The event types of the listeners on each target, read through the Chrome DevTools Protocol.
 // Chromium only; elsewhere null.
-async function listeners(page, engine, expressions) {
-  if (engine !== 'chromium') return null
-  const cdp = await page.context().newCDPSession(page)
-  const result = {}
-  for (const expression of expressions) {
-    const { result: object } = await cdp.send('Runtime.evaluate', { expression })
-    const { listeners: found } = await cdp.send('DOMDebugger.getEventListeners', { objectId: object.objectId })
-    result[expression] = found.map(listener => listener.type).sort()
-  }
-  await cdp.detach()
-  return result
-}
+const listeners = (page, expressions) => listenerSnapshot(page, expressions)
 
 const listenerTargets = id => ['window', 'document', `document.getElementById('${id}')`, `document.querySelector('[commandfor="${id}"]')`]
 
@@ -294,9 +285,9 @@ for (const engine of ENGINES) {
 
     test('controller: importing the entry enhances no dialog and adds no listener', async () => {
       const page = await openPage(browser, deleteDialog('item'))
-      const initial = await listeners(page, engine, listenerTargets('item'))
+      const initial = await listeners(page, listenerTargets('item'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
-      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), initial)
+      assert.deepEqual(await listeners(page, listenerTargets('item')), initial)
 
       await page.getByRole('button', { name: 'Open item' }).click()
       assert.equal(await isOpen(page, 'item', true), false)
@@ -344,7 +335,7 @@ for (const engine of ENGINES) {
     test('controller: a second createAlertDialog on the same dialog raises invalid-state', async () => {
       const page = await openPage(browser, deleteDialog('item'))
       await create(page, '#item')
-      const once = await listeners(page, engine, listenerTargets('item'))
+      const once = await listeners(page, listenerTargets('item'))
 
       const error = await create(page, '#item')
       assert.deepEqual(
@@ -352,7 +343,7 @@ for (const engine of ENGINES) {
         { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'alert-dialog/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), once)
+      assert.deepEqual(await listeners(page, listenerTargets('item')), once)
 
       // The first controller keeps working.
       await page.getByRole('button', { name: 'Open item' }).click()
@@ -365,7 +356,7 @@ for (const engine of ENGINES) {
     test('controller: wrong markup raises an error and changes nothing', async () => {
       const page = await openPage(browser, deleteDialog('item') + plainDialog)
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('item'))
+      const initialListeners = await listeners(page, listenerTargets('item'))
 
       for (const selector of [null, '.y2-alert-dialog-description']) {
         const error = await create(page, selector)
@@ -384,7 +375,7 @@ for (const engine of ENGINES) {
       assert.ok(error.message.length > 0)
 
       assert.equal(await html(page), initial)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('item')), initialListeners)
 
       // None of the failed calls marked the dialog as enhanced.
       assert.equal(await create(page, '#item'), null)
@@ -394,12 +385,12 @@ for (const engine of ENGINES) {
     test('controller: destroy() removes what the controller added, and the dialog can be enhanced again', async () => {
       const page = await openPage(browser, deleteDialog('item'))
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('item'))
+      const initialListeners = await listeners(page, listenerTargets('item'))
 
       await create(page, '#item')
       assert.equal(await html(page), initial, 'the controller added an attribute or an element')
       await destroy(page, '#item')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), initialListeners)
+      assert.deepEqual(await listeners(page, listenerTargets('item')), initialListeners)
       assert.equal(await html(page), initial)
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('item')).length), 0)
 

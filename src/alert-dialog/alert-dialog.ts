@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface AlertDialogHandle {
@@ -36,6 +37,10 @@ export interface AlertDialogHandle {
  * The controller adds no attribute, dispatches no `y2:` event and adds no listener outside the
  * dialog and its trigger buttons. The dialog's `close` and `cancel` events report what happened.
  *
+ * The dialog and its trigger buttons may be in any same-origin document or shadow root. Another
+ * realm raises `invalid-markup` `yesteryear/unsupported-realm` (D-42). The triggers are found
+ * once: after creation, add one by `destroy()` and a new `createAlertDialog` call.
+ *
  * Raises a `YesteryearError`, before it changes anything:
  * - `invalid-markup`, `alert-dialog/not-a-dialog`: `dialog` is not a `<dialog>` element.
  * - `invalid-markup`, `alert-dialog/not-an-alert-dialog`: `dialog` has no `role="alertdialog"`.
@@ -46,6 +51,7 @@ export function createAlertDialog(dialog: HTMLDialogElement): AlertDialogHandle 
   if (Object.prototype.toString.call(dialog) !== '[object HTMLDialogElement]') {
     throw new YesteryearError('invalid-markup', 'alert-dialog/not-a-dialog', 'createAlertDialog needs a <dialog> element.')
   }
+  controllerRealm(dialog)
   if (dialog.getAttribute('role') !== 'alertdialog') {
     throw new YesteryearError('invalid-markup', 'alert-dialog/not-an-alert-dialog', 'The <dialog> of createAlertDialog needs role="alertdialog".')
   }

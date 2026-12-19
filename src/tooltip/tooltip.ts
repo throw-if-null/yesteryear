@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement, PopupPosition } from '../positioning/positioning.js'
@@ -119,6 +120,11 @@ export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGr
  * `close-request` for a close it does not perform, and a tooltip's show and hide are neither — a
  * visual description has no state a caller reads back and every close is the controller's own.
  *
+ * The trigger may be in any same-origin document or shadow root: the controller listens on that
+ * document and the tooltip is positioned in that window. Another realm raises `invalid-markup`
+ * `yesteryear/unsupported-realm` (D-42). The tooltip is resolved once: after creation, change the
+ * trigger's description or the tooltip's content by `destroy()` and a new `createTooltip` call.
+ *
  * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `tooltip/not-a-button`: `trigger` is not a `<button>`.
@@ -135,6 +141,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
     throw new YesteryearError('invalid-markup', 'tooltip/not-a-button', 'createTooltip needs a <button> element as the trigger.')
   }
+  const { document, window } = controllerRealm(trigger)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'The options of createTooltip must be an object.')
   }
@@ -159,8 +166,8 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
     throw new YesteryearError('invalid-markup', 'tooltip/not-a-trigger', 'A tooltip trigger needs an aria-describedby that names the tooltip.')
   }
   const root = trigger.getRootNode()
-  // A document and a shadow root have getElementById; a tree that is not in the page yet, such as a
-  // template the consumer fills before inserting, has only querySelector.
+  // A document and a shadow root have getElementById; a detached tree the consumer fills before
+  // inserting has only querySelector.
   const byId = (id: string) =>
     'getElementById' in root
       ? (root as Document | ShadowRoot).getElementById(id)
@@ -180,8 +187,8 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   // The listeners a controller holds only while its tooltip is open (D-08).
   let openListeners: AbortController | null = null
   let positioning: PopupPosition | null = null
-  let showTimer: ReturnType<typeof setTimeout> | undefined
-  let hideTimer: ReturnType<typeof setTimeout> | undefined
+  let showTimer: number | undefined
+  let hideTimer: number | undefined
 
   const isOpen = () => tooltipElement.matches(':popover-open')
 
@@ -200,7 +207,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   }
 
   const openNow = () => {
-    clearTimeout(showTimer)
+    window.clearTimeout(showTimer)
     showTimer = undefined
     if (isOpen()) return
     tooltipElement.showPopover()
@@ -210,7 +217,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   }
 
   const closeNow = () => {
-    clearTimeout(hideTimer)
+    window.clearTimeout(hideTimer)
     hideTimer = undefined
     if (!isOpen()) return
     tooltipElement.hidePopover()
@@ -224,30 +231,30 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   // Opens without the delay: on keyboard focus, or while another tooltip of the same group is
   // shown, which is what a group is for.
   const show = (how: 'hover' | 'focus') => {
-    clearTimeout(hideTimer)
+    window.clearTimeout(hideTimer)
     hideTimer = undefined
     if (isOpen()) {
       if (groupRecord !== null) groupRecord[GROUP_CURRENT] = token
       return
     }
-    clearTimeout(showTimer)
+    window.clearTimeout(showTimer)
     const instant = how === 'focus'
       || (groupRecord !== null && groupRecord[GROUP_CURRENT] !== null && groupRecord[GROUP_CURRENT] !== token)
     if (instant) openNow()
-    else showTimer = setTimeout(openNow, openDelay)
+    else showTimer = window.setTimeout(openNow, openDelay)
   }
 
   // Closes after the close delay, so that a pointer on its way from the trigger to the tooltip or
   // back, and a focus that returns, find it open.
   const scheduleHide = () => {
-    clearTimeout(hideTimer)
-    hideTimer = setTimeout(closeNow, closeLinger)
+    window.clearTimeout(hideTimer)
+    hideTimer = window.setTimeout(closeNow, closeLinger)
   }
 
   const lifecycle = createControllerLifecycle(trigger, 'tooltip', () => {
     // A timer the controller scheduled must not survive it.
-    clearTimeout(showTimer)
-    clearTimeout(hideTimer)
+    window.clearTimeout(showTimer)
+    window.clearTimeout(hideTimer)
     showTimer = undefined
     hideTimer = undefined
     closeNow()
@@ -292,7 +299,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   }, { signal })
   tooltipElement.addEventListener('pointerenter', event => {
     if (event.pointerType !== 'touch') {
-      clearTimeout(hideTimer)
+      window.clearTimeout(hideTimer)
       hideTimer = undefined
     }
   }, { signal })

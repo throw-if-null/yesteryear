@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface DialogOptions {
@@ -27,6 +28,10 @@ export interface DialogHandle {
  * `<form method="dialog">`. The controller adds no attribute, dispatches no event and adds no
  * listener outside the dialog and its trigger buttons.
  *
+ * The dialog and its trigger buttons may be in any same-origin document or shadow root. Another
+ * realm raises `invalid-markup` `yesteryear/unsupported-realm` (D-42). The triggers are found
+ * once: after creation, add one by `destroy()` and a new `createDialog` call.
+ *
  * Raises a `YesteryearError`, before it changes anything:
  * - `invalid-markup`, `dialog/not-a-dialog`: `dialog` is not a `<dialog>` element.
  * - `invalid-argument`, `dialog/invalid-option`: `options` is not an object, or
@@ -38,6 +43,7 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
   if (Object.prototype.toString.call(dialog) !== '[object HTMLDialogElement]') {
     throw new YesteryearError('invalid-markup', 'dialog/not-a-dialog', 'createDialog needs a <dialog> element.')
   }
+  controllerRealm(dialog)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'dialog/invalid-option', 'The options of createDialog must be an object.')
   }

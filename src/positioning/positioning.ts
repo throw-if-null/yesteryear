@@ -1,3 +1,5 @@
+import { controllerRealm } from '../realm/realm.js'
+
 /**
  * Popup positioning for the menu, the custom select and the tooltip — the crosscut of
  * [DECISIONS.md](../../docs/decisions/D-28-popup-positioning-local-module.md) D-28. It implements
@@ -52,6 +54,9 @@ const PADDING = 8
 // FALLBACK(anchor-positioning): Baseline 2026; this module places the popup at the D-02 floor.
 export function positionPopup(anchor: Element, popup: HTMLElement, options: PositionPopupOptions): PopupPosition {
   const { placement, sideOffset } = options
+  // The anchor's realm, so the viewport is the one the popup is laid out in and the listeners see
+  // its scrolls and resizes, not those of the page that runs the module.
+  const { document, window } = controllerRealm(anchor)
   const listeners = new AbortController()
 
   const apply = () => {

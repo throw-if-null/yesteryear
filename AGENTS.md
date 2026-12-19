@@ -15,6 +15,9 @@ Layout:
   `dist/` with `node --test`. Every controller follows `docs/controller-lifecycle.md`.
   `docs/native-contract.md` holds the markup contract and the template of a family's documentation.
 - `src/yesteryear-error/`: the crosscut `YesteryearError`, the error model (`DECISIONS.md` D-07).
+- `src/realm/`: the crosscut that resolves and validates the document and window of the element a
+  controller controls, so a controller works in a same-origin iframe or shadow root and rejects any
+  other realm (`DECISIONS.md` D-42).
 - `src/controller-lifecycle/`, `src/positioning/`: internal crosscuts. The lifecycle owns the
   one-controller mark, the listener group, the destroyed guard and idempotent `destroy()`; the
   positioning module places popups for the menu, select and tooltip.

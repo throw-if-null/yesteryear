@@ -22,6 +22,14 @@ const { createToggle, YesteryearError } = await import(new URL('../../dist/index
 // listeners. `listeners` lists the types of the listeners added and not removed yet, either by
 // removeEventListener or by the AbortSignal they were added with. A controller that uses any other
 // part of an element fails on this stand-in.
+//
+// Node has no document, so the stand-in reports one: a minimal realm whose window is this
+// process's global object, which holds the `CustomEvent` the controller dispatches. A controller
+// accepts it because its document has an accessible window (D-42).
+const standInDocument = { defaultView: null }
+const standInWindow = { document: standInDocument, CustomEvent: globalThis.CustomEvent }
+standInDocument.defaultView = standInWindow
+
 class FakeElement extends EventTarget {
   #localName
   #attributes
@@ -35,6 +43,10 @@ class FakeElement extends EventTarget {
 
   get localName() {
     return this.#localName
+  }
+
+  get ownerDocument() {
+    return standInDocument
   }
 
   getAttribute(name) {

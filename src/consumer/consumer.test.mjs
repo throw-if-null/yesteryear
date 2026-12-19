@@ -84,7 +84,7 @@ const servedModules = harness => harness.requests
 // The native module folder of each served JS path: the controller family, or a shared crosscut.
 const moduleFamilies = paths => [...new Set(paths.map(path => path.slice(MOUNT.length).split('/')[0]))]
 
-const SHARED_MODULES = new Set(['controller-lifecycle', 'yesteryear-error', 'positioning', 'themes'])
+const SHARED_MODULES = new Set(['controller-lifecycle', 'yesteryear-error', 'positioning', 'realm', 'themes'])
 
 // One page per controller family. `ready` is the mark the page sets after it initialized the
 // controller; `smoke` drives the family once; `withoutScripts` asserts the documented fallback.

@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** The `detail` of the `y2:toggle-group-change` event. */
@@ -41,6 +42,11 @@ export interface ToggleGroupHandle {
  * `aria-pressed` and then dispatches `y2:toggle-group-change` on the group. The event bubbles, is
  * not cancelable and is not composed. A disabled toggle receives no click.
  *
+ * The group may be in any same-origin document or shadow root. Another realm raises
+ * `invalid-markup` `yesteryear/unsupported-realm` (D-42). The toggles are read once: after
+ * creation, add or remove a toggle, or change its value, pressed state or disabled state, by
+ * `destroy()` and a new `createToggleGroup` call.
+ *
  * Raises a `YesteryearError` and leaves the group as it was:
  *
  * - `invalid-markup` `toggle-group/not-a-group`: `root` has no `role="group"`.
@@ -59,6 +65,7 @@ export function createToggleGroup(root: Element, options: ToggleGroupOptions = {
   if ((root as Element | null | undefined)?.getAttribute('role') !== 'group') {
     throw new YesteryearError('invalid-markup', 'toggle-group/not-a-group', 'createToggleGroup needs an element with role="group".')
   }
+  controllerRealm(root)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'toggle-group/invalid-option', 'The options of createToggleGroup must be an object.')
   }

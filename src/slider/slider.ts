@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** Controls one slider. `createSlider` returns it. */
@@ -41,6 +42,9 @@ function fillPercentage(input: HTMLInputElement): string {
  * adds one listener, on the input itself: the keyboard, the pointer, the form and the
  * accessibility behavior are the browser's own.
  *
+ * The range may be in any same-origin document or shadow root. Another realm raises
+ * `invalid-markup` `yesteryear/unsupported-realm` (D-42).
+ *
  * Raises a `YesteryearError` and leaves the range as it was:
  *
  * - `invalid-markup` `slider/not-a-range`: `root` is not an `<input type="range">`.
@@ -53,6 +57,7 @@ export function createSlider(root: Element): SliderHandle {
     throw new YesteryearError('invalid-markup', 'slider/not-a-range', 'createSlider needs an <input type="range"> element.')
   }
   const input = root as HTMLInputElement
+  controllerRealm(input)
   const lifecycle = createControllerLifecycle(input, 'slider', () => {
     input.style.removeProperty('--y2-slider-sync')
   })

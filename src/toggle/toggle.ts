@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** The `detail` of the `y2:toggle-change` event. */
@@ -36,6 +37,11 @@ export interface ToggleHandle {
  * composed. A disabled button receives no click. The controller adds no attribute, and it writes
  * `aria-pressed` until `destroy()`.
  *
+ * The button may be in any same-origin document or shadow root. Another realm raises
+ * `invalid-markup` `yesteryear/unsupported-realm` (D-42). The controller reads the markup once:
+ * after creation, change the button, its label or its disabled state by `destroy()` and a new
+ * `createToggle` call.
+ *
  * Raises a `YesteryearError` and leaves the element as it was:
  *
  * - `invalid-markup` `toggle/not-a-button`: `root` is not a `<button>`.
@@ -49,6 +55,7 @@ export function createToggle(root: Element): ToggleHandle {
   if ((root as Element | null | undefined)?.localName !== 'button') {
     throw new YesteryearError('invalid-markup', 'toggle/not-a-button', 'createToggle needs a <button> element.')
   }
+  controllerRealm(root)
   const initial = root.getAttribute('aria-pressed')
   if (initial !== 'true' && initial !== 'false') {
     throw new YesteryearError('invalid-markup', 'toggle/invalid-pressed', 'A toggle needs aria-pressed="true" or aria-pressed="false".')

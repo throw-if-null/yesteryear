@@ -635,5 +635,33 @@ for (const engine of ENGINES) {
       assert.equal(await settledOpen(page, 'tooltip', true), true)
       await page.context().close()
     })
+
+    test('detached: a trigger and tooltip in a detached tree owned by the document resolve before insertion', async () => {
+      const page = await openPage(browser, '<div id="target"></div>')
+      const result = await page.evaluate(async () => {
+        const { createTooltip, YesteryearError } = await import('/index.js')
+        // A detached tree whose ownerDocument is the page's document, as a container the
+        // consumer fills with innerHTML before inserting it. (Template content belongs to an
+        // inert document without a window, which the realm contract rejects: insert it first.)
+        const holder = document.createElement('div')
+        holder.innerHTML = `
+          <button type="button" class="y2-button" aria-describedby="detached-tooltip" id="detached-trigger">Place pin</button>
+          <div id="detached-tooltip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>`
+        // The tree is not in the page yet: its root is the detached holder, which has no
+        // getElementById, so the controller must resolve the id with querySelector.
+        const trigger = holder.querySelector('#detached-trigger')
+        try {
+          window.detachedHandle = createTooltip(trigger)
+        } catch (error) {
+          return { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message }
+        }
+        document.getElementById('target').append(holder)
+        return null
+      })
+      assert.equal(result, null, 'the tooltip of a detached tree was not resolved')
+      await page.evaluate(() => document.getElementById('detached-trigger').focus())
+      assert.equal(await settledOpen(page, 'detached-tooltip', true), true, 'the inserted tooltip did not open on focus')
+      await page.context().close()
+    })
   })
 }

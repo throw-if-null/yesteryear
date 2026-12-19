@@ -167,12 +167,15 @@ const pageHtml = (body, { viewport } = {}) => `<!doctype html>
 <body style="margin: 0">${body}</body>
 </html>`
 
-// Serves `body` at the origin's root and the build output beside it.
-async function openPage(browser, body, { viewport = { width: 800, height: 600 } } = {}) {
+// Serves `body` at the origin's root and the build output beside it. A `frame` body is served at
+// `/frame` for a same-origin iframe, so a controller can be created on an element of another
+// document of the same origin.
+async function openPage(browser, body, { viewport = { width: 800, height: 600 }, frame } = {}) {
   const context = await browser.newContext({ viewport })
   await context.route(`${ORIGIN}/**`, route => {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: pageHtml(body) })
+    if (pathname === '/frame' && frame !== undefined) return route.fulfill({ contentType: 'text/html', body: pageHtml(frame) })
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
@@ -792,6 +795,177 @@ for (const engine of ENGINES) {
       assert.ok(error.message.length > 0)
       assert.equal(await html(page), initial, 'a failed call changed the markup')
       assert.equal(await create(page, '#menu-trigger'), null)
+      await page.context().close()
+    })
+
+    test('realm-iframe: a trigger inside a same-origin iframe opens, navigates, repositions, closes and returns focus in its own document', async () => {
+      const frameMenu = `
+        <div style="height: 1000px; padding: 8px">
+          <div style="height: 170px"></div>
+          <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="frame-menu" aria-haspopup="menu" id="frame-trigger">Sweden</button>
+          <div popover class="y2-chrome y2-menu" id="frame-menu" role="menu" tabindex="-1" aria-label="Country">
+            <button type="button" class="y2-menu-item" role="menuitem" id="frame-add">Add country…</button>
+            <button type="button" class="y2-menu-item" role="menuitem" id="frame-copy">Copy</button>
+          </div>
+        </div>`
+      const page = await openPage(browser, '<iframe id="frame" src="/frame" style="width: 360px; height: 260px; border: 0"></iframe>', { frame: frameMenu })
+      await page.waitForFunction(() => document.getElementById('frame')?.contentDocument?.getElementById('frame-trigger') !== null)
+
+      // The controller is created by the parent document on an element of the frame's document.
+      const created = await page.evaluate(async () => {
+        const { createDropdownMenu, YesteryearError } = await import('/index.js')
+        const doc = document.getElementById('frame').contentDocument
+        try {
+          window.frameHandle = createDropdownMenu(doc.getElementById('frame-trigger'))
+          return null
+        } catch (error) {
+          return { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message }
+        }
+      })
+      assert.equal(created, null, 'a same-origin frame element was rejected')
+
+      const frameState = () => page.evaluate(() => {
+        const frame = document.getElementById('frame')
+        const doc = frame.contentDocument
+        const menu = doc.getElementById('frame-menu')
+        const trigger = doc.getElementById('frame-trigger')
+        const menuTop = menu.style.top === '' ? null : parseFloat(menu.style.top)
+        return {
+          open: menu.matches(':popover-open'),
+          active: doc.activeElement?.id ?? null,
+          side: menu.dataset.y2Side ?? null,
+          menuTop,
+          menuBottom: menuTop === null ? null : menuTop + menu.offsetHeight,
+          triggerTop: trigger.getBoundingClientRect().top,
+          triggerBottom: trigger.getBoundingClientRect().bottom,
+          innerHeight: doc.defaultView.innerHeight,
+          scrollY: doc.defaultView.scrollY,
+        }
+      })
+
+      await page.frameLocator('#frame').locator('#frame-trigger').click()
+      let state = await frameState()
+      assert.equal(state.open, true, 'the menu did not open')
+      assert.equal(state.active, 'frame-add', 'focus did not land on the first item')
+      assert.equal(state.side, 'top', 'the menu did not flip against the frame viewport')
+      assert.ok(state.menuBottom <= state.triggerTop + 0.5, `the menu bottom ${state.menuBottom} is not above the trigger top ${state.triggerTop}`)
+      assert.ok(state.menuBottom <= state.innerHeight - 8 + 0.5, `the menu overflows the frame viewport ${state.innerHeight}`)
+
+      // The active element of the frame's document, not of the parent page, decides the next item.
+      await page.keyboard.press('ArrowDown')
+      state = await frameState()
+      assert.equal(state.active, 'frame-copy', 'the frame document active element was not tracked')
+
+      const before = await frameState()
+      await page.evaluate(() => document.getElementById('frame').contentWindow.scrollTo(0, 100))
+      await page.waitForTimeout(100)
+      const after = await frameState()
+      assert.ok(Math.abs(after.triggerTop - before.triggerTop) >= 90, `the trigger moved only ${before.triggerTop - after.triggerTop}px`)
+      // The listener of the frame's document repositioned it: without it the menu keeps the top of
+      // the unscrolled trigger.
+      const adjacent = after.menuBottom <= after.triggerTop + 0.5 || after.menuTop >= after.triggerBottom + 5.5
+      assert.ok(adjacent, `after scrolling ${after.scrollY - before.scrollY}px the menu (${after.menuTop}..${after.menuBottom}) is not beside the trigger (${after.triggerTop}..${after.triggerBottom})`)
+
+      await page.keyboard.press('Escape')
+      state = await frameState()
+      assert.equal(state.open, false, 'Escape did not close the menu')
+      assert.equal(state.active, 'frame-trigger', 'focus did not return to the trigger in the frame')
+      await page.context().close()
+    })
+
+    test('realm-shadow: a trigger inside a shadow root opens, navigates, closes and returns focus in the shadow tree', async () => {
+      const page = await openPage(browser, '<div id="host"></div>')
+      await page.evaluate(markup => {
+        const root = document.getElementById('host').attachShadow({ mode: 'open' })
+        root.innerHTML = `<link rel="stylesheet" href="/styles.css">${markup}`
+      }, menuMarkup('shadow-menu'))
+      const error = await page.evaluate(async () => {
+        const { createDropdownMenu, YesteryearError } = await import('/index.js')
+        const root = document.getElementById('host').shadowRoot
+        try {
+          window.shadowHandle = createDropdownMenu(root.getElementById('shadow-menu-trigger'))
+          return null
+        } catch (error) {
+          return { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message }
+        }
+      })
+      assert.equal(error, null, 'a shadow root element was rejected')
+
+      const shadowState = () => page.evaluate(() => {
+        const root = document.getElementById('host').shadowRoot
+        return { open: root.getElementById('shadow-menu').matches(':popover-open'), active: root.activeElement?.id ?? null }
+      })
+      await page.locator('#shadow-menu-trigger').click()
+      let state = await shadowState()
+      assert.equal(state.open, true, 'the menu did not open')
+      assert.equal(state.active, 'shadow-menu-add', 'focus did not land on the first item')
+      // The document's activeElement is the shadow host; the item inside the root is the active one.
+      await page.keyboard.press('ArrowDown')
+      state = await shadowState()
+      assert.equal(state.active, 'shadow-menu-copy', 'the active element inside the shadow root was not tracked')
+      await page.keyboard.press('Escape')
+      state = await shadowState()
+      assert.equal(state.open, false, 'Escape did not close the menu')
+      assert.equal(state.active, 'shadow-menu-trigger', 'focus did not return to the trigger in the shadow root')
+      await page.context().close()
+    })
+
+    test('realm-unsupported: an element from a document without a window is rejected before anything changes', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${menuMarkup('menu')}</div>`)
+      const result = await page.evaluate(async () => {
+        const { createDropdownMenu, YesteryearError } = await import('/index.js')
+        const detached = document.implementation.createHTMLDocument('detached')
+        const trigger = detached.createElement('button')
+        trigger.setAttribute('type', 'button')
+        trigger.setAttribute('aria-haspopup', 'menu')
+        trigger.setAttribute('popovertarget', 'menu')
+        const before = trigger.outerHTML
+        try {
+          createDropdownMenu(trigger)
+          return { error: null, changed: trigger.outerHTML !== before }
+        } catch (error) {
+          return {
+            isYesteryearError: error instanceof YesteryearError,
+            name: error.name,
+            category: error.category,
+            code: error.code,
+            message: error.message,
+            changed: trigger.outerHTML !== before,
+            marked: Reflect.ownKeys(trigger).length > 0,
+          }
+        }
+      })
+      assert.deepEqual(
+        { ...result, message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'yesteryear/unsupported-realm', message: undefined, changed: false, marked: false },
+      )
+      assert.ok(result.message.length > 0)
+      await page.context().close()
+    })
+
+    test('mutation: items added, removed, relabeled or disabled after creation are read on the next interaction', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${menuMarkup('menu')}</div>`)
+      await create(page, '#menu-trigger')
+      await page.evaluate(() => {
+        const menu = document.getElementById('menu')
+        const added = document.createElement('button')
+        added.type = 'button'
+        added.className = 'y2-menu-item'
+        added.setAttribute('role', 'menuitem')
+        added.id = 'menu-new'
+        added.textContent = 'New'
+        menu.append(added)
+        document.getElementById('menu-add').remove()
+        document.getElementById('menu-copy').textContent = 'Duplicate'
+        document.getElementById('menu-cut').setAttribute('aria-disabled', 'true')
+      })
+      await page.evaluate(() => document.getElementById('menu-trigger').focus())
+      await page.keyboard.press('ArrowDown')
+      assert.equal(await focused(page), 'menu-copy', 'the removed item was still first, or the added one was not read')
+      await page.keyboard.press('ArrowDown')
+      assert.equal(await focused(page), 'menu-paste', 'the aria-disabled item was not skipped')
+      await page.keyboard.press('ArrowDown')
+      assert.equal(await focused(page), 'menu-new', 'the added item was not read')
       await page.context().close()
     })
   })

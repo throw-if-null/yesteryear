@@ -45,8 +45,22 @@ the attributes it added and the mark. Call it before you remove the element from
 - After `destroy()`, every other method and property of the handle raises `invalid-state`.
 - After `destroy()`, `create*` on the same element returns a new handle. The old handle stays destroyed.
 
+## Realms
+
+A controller accepts an element from any same-origin document or shadow root: an element of a same-origin
+iframe, or one inside a shadow root. It uses that element's own document and window for everything it does
+around the element: its listeners, the viewport it measures and positions in, the active element it tracks,
+the focus it returns, its timers, and the nodes and events it creates.
+
+A document whose window is missing or inaccessible is not supported: a cross-origin frame's document, or a
+detached one such as `document.implementation.createHTMLDocument()` returns. A controller raises
+`invalid-markup` `yesteryear/unsupported-realm` for it before it changes anything. Template content belongs
+to such a detached document: insert it into the page first, then create the controller. A detached tree that
+the target document owns, such as a `<div>` the consumer fills with `innerHTML` before inserting it, is
+supported.
+
 ## Listeners outside the element
 
-A controller adds a listener to `document` or `window` only while its popup is open, and removes it when the
-popup closes or the controller is destroyed. No controller keeps a listener for the life of the page, and no
-controller installs a global error handler or writes to the console.
+A controller adds a listener to the element's `document` or `window` only while its popup is open, and removes
+it when the popup closes or the controller is destroyed. No controller keeps a listener for the life of the
+page, and no controller installs a global error handler or writes to the console.

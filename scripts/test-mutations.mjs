@@ -42,9 +42,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const VITEST_CONFIG = 'vitest.mutation.config.ts'
 
+// The partial rebuilds keep the rest of dist/: `vite build` empties its outDir by default, and a
+// mutation of one file must not delete the stylesheet or the fonts another test reads.
 const BUILDS = {
-  css: ['npx vite build --config vite.styles.config.ts'],
-  core: ['npx vite build', 'npx tsc -p tsconfig.build.json'],
+  css: ['npx vite build --config vite.styles.config.ts --emptyOutDir false'],
+  core: ['npx vite build --emptyOutDir false', 'npx tsc -p tsconfig.build.json'],
 }
 
 /** Returns `text` with the one occurrence of `find` replaced, or throws if there is not exactly one. */
@@ -63,6 +65,14 @@ export function parseList(path) {
   for (const [key, test] of Object.entries(tests)) {
     if (!['story-native', 'node'].includes(test.runner)) throw new Error(`${path}: tests.${key}: unknown runner "${test.runner}"`)
     if (!test.file || !test.name) throw new Error(`${path}: tests.${key}: "file" and "name" are required`)
+    // Optional: the exact number of tests the selector must run, so a group cannot silently widen.
+    if (test.matches !== undefined && !(Number.isInteger(test.matches) && test.matches > 0)) {
+      throw new Error(`${path}: tests.${key}: "matches" must be a positive integer`)
+    }
+    // Optional: the environment the test needs (the packed-consumer test needs UI_PACK=1).
+    for (const [name, value] of Object.entries(test.env ?? {})) {
+      if (typeof value !== 'string') throw new Error(`${path}: tests.${key}: env.${name} must be a string`)
+    }
   }
   const ids = new Set()
   for (const entry of list.mutations ?? []) {
@@ -142,10 +152,19 @@ function copyWorkingTree(target) {
   ].join('\n'))
 }
 
+/** Classifies one test result: a failing test kills the mutation, a passing one survives it, and
+ *  a run that executed no test proves nothing. */
+export function classify({ failed, passed }) {
+  if (failed > 0) return 'killed'
+  if (passed > 0) return 'SURVIVED'
+  return 'error: no test ran'
+}
+
 /** Runs one test in `cwd`. Resolves with { failed, passed, output }. */
 async function runTest(test, cwd) {
+  const env = test.env ?? {}
   if (test.runner === 'node') {
-    const { output } = await run(`node --test --test-reporter=tap --test-name-pattern=${JSON.stringify(test.name)} ${JSON.stringify(test.file)}`, cwd)
+    const { output } = await run(`node --test --test-reporter=tap --test-name-pattern=${JSON.stringify(test.name)} ${JSON.stringify(test.file)}`, cwd, env)
     const count = label => Number(output.match(new RegExp(`^# ${label} (\\d+)`, 'm'))?.[1] ?? 0)
     return { failed: count('fail'), passed: count('pass'), output }
   }
@@ -155,6 +174,7 @@ async function runTest(test, cwd) {
   const { output } = await run(
     `npx vitest run --config ${VITEST_CONFIG} --project ${project} ${JSON.stringify(test.file)} -t ${JSON.stringify(`^${escapeRegExp(test.name)}$`)} --reporter=json --outputFile=${JSON.stringify(report)}`,
     cwd,
+    env,
   )
   if (!existsSync(report)) return { failed: 0, passed: 0, output }
   const json = JSON.parse(readFileSync(report, 'utf8'))
@@ -174,7 +194,9 @@ async function build(file, test, cwd) {
 async function runList(path, only) {
   const { tests, mutations: all } = parseList(path)
   const mutations = only.length > 0 ? all.filter(entry => only.includes(entry.id)) : all
-  if (mutations.length === 0) throw new Error('No entry matches --only')
+  // With --only, a list that has no matching entry is skipped: the flag selects entries across
+  // the folder's lists, and main() fails only when no list has one.
+  if (mutations.length === 0) return []
   const rows = []
 
   // The baseline: each distinct test passes on the unchanged copy.
@@ -184,9 +206,15 @@ async function runList(path, only) {
     if (result.code !== 0) throw new Error(`npm run build failed in the copy:\n${result.output}`)
   }
   for (const key of new Set(mutations.map(entry => entry.test))) {
-    const result = await runTest(tests[key], workdir)
+    const test = tests[key]
+    const result = await runTest(test, workdir)
+    const matched = result.passed + result.failed
     if (result.failed > 0 || result.passed === 0) {
       throw new Error(`Test "${key}" must pass without a change, and run at least one test (passed ${result.passed}, failed ${result.failed}):\n${result.output.slice(-2000)}`)
+    }
+    // A declared match count keeps a group selector from silently widening.
+    if (test.matches !== undefined && matched !== test.matches) {
+      throw new Error(`Test "${key}" must run exactly ${test.matches} tests, but ran ${matched}:\n${result.output.slice(-2000)}`)
     }
     baselines.set(key, result.passed)
   }
@@ -215,12 +243,8 @@ async function runList(path, only) {
         continue
       }
       const result = await runTest(test, workdir)
-      if (result.failed > 0) row.status = 'killed'
-      else if (result.passed > 0) row.status = 'SURVIVED'
-      else {
-        row.status = 'error: no test ran'
-        row.detail = result.output.slice(-1500)
-      }
+      row.status = classify(result)
+      if (row.status.startsWith('error')) row.detail = result.output.slice(-1500)
     } finally {
       writeFileSync(target, original)
       // dist/ must not keep this change for the next entry.
@@ -261,12 +285,15 @@ async function main(argv) {
   const started = Date.now()
   workdir = mkdtempSync(join(tmpdir(), 'y2-mutations-'))
   let failures = 0
+  let ran = 0
   try {
     copyWorkingTree(workdir)
     for (const file of files) {
       const path = join(folder, file)
       console.error(`${file}`)
       const rows = await runList(path, only)
+      if (rows.length === 0) continue
+      ran += rows.length
       console.log()
       printTable(rows)
       for (const row of rows) if (row.detail) console.error(`\n${row.id}:\n${row.detail}`)
@@ -274,6 +301,7 @@ async function main(argv) {
       failures += bad.length
       console.log(`\n${rows.length - bad.length} of ${rows.length} killed in ${Math.round((Date.now() - started) / 1000)} s`)
     }
+    if (only.length > 0 && ran === 0) throw new Error('No entry matches --only')
   } catch (error) {
     console.error(error.message)
     return 1

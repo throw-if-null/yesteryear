@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** Controls one toolbar. `createToolbar` returns it. */
@@ -26,6 +27,11 @@ export interface ToolbarOptions {
  * the items' `tabindex` only; their own state, such as a toggle's `aria-pressed`, stays theirs. It
  * composes with the other controllers on the same button.
  *
+ * The toolbar may be in any same-origin document or shadow root; another realm raises
+ * `invalid-markup` `yesteryear/unsupported-realm` (D-42). The items are read once: after
+ * creation, add or remove a button, or change its disabled state, by `destroy()` and a new
+ * `createToolbar` call.
+ *
  * Raises a `YesteryearError` and leaves the toolbar as it was:
  *
  * - `invalid-markup` `toolbar/not-a-toolbar`: `root` has no `role="toolbar"`.
@@ -39,6 +45,7 @@ export function createToolbar(root: Element, options: ToolbarOptions = {}): Tool
   if ((root as Element | null | undefined)?.getAttribute?.('role') !== 'toolbar') {
     throw new YesteryearError('invalid-markup', 'toolbar/not-a-toolbar', 'createToolbar needs an element with role="toolbar".')
   }
+  controllerRealm(root)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'toolbar/invalid-option', 'The options of createToolbar must be an object.')
   }

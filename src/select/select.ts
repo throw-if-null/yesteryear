@@ -1,4 +1,6 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
+import { activeElementOf, isElement, isNode } from '../realm/realm-dom.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement, PopupPosition } from '../positioning/positioning.js'
@@ -96,6 +98,12 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
  * the controller adds no focus return. `aria-disabled="true"` options take the highlight like the
  * others, as the legacy markup does, but Enter, Space and a click select nothing on them.
  *
+ * The trigger may be in any same-origin document or shadow root: the controller listens on that
+ * document and reads its active element, and the listbox is positioned in that window. Another
+ * realm raises `invalid-markup` `yesteryear/unsupported-realm` (D-42). The options are read once:
+ * after creation, change them, their labels, their selected values or their disabled state by
+ * `destroy()` and a new `createSelect` call.
+ *
  * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `select/not-a-button`: `trigger` is not a `<button>`.
@@ -118,6 +126,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
     throw new YesteryearError('invalid-markup', 'select/not-a-button', 'createSelect needs a <button> element as the trigger.')
   }
+  const { document, window } = controllerRealm(trigger)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'select/invalid-option', 'The options of createSelect must be an object.')
   }
@@ -139,8 +148,8 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   }
   const popupId = trigger.getAttribute('popovertarget')
   const rootNode = trigger.getRootNode()
-  // A document and a shadow root have getElementById; a tree that is not in the page yet, such as
-  // a template the consumer fills before inserting, has only querySelector.
+  // A document and a shadow root have getElementById; a detached tree the consumer fills before
+  // inserting has only querySelector.
   const popup: HTMLElement | null = popupId
     ? ('getElementById' in rootNode
         ? (rootNode as Document | ShadowRoot).getElementById(popupId)
@@ -203,7 +212,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     document.addEventListener('pointerdown', event => {
       if (!isOpen()) return
       const target = event.target
-      if (!(target instanceof Node) || popup.contains(target)) return
+      if (!isNode(window, target) || popup.contains(target)) return
       const fromTrigger = trigger.contains(target)
       if (fromTrigger) swallowClick = true
       event.preventDefault()
@@ -212,7 +221,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     // Hovering an option focuses it, so that the highlight the CSS styles with `:focus` follows
     // the pointer as it does in the legacy select.
     popup.addEventListener('mouseover', event => {
-      const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null
+      const option = isElement(window, event.target) ? event.target.closest<HTMLElement>('[role="option"]') : null
       if (option !== null) option.focus()
     }, { signal: scope.signal })
     return scope
@@ -356,7 +365,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   }, { signal: lifecycle.signal })
 
   popup.addEventListener('click', event => {
-    const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null
+    const option = isElement(window, event.target) ? event.target.closest<HTMLElement>('[role="option"]') : null
     if (option !== null) choose(option)
   }, { signal: lifecycle.signal })
 
@@ -375,9 +384,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
       return
     }
     if (key === 'Enter' || key === ' ') {
-      const option = document.activeElement instanceof Element
-        ? document.activeElement.closest<HTMLElement>('[role="option"]')
-        : null
+      const option = activeElementOf(document)?.closest<HTMLElement>('[role="option"]') ?? null
       if (option !== null) {
         event.preventDefault()
         choose(option)
@@ -386,7 +393,8 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     }
     if (event.altKey) return
     if (options_.length === 0) return
-    const current = document.activeElement instanceof Element ? options_.indexOf(document.activeElement as HTMLElement) : -1
+    const active = activeElementOf(document)
+    const current = active !== null ? options_.indexOf(active as HTMLElement) : -1
     let next: HTMLElement | null = null
     if (key === 'ArrowDown') {
       next = options_[(current + 1) % options_.length]

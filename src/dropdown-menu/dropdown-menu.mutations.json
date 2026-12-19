@@ -28,6 +28,10 @@
     "node-radio-groups": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-groups" },
     "node-radio-destroyed": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^lifecycle: the value of a destroyed handle" },
     "node-invalid-close-on-click": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: a non-boolean closeOnClick" },
+    "node-realm-iframe": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^realm-iframe" },
+    "node-realm-shadow": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^realm-shadow" },
+    "node-realm-unsupported": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^realm-unsupported" },
+    "node-mutation": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^mutation:" },
     "radio": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Radio Item Selects And Closes" },
     "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
     "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" }
@@ -457,8 +461,16 @@
       "id": "positioning-scroll-listener",
       "criterion": "the menu repositions on scroll while it is open",
       "file": "src/positioning/positioning.ts",
-      "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
-      "replace": "",
+      "edits": [
+        {
+          "find": "  const { document, window } = controllerRealm(anchor)",
+          "replace": "  const { window } = controllerRealm(anchor)"
+        },
+        {
+          "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
+          "replace": ""
+        }
+      ],
       "test": "node-placement-scroll"
     },
     {
@@ -676,6 +688,70 @@
       "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
       "replace": "add.call(signal, 'abort', () => {}, { once: true })",
       "test": "node-destroy"
+    },
+    {
+      "id": "realm-detached-accepted",
+      "criterion": "an unsupported realm is rejected before anything changes",
+      "file": "src/realm/realm.ts",
+      "find": "    if (window !== null && window.document === document) return { document, window }",
+      "replace": "    if (window === null) return { document, window: globalThis.window }\n    return { document, window }",
+      "test": "node-realm-unsupported"
+    },
+    {
+      "id": "realm-active-element-global",
+      "criterion": "active-element tracking in the element's own document",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "edits": [
+        {
+          "find": "import { controllerRealm } from '../realm/realm.js'\nimport { activeElementOf, isElement, isNode } from '../realm/realm-dom.js'",
+          "replace": "import { controllerRealm } from '../realm/realm.js'\nimport { isElement, isNode } from '../realm/realm-dom.js'"
+        },
+        {
+          "find": "    const active = activeElementOf(document)",
+          "replace": "    const active = globalThis.document.activeElement"
+        }
+      ],
+      "test": "node-realm-shadow"
+    },
+    {
+      "id": "realm-no-shadow-descent",
+      "criterion": "active-element tracking in the element's own document",
+      "file": "src/realm/realm-dom.ts",
+      "find": "  let active = document.activeElement\n  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement\n  return active",
+      "replace": "  return document.activeElement",
+      "test": "node-realm-shadow"
+    },
+    {
+      "id": "realm-positioning-window-global",
+      "criterion": "viewport geometry in the element's own window",
+      "file": "src/positioning/positioning.ts",
+      "find": "  const { document, window } = controllerRealm(anchor)",
+      "replace": "  const { document } = controllerRealm(anchor)\n  const window = globalThis.window",
+      "test": "node-realm-iframe"
+    },
+    {
+      "id": "realm-positioning-scroll-listener-global",
+      "criterion": "listeners in the element's own document",
+      "file": "src/positioning/positioning.ts",
+      "edits": [
+        {
+          "find": "  const { document, window } = controllerRealm(anchor)",
+          "replace": "  const { window } = controllerRealm(anchor)"
+        },
+        {
+          "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })",
+          "replace": "  globalThis.document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })"
+        }
+      ],
+      "test": "node-realm-iframe"
+    },
+    {
+      "id": "mutation-items-captured",
+      "criterion": "items changed after creation are read on the next interaction",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  const items = () => [...menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)]",
+      "replace": "  const initialItems = [...menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)]\n  const items = () => initialItems",
+      "test": "node-mutation"
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface ToastManagerOptions {
@@ -76,7 +77,7 @@ interface ToastRecord {
   /** The time left when the timer is paused; the full timeout while it runs. */
   remaining: number
   /** The id of the running timeout, or `undefined` while the timer is paused. */
-  timer: ReturnType<typeof setTimeout> | undefined
+  timer: number | undefined
   /** When the running timeout would close the toast. */
   deadline: number
   /** Whether the pointer is over the toast. */
@@ -99,7 +100,7 @@ const isTimeout = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0
 
 /** The close glyph of every window-like surface, documented in .storybook-native/Window.mdx. */
-function closeGlyph(): SVGSVGElement {
+function closeGlyph(document: Document): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('viewBox', '0 0 16 16')
   svg.setAttribute('fill', 'none')
@@ -114,7 +115,7 @@ function closeGlyph(): SVGSVGElement {
 }
 
 /** The viewport the manager creates when the caller supplies none (D-05: a named region). */
-function createViewport(): HTMLElement {
+function createViewport(document: Document): HTMLElement {
   const viewport = document.createElement('div')
   viewport.className = 'y2-toast-viewport'
   viewport.setAttribute('role', 'region')
@@ -129,8 +130,8 @@ function createViewport(): HTMLElement {
  * no transition runs, for example under `prefers-reduced-motion` or with `--y2-duration: 0s`, and
  * the toast is removed at once.
  */
-function exitMs(element: HTMLElement): number {
-  const style = getComputedStyle(element)
+function exitMs(window: Window, element: HTMLElement): number {
+  const style = window.getComputedStyle(element)
   const max = (value: string) => Math.max(0, ...value.split(',').map(part => Number.parseFloat(part) || 0))
   return Math.round((max(style.transitionDuration) + max(style.transitionDelay)) * 1000)
 }
@@ -142,6 +143,7 @@ function exitMs(element: HTMLElement): number {
  * by default, assertive for a high-priority toast.
  */
 function createAnnouncement(viewport: Element) {
+  const document = viewport.ownerDocument
   const alert = document.createElement('div')
   alert.className = 'y2-toast-announce'
   alert.setAttribute('role', 'alert')
@@ -199,6 +201,11 @@ function createAnnouncement(viewport: Element) {
  * nodes, no global handler and no timer that outlives it, and nothing runs when the module is
  * imported.
  *
+ * The viewport may be in any same-origin document or shadow root: every node the manager creates
+ * belongs to that document and its timers run in that window. Another realm raises
+ * `invalid-markup` `yesteryear/unsupported-realm` (D-42). The manager owns the toasts it added:
+ * add and close them through the handle, and change the viewport itself only after `destroy()`.
+ *
  * Raises a `YesteryearError` and leaves the DOM as it was:
  *
  * - `invalid-argument` `toast/invalid-option`: `options` is not an object, `limit` is not a
@@ -221,16 +228,17 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
     throw new YesteryearError('invalid-markup', 'toast/not-an-element', 'createToastManager needs an element as its viewport.')
   }
 
+  const { document, window } = controllerRealm(viewport ?? globalThis.document.documentElement)
   const ownsViewport = viewport === undefined
-  const viewportElement = viewport ?? createViewport()
+  const viewportElement = viewport ?? createViewport(document)
 
   const records = new Map<number, ToastRecord>()
-  const exitTimers = new Set<ReturnType<typeof setTimeout>>()
+  const exitTimers = new Set<number>()
   let nextId = 1
 
   const stopTimer = (record: ToastRecord) => {
     if (record.timer !== undefined) {
-      clearTimeout(record.timer)
+      window.clearTimeout(record.timer)
       record.timer = undefined
     }
   }
@@ -238,7 +246,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
   const startTimer = (record: ToastRecord, ms: number) => {
     record.remaining = ms
     record.deadline = Date.now() + ms
-    record.timer = setTimeout(() => {
+    record.timer = window.setTimeout(() => {
       record.timer = undefined
       closeToast(record)
     }, ms)
@@ -278,10 +286,10 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       // goes at once (D-05: the close works without the transition). A toast that the limit holds
       // was never rendered, so there is nothing to fade out.
       record.element.hidden = true
-      const ms = record.element.getAnimations().length > 0 ? exitMs(record.element) : 0
+      const ms = record.element.getAnimations().length > 0 ? exitMs(window, record.element) : 0
       if (ms === 0) record.element.remove()
       else {
-        const timer = setTimeout(() => record.element.remove(), ms)
+        const timer = window.setTimeout(() => record.element.remove(), ms)
         exitTimers.add(timer)
       }
       releaseHeld()
@@ -296,7 +304,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       record.element.remove()
     }
     records.clear()
-    for (const timer of exitTimers) clearTimeout(timer)
+    for (const timer of exitTimers) window.clearTimeout(timer)
     exitTimers.clear()
     announcement.remove()
   })
@@ -346,7 +354,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       close.setAttribute('data-y2-variant', 'ghost')
       close.setAttribute('data-y2-size', 'icon-sm')
       close.setAttribute('aria-label', 'Close')
-      close.append(closeGlyph())
+      close.append(closeGlyph(document))
       if (type !== undefined) {
         element.setAttribute('data-y2-type', type)
         title.setAttribute('data-y2-type', type)

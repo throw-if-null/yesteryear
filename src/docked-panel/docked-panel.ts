@@ -1,4 +1,6 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
+import { isNode } from '../realm/realm-dom.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** The `detail` of the `y2:docked-panel-close-request` event (D-24). */
@@ -34,6 +36,9 @@ export interface DockedPanelHandle {
  * panel. Focus must rest inside the panel for the keydown to reach it, so an Escape pressed
  * outside the panel does nothing.
  *
+ * The panel may be in any same-origin document or shadow root. Another realm raises
+ * `invalid-markup` `yesteryear/unsupported-realm` (D-42).
+ *
  * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `docked-panel/not-a-section`: `panel` is not a `<section>` element.
@@ -46,6 +51,7 @@ export function createDockedPanel(panel: Element, options: DockedPanelOptions = 
   if ((panel as Element | null | undefined)?.localName !== 'section') {
     throw new YesteryearError('invalid-markup', 'docked-panel/not-a-section', 'createDockedPanel needs a <section> element.')
   }
+  const { window } = controllerRealm(panel)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'docked-panel/invalid-option', 'The options of createDockedPanel must be an object.')
   }
@@ -56,7 +62,7 @@ export function createDockedPanel(panel: Element, options: DockedPanelOptions = 
     if (event.key !== 'Escape') return
     if (event.defaultPrevented) return
     const target = event.target
-    if (!(target instanceof Node) || !panel.contains(target)) return
+    if (!isNode(window, target) || !panel.contains(target)) return
     panel.dispatchEvent(new CustomEvent<DockedPanelCloseRequestDetail>('y2:docked-panel-close-request', {
       bubbles: true,
       cancelable: false,

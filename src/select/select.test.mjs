@@ -133,12 +133,15 @@ const pageHtml = (body, { viewport } = {}) => `<!doctype html>
 <body style="margin: 0">${body}</body>
 </html>`
 
-// Serves `body` at the origin's root and the build output beside it.
-async function openPage(browser, body, { viewport = { width: 800, height: 600 } } = {}) {
+// Serves `body` at the origin's root and the build output beside it. A `frame` body is served at
+// `/frame` for a same-origin iframe, so a controller can be created on an element of another
+// document of the same origin.
+async function openPage(browser, body, { viewport = { width: 800, height: 600 }, frame } = {}) {
   const context = await browser.newContext({ viewport })
   await context.route(`${ORIGIN}/**`, route => {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: pageHtml(body) })
+    if (pathname === '/frame' && frame !== undefined) return route.fulfill({ contentType: 'text/html', body: pageHtml(frame) })
     const file = join(DIST, pathname)
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
@@ -818,6 +821,78 @@ for (const engine of ENGINES) {
       await page.evaluate(() => document.getElementById('dis-trigger').click())
       await page.waitForTimeout(100)
       assert.equal(await page.evaluate(() => document.getElementById('dis-popup').matches(':popover-open')), false, 'the disabled select opened on click')
+      await page.context().close()
+    })
+
+    test('realm-iframe: a trigger inside a same-origin iframe opens, navigates, selects and cancels an outside press in its own document', async () => {
+      const frameBody = `
+        <div style="height: 1000px; padding: 8px">
+          <button type="button" class="y2-button" id="frame-outside">Outside</button>
+          ${countrySelect('frame')}
+        </div>
+        <script>
+          window.outsidePointerCancelled = null
+          document.addEventListener('pointerdown', event => {
+            if (event.target?.id === 'frame-outside') window.outsidePointerCancelled = event.defaultPrevented
+          })
+        </script>`
+      const page = await openPage(browser, '<iframe id="frame" src="/frame" style="width: 420px; height: 320px; border: 0"></iframe>', { frame: frameBody })
+      await page.waitForFunction(() => document.getElementById('frame')?.contentDocument?.getElementById('frame-trigger') !== null)
+
+      // The controller is created by the parent document on an element of the frame's document.
+      const created = await page.evaluate(async () => {
+        const { createSelect, YesteryearError } = await import('/index.js')
+        const doc = document.getElementById('frame').contentDocument
+        try {
+          window.frameSelect = createSelect(doc.getElementById('frame-trigger'), { name: 'country' })
+          return null
+        } catch (error) {
+          return { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message }
+        }
+      })
+      assert.equal(created, null, 'a same-origin frame element was rejected')
+
+      // The hidden input the controller created for form participation belongs to the frame.
+      assert.equal(await page.evaluate(() => {
+        const doc = document.getElementById('frame').contentDocument
+        const input = doc.querySelector('input.y2-__select-input')
+        return input !== null && input.ownerDocument === doc && input.name === 'country'
+      }), true, 'the form input was not created in the frame document')
+
+      const frameState = () => page.evaluate(() => {
+        const doc = document.getElementById('frame').contentDocument
+        return {
+          open: doc.getElementById('frame-popup').matches(':popover-open'),
+          active: doc.activeElement?.id ?? null,
+          selected: doc.querySelector('#frame-list [aria-selected="true"]')?.id ?? null,
+          text: doc.querySelector('#frame-trigger .y2-select-value')?.textContent,
+        }
+      })
+
+      await page.frameLocator('#frame').locator('#frame-trigger').click()
+      let state = await frameState()
+      assert.equal(state.open, true, 'the listbox did not open')
+      assert.equal(state.active, 'frame-se', 'focus did not land on the selected option')
+
+      // The active element of the frame's document decides the next option.
+      await page.keyboard.press('ArrowDown')
+      state = await frameState()
+      assert.equal(state.active, 'frame-gb', 'the frame document active element was not tracked')
+      await page.keyboard.press('Enter')
+      state = await frameState()
+      assert.equal(state.open, false, 'Enter did not close the listbox')
+      assert.equal(state.selected, 'frame-gb', 'the chosen option was not selected')
+      assert.equal(state.text, 'United Kingdom', 'the trigger did not show the chosen label')
+      assert.equal(await page.evaluate(() => window.frameSelect.value), 'GB', 'the handle did not report the chosen value')
+      assert.equal(state.active, 'frame-trigger', 'the browser did not return focus to the trigger')
+
+      // An outside press in the frame is cancelled by the controller's listener on the frame's
+      // document, which is what keeps the focus and the selection on the trigger.
+      await page.frameLocator('#frame').locator('#frame-trigger').click()
+      assert.equal((await frameState()).open, true)
+      await page.frameLocator('#frame').locator('#frame-outside').click()
+      assert.equal(await page.evaluate(() => document.getElementById('frame').contentWindow.outsidePointerCancelled), true, 'the outside press of the frame was not cancelled')
+      assert.equal((await frameState()).open, false, 'the outside press of the frame did not close the listbox')
       await page.context().close()
     })
   })

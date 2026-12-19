@@ -50,6 +50,12 @@ this vocabulary first, never invented per component.
 
 Each component page documents when its events fire and what their `detail` holds.
 
+## After creation
+
+A controller reads its markup when it is created. After that, changing the children, the labels, the selected values or the disabled state of a controlled component requires `destroy()` and a new `create*` call: the controller holds the elements it found, and a change in place leaves stale state. The documented exception is DropdownMenu, whose items are queried on every interaction: items may be added, removed, relabeled or disabled while the menu lives. A controller's documentation states what is specific to it.
+
+A failed `create*` call changes nothing, so a validation error leaves no partial state to clean up.
+
 ## Component page template
 
 Each native component has one documentation page in the native Storybook, `.storybook-native/<Component>.mdx`,

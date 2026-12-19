@@ -24,7 +24,8 @@
     "node-invalid-markup": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: wrong markup" },
     "node-destroy": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: destroy\\(\\) removes" },
     "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" }
+    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
+    "node-detached": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^detached" }
   },
   "mutations": [
     {
@@ -71,7 +72,7 @@
       "id": "story-hoverable-closed",
       "criterion": "hoverable",
       "file": "src/tooltip/tooltip.ts",
-      "find": "  tooltipElement.addEventListener('pointerenter', event => {\n    if (event.pointerType !== 'touch') {\n      clearTimeout(hideTimer)\n      hideTimer = undefined\n    }\n  }, { signal })",
+      "find": "  tooltipElement.addEventListener('pointerenter', event => {\n    if (event.pointerType !== 'touch') {\n      window.clearTimeout(hideTimer)\n      hideTimer = undefined\n    }\n  }, { signal })",
       "replace": "  tooltipElement.addEventListener('pointerenter', () => closeNow(), { signal })",
       "test": "stays-hovered"
     },
@@ -143,7 +144,7 @@
       "id": "node-hoverable-closed",
       "criterion": "hoverable",
       "file": "src/tooltip/tooltip.ts",
-      "find": "  tooltipElement.addEventListener('pointerenter', event => {\n    if (event.pointerType !== 'touch') {\n      clearTimeout(hideTimer)\n      hideTimer = undefined\n    }\n  }, { signal })",
+      "find": "  tooltipElement.addEventListener('pointerenter', event => {\n    if (event.pointerType !== 'touch') {\n      window.clearTimeout(hideTimer)\n      hideTimer = undefined\n    }\n  }, { signal })",
       "replace": "  tooltipElement.addEventListener('pointerenter', () => undefined, { signal })",
       "test": "node-hoverable"
     },
@@ -231,8 +232,16 @@
       "id": "positioning-scroll-listener",
       "criterion": "the tooltip repositions on scroll while it is open, and stops on close",
       "file": "src/positioning/positioning.ts",
-      "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
-      "replace": "",
+      "edits": [
+        {
+          "find": "  const { document, window } = controllerRealm(anchor)",
+          "replace": "  const { window } = controllerRealm(anchor)"
+        },
+        {
+          "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
+          "replace": ""
+        }
+      ],
       "test": "node-placement-scroll"
     },
     {
@@ -287,7 +296,7 @@
       "id": "destroy-timer-survives",
       "criterion": "destroy() leaves no timer, listener or write behind",
       "file": "src/tooltip/tooltip.ts",
-      "find": "    // A timer the controller scheduled must not survive it.\n    clearTimeout(showTimer)\n    clearTimeout(hideTimer)\n    showTimer = undefined\n    hideTimer = undefined\n    closeNow()",
+      "find": "    // A timer the controller scheduled must not survive it.\n    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n    hideTimer = undefined\n    closeNow()",
       "replace": "    closeNow()",
       "test": "node-destroy"
     },
@@ -314,6 +323,14 @@
       "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
       "replace": "add.call(signal, 'abort', () => {}, { once: true })",
       "test": "node-destroy"
+    },
+    {
+      "id": "detached-fallback-removed",
+      "criterion": "the tooltip of a detached tree resolves before insertion",
+      "file": "src/tooltip/tooltip.ts",
+      "find": "      : (root as ParentNode).querySelector(`#${CSS.escape(id)}`)",
+      "replace": "      : null",
+      "test": "node-detached"
     }
   ]
 }

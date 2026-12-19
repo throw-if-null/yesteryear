@@ -1,4 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface SheetOptions {
@@ -28,6 +29,10 @@ export interface SheetHandle {
  * `<form method="dialog">`. The controller adds no attribute, dispatches no event and adds no
  * listener outside the sheet and its trigger buttons.
  *
+ * The sheet and its trigger buttons may be in any same-origin document or shadow root. Another
+ * realm raises `invalid-markup` `yesteryear/unsupported-realm` (D-42). The triggers are found
+ * once: after creation, add one by `destroy()` and a new `createSheet` call.
+ *
  * Raises a `YesteryearError`, before it changes anything:
  * - `invalid-markup`, `sheet/not-a-dialog`: `sheet` is not a `<dialog>` element.
  * - `invalid-argument`, `sheet/invalid-option`: `options` is not an object, or
@@ -39,6 +44,7 @@ export function createSheet(sheet: HTMLDialogElement, options: SheetOptions = {}
   if (Object.prototype.toString.call(sheet) !== '[object HTMLDialogElement]') {
     throw new YesteryearError('invalid-markup', 'sheet/not-a-dialog', 'createSheet needs a <dialog> element.')
   }
+  controllerRealm(sheet)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'sheet/invalid-option', 'The options of createSheet must be an object.')
   }

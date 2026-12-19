@@ -1,4 +1,6 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { controllerRealm } from '../realm/realm.js'
+import { activeElementOf, isElement, isNode } from '../realm/realm-dom.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement } from '../positioning/positioning.js'
@@ -84,6 +86,12 @@ const ITEM_SELECTOR = 'button[role="menuitem"], button[role="menuitemradio"]'
  * starts with it, disabled items are skipped, hovering an item focuses it, Escape closes the menu
  * and cancels the `keydown`, and Tab closes the menu and lets focus move on.
  *
+ * The trigger may be in any same-origin document or shadow root: the controller listens on that
+ * document and reads its active element, and the menu is positioned in that window. Another realm
+ * raises `invalid-markup` `yesteryear/unsupported-realm` (D-42). The items are queried on every
+ * interaction, so they may be added, removed, relabeled or disabled while the menu lives; the
+ * checked value is read at creation and kept by the controller after that.
+ *
  * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `dropdown-menu/not-a-button`: `trigger` is not a `<button>`.
@@ -100,6 +108,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
     throw new YesteryearError('invalid-markup', 'dropdown-menu/not-a-button', 'createDropdownMenu needs a <button> element as the trigger.')
   }
+  const { document, window } = controllerRealm(trigger)
   if (typeof options !== 'object' || options === null) {
     throw new YesteryearError('invalid-argument', 'dropdown-menu/invalid-option', 'The options of createDropdownMenu must be an object.')
   }
@@ -119,8 +128,8 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   }
   const menuId = trigger.getAttribute('popovertarget')
   const root = trigger.getRootNode()
-  // A document and a shadow root have getElementById; a tree that is not in the page yet, such as a
-  // template the consumer fills before inserting, has only querySelector.
+  // A document and a shadow root have getElementById; a detached tree the consumer fills before
+  // inserting has only querySelector.
   const menu: HTMLElement | null = menuId
     ? ('getElementById' in root
         ? (root as Document | ShadowRoot).getElementById(menuId)
@@ -184,7 +193,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     document.addEventListener('pointerdown', event => {
       if (!isOpen()) return
       const target = event.target
-      if (!(target instanceof Node) || menu.contains(target)) return
+      if (!isNode(window, target) || menu.contains(target)) return
       const fromTrigger = trigger.contains(target)
       if (fromTrigger) swallowClick = true
       event.preventDefault()
@@ -194,7 +203,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     // pointer as it does in the legacy menu. A disabled item receives no item-targeted mouseover,
     // so the focus stays where it is.
     menu.addEventListener('mouseover', event => {
-      const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
+      const item = isElement(window, event.target) ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
       if (item !== null) item.focus()
     }, { signal: scope.signal })
     return scope
@@ -263,7 +272,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   }, { signal: lifecycle.signal })
 
   menu.addEventListener('click', event => {
-    const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
+    const item = isElement(window, event.target) ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
     if (item === null) return
     if (item.getAttribute('role') === 'menuitemradio') select(item)
     if (closeOnClick) close(true)
@@ -285,7 +294,8 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     }
     const enabled = enabledItems()
     if (enabled.length === 0) return
-    const current = document.activeElement instanceof Element ? enabled.indexOf(document.activeElement as HTMLButtonElement) : -1
+    const active = activeElementOf(document)
+    const current = active !== null ? enabled.indexOf(active as HTMLButtonElement) : -1
     let next: HTMLButtonElement | null = null
     if (key === 'ArrowDown') {
       next = enabled[(current + 1) % enabled.length]

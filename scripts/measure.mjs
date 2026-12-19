@@ -44,14 +44,15 @@ export function moduleGraph(entry) {
 }
 
 /**
- * The gzip budget of each kind of scenario, in bytes: D-34 for the controllers (a simple one
- * 1.5 KB, a composite or popup one 4.5 KB) and D-36 for the combined set (20 KB, which supersedes
- * D-34's 16 KB for that one ceiling) and D-35 for the stylesheet (6.5 KB).
+ * The gzip budget of each kind of scenario, in bytes: D-43 for the controllers (a simple one
+ * 2 KB, a composite or popup one 5 KB, which supersedes D-34's 1.5 KB and 4.5 KB) and D-36 for the
+ * combined set (20 KB, which supersedes D-34's 16 KB for that one ceiling) and D-35 for the
+ * stylesheet (6.5 KB).
  */
 export const BUDGETS = {
   stylesheet: 6.5 * 1024,
-  simple: 1.5 * 1024,
-  composite: 4.5 * 1024,
+  simple: 2 * 1024,
+  composite: 5 * 1024,
   combined: 20 * 1024,
 }
 

@@ -43,13 +43,30 @@ const labeledSheet = `
     </div>
   </dialog>`
 
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
+
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
+  return handle
+}
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
+}
+
 // Renders the markup and creates the controller of each sheet in it, as a consumer's script does.
 // `showModal()` needs the sheet on the page, and Storybook adds the returned element to the page
 // right after the render function returns, so the sheet `openId` opens in a microtask.
-function renderSheets(html: string, openId?: string): HTMLElement {
+function renderSheets(mount: Element, html: string, openId?: string): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = html
-  for (const sheet of root.querySelectorAll('dialog')) createSheet(sheet)
+  for (const sheet of root.querySelectorAll('dialog')) own(mount, createSheet(sheet))
   const opened = openId ? root.querySelector<HTMLDialogElement>(`#${openId}`) : null
   if (opened) queueMicrotask(() => opened.showModal())
   return root
@@ -78,14 +95,15 @@ const slideFinished = () => Promise.all(document.getAnimations().map(animation =
 
 const meta = {
   title: 'Components/Sheet',
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
 type Story = StoryObj
 
 export const OpenRight: Story = {
-  render: () => renderSheets(settingsSheet('sheet-right', 'right'), 'sheet-right'),
-  play: async ({ step }) => {
+  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-right', 'right'), 'sheet-right'),
+  play: async ({ context, step }) => {
     const sheet = await screen.findByRole('dialog', { name: 'Settings' })
 
     await step('sheet-sides: it is full height on the right edge with the inner border', async () => {
@@ -107,11 +125,20 @@ export const OpenRight: Story = {
       await expect(style.transitionProperty.split(', ')[0]).toBe('translate')
       await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
     })
+
+    await step('unmount-destroys: the cleanup destroys the open sheet\'s controller and lets it be enhanced again', async () => {
+      destroyOwned(context.canvasElement)
+      await expect(sheet).toHaveAttribute('open')
+      // A second create on a marked element raises invalid-state, so this call is the proof that
+      // destroy removed the mark and the listeners.
+      const again = createSheet(sheet as HTMLDialogElement)
+      own(context.canvasElement, again)
+    })
   },
 }
 
 export const OpenLeft: Story = {
-  render: () => renderSheets(settingsSheet('sheet-left', 'left'), 'sheet-left'),
+  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-left', 'left'), 'sheet-left'),
   play: async ({ step }) => {
     const sheet = await screen.findByRole('dialog', { name: 'Settings' })
 
@@ -137,7 +164,7 @@ export const OpenLeft: Story = {
 }
 
 export const NamedByLabel: Story = {
-  render: () => renderSheets(labeledSheet),
+  render: (_args, context) => renderSheets(context.canvasElement, labeledSheet),
   play: async ({ canvas, step }) => {
     await step('sheet-named-by-label: the trigger opens a dialog named by the aria-label', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Filters' }))
@@ -153,7 +180,7 @@ export const NamedByLabel: Story = {
 }
 
 export const OpensAndCloses: Story = {
-  render: () => renderSheets(settingsSheet('sheet-open-close', 'right')),
+  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-open-close', 'right')),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Open settings' })
 

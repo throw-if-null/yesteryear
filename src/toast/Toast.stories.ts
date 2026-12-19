@@ -1,10 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, userEvent, waitFor } from 'storybook/test'
-import { createToastManager, type ToastManagerHandle } from '../index.js'
+import { createToastManager } from '../index.js'
 
-// The managers that the play functions create. The cleanup that beforeEach returns destroys them
-// when Storybook leaves or re-renders the story.
-const managers: ToastManagerHandle[] = []
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
+
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
+  return handle
+}
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
+}
 
 const triggers = `
   <div style="display: flex; gap: 8px">
@@ -24,9 +37,7 @@ function resolve(element: Element, property: string, value: string): string {
 
 const meta = {
   title: 'Components/Toast',
-  beforeEach: () => () => {
-    for (const manager of managers.splice(0)) manager.destroy()
-  },
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
@@ -34,11 +45,11 @@ type Story = StoryObj
 
 export const ShowsAndCloses: Story = {
   render: () => triggers,
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     // The consumer's script: create the manager, then show a toast from the button. The timer
     // here is short, so that the story can watch a toast close.
     const manager = createToastManager({ timeout: 600 })
-    managers.push(manager)
+    own(context.canvasElement, manager)
     const button = canvas.getByRole('button', { name: 'Show toast' })
     button.addEventListener('click', () => {
       manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
@@ -89,10 +100,10 @@ export const ShowsAndCloses: Story = {
 
 export const ErrorStaysUntilClosed: Story = {
   render: () => triggers,
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     // A short manager timeout makes the persistence observable: an error toast outlives it.
     const manager = createToastManager({ timeout: 300 })
-    managers.push(manager)
+    own(context.canvasElement, manager)
     const button = canvas.getByRole('button', { name: 'Show error' })
     button.addEventListener('click', () => {
       manager.add({
@@ -130,9 +141,9 @@ export const ErrorStaysUntilClosed: Story = {
 
 export const Limit: Story = {
   render: () => '<p style="margin: 0">Four toasts, limit 3: the oldest waits hidden until one closes.</p>',
-  play: async ({ step }) => {
+  play: async ({ context, step }) => {
     const manager = createToastManager()
-    managers.push(manager)
+    own(context.canvasElement, manager)
     await step('limit: with four toasts and limit 3, three are visible and the held oldest appears when one closes', async () => {
       for (const title of ['One', 'Two', 'Three', 'Four']) {
         manager.add({ title, timeout: 0 })
@@ -151,19 +162,20 @@ export const Limit: Story = {
 export const TwoManagers: Story = {
   render: () =>
     `${triggers}<div class="y2-toast-viewport" id="own-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>`,
-  play: async ({ step }) => {
+  play: async ({ context, step }) => {
     // One manager creates its viewport; one uses the caller's. The caller names its own region,
     // so that the two regions stay distinguishable.
     const created = createToastManager()
-    const own = createToastManager({ viewport: document.getElementById('own-viewport')! })
-    managers.push(created, own)
+    const caller = createToastManager({ viewport: document.getElementById('own-viewport')! })
+    own(context.canvasElement, created)
+    own(context.canvasElement, caller)
     await step('two-managers: two managers with different viewports each show only their own toasts', async () => {
       created.add({ title: 'From the created viewport', timeout: 0 })
-      own.add({ title: 'From the caller\'s viewport', timeout: 0 })
+      caller.add({ title: 'From the caller\'s viewport', timeout: 0 })
       await expect(created.viewport).toHaveTextContent('From the created viewport')
       await expect(created.viewport).not.toHaveTextContent('From the caller\'s viewport')
-      await expect(own.viewport).toHaveTextContent('From the caller\'s viewport')
-      await expect(own.viewport).not.toHaveTextContent('From the created viewport')
+      await expect(caller.viewport).toHaveTextContent('From the caller\'s viewport')
+      await expect(caller.viewport).not.toHaveTextContent('From the created viewport')
     })
   },
 }
@@ -172,12 +184,12 @@ export const TwoManagers: Story = {
 // of each type. The viewport is the caller's, inside the story root, so that re-renders of the
 // story reuse it instead of leaving a viewport on the page.
 export const Shown: Story = {
-  render: () => {
+  render: (_args, context) => {
     const root = document.createElement('div')
     root.innerHTML = `<p style="margin: 0 0 200px 0">Toasts shown by a toast manager.</p>
       <div class="y2-toast-viewport" role="region" aria-label="Notifications" tabindex="0"></div>`
     const manager = createToastManager({ viewport: root.querySelector('.y2-toast-viewport')! })
-    managers.push(manager)
+    own(context.canvasElement, manager)
     manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
     manager.add({ title: 'Could not save the item', description: 'TypeError: Failed to fetch', type: 'error', timeout: 0 })
     return root

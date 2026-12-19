@@ -6,14 +6,25 @@ const starGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" st
   <path d="M8 1.5l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.2-3 4.3-.5z"></path>
 </svg>`
 
-// The controllers that play functions create. The cleanup that beforeEach returns destroys them
-// when Storybook leaves or re-renders the story.
-const handles: ToggleHandle[] = []
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
 
-function enhance(button: HTMLElement): ToggleHandle {
-  const handle = createToggle(button)
-  handles.push(handle)
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
   return handle
+}
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
+}
+
+function enhance(mount: Element, button: HTMLElement): ToggleHandle {
+  return own(mount, createToggle(button))
 }
 
 // The detail of each y2:toggle-change that `button` dispatches from now on.
@@ -61,9 +72,7 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
 
 const meta = {
   title: 'Components/Toggle',
-  beforeEach: () => () => {
-    for (const handle of handles.splice(0)) handle.destroy()
-  },
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
@@ -72,9 +81,9 @@ type Story = StoryObj
 export const Ghost: Story = {
   render: () =>
     `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="false">${starGlyph}</button>`,
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const button = canvas.getByRole('button', { name: 'Favorites only' })
-    const toggle = enhance(button)
+    const toggle = enhance(context.canvasElement, button)
     const events = changes(button)
     // Back to the Given of the next criterion: not pressed, and no event seen.
     const release = async () => {
@@ -165,9 +174,9 @@ export const GhostPressed: Story = {
 
 export const Disabled: Story = {
   render: () => '<button type="button" class="y2-button y2-toggle" aria-pressed="false" disabled>Hide sold</button>',
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const button = canvas.getByRole('button', { name: 'Hide sold' })
-    enhance(button)
+    enhance(context.canvasElement, button)
     const events = changes(button)
     await step('toggle-disabled: a click changes neither the state nor the events', async () => {
       await userEvent.click(button, { pointerEventsCheck: 0 })

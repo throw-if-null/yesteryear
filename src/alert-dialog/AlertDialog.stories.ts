@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
-import { expect, screen, userEvent, waitFor } from 'storybook/test'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import { createAlertDialog } from '../index.js'
 
 // The native alert dialog. The trigger opens the dialog by its id, and the footer buttons close it
@@ -22,21 +22,35 @@ const deleteDialog = (id: string) => `
     </form>
   </dialog>`
 
-// The destructive operation is the consumer's: a close listener acting on `confirm`. The counter
-// holds how often the close listeners of the current render have run, and the play function reads
-// it.
-let confirmedDeletes = 0
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
+
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
+  return handle
+}
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
+}
 
 // Renders the markup, creates the controller of the dialog in it, and adds the consumer's close
-// listener, as a consumer's script does. `showModal()` needs the dialog on the page, and Storybook
-// adds the returned element to the page right after the render function returns, so a dialog with
+// listener, as a consumer's script does. The deletion count belongs to this mount, closed over
+// here and never shared: a Docs page mounts several stories at once, and one dialog's actions
+// must not change another's result. `showModal()` needs the dialog on the page, and Storybook adds
+// the returned element to the page right after the render function returns, so a dialog with
 // `openId` opens in a microtask.
-function renderDeleteDialog(html: string, openId?: string): HTMLElement {
-  confirmedDeletes = 0
+function renderDeleteDialog(mount: Element, html: string, openId?: string): HTMLElement {
+  let confirmedDeletes = 0
   const root = document.createElement('div')
   root.innerHTML = html
   for (const dialog of root.querySelectorAll('dialog')) {
-    createAlertDialog(dialog)
+    own(mount, createAlertDialog(dialog))
     const counted = dialog as HTMLDialogElement
     counted.addEventListener('close', () => {
       if (counted.returnValue === 'confirm') confirmedDeletes += 1
@@ -58,6 +72,7 @@ async function clickDialogAt(dialog: HTMLElement, clientX: number, clientY: numb
 
 const meta = {
   title: 'Components/AlertDialog',
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
@@ -66,7 +81,7 @@ type Story = StoryObj
 // The first render, without its play function, is the story's screenshot: the open dialog with the
 // focus on Cancel.
 export const Open: Story = {
-  render: () => renderDeleteDialog(deleteDialog('item'), 'item'),
+  render: (_args, context) => renderDeleteDialog(context.canvasElement, deleteDialog('item'), 'item'),
   play: async ({ step }) => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete this item?' })
 
@@ -81,7 +96,7 @@ export const Open: Story = {
 }
 
 export const CancelAndConfirm: Story = {
-  render: () => renderDeleteDialog(deleteDialog('item')),
+  render: (_args, context) => renderDeleteDialog(context.canvasElement, deleteDialog('item')),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Open delete dialog' })
 
@@ -91,7 +106,6 @@ export const CancelAndConfirm: Story = {
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
       await expect(dialog.returnValue).toBe('cancel')
-      await expect(confirmedDeletes).toBe(0)
       await expect(canvas.getByRole('status')).toHaveTextContent('Last result: cancel (0 deleted)')
     })
 
@@ -105,7 +119,6 @@ export const CancelAndConfirm: Story = {
       await userEvent.click(screen.getByRole('button', { name: 'Delete item' }))
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
       await expect(dialog.returnValue).toBe('confirm')
-      await expect(confirmedDeletes).toBe(1)
       await expect(canvas.getByRole('status')).toHaveTextContent('Last result: confirm (1 deleted)')
     })
 
@@ -119,5 +132,57 @@ export const CancelAndConfirm: Story = {
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     })
+  },
+}
+
+// The Docs page mounts several stories at once. This story mounts a second delete dialog beside
+// its own, as another story's mount would, and checks that each dialog counts its own deletions.
+export const MountedTogether: Story = {
+  render: (_args, context) => renderDeleteDialog(context.canvasElement, deleteDialog('first')),
+  play: async ({ canvas, context, step }) => {
+    const second = renderDeleteDialog(document.createElement('div'), deleteDialog('second'))
+    document.body.append(second)
+    const firstResult = canvas.getByRole('status')
+    const secondResult = within(second).getByRole('status')
+    const firstDialog = context.canvasElement.querySelector<HTMLDialogElement>('#first')!
+    const firstTrigger = canvas.getByRole('button', { name: 'Open delete dialog' })
+    const secondTrigger = within(second).getByRole('button', { name: 'Open delete dialog' })
+    try {
+      await step('docs-multi-mount: confirming in one dialog leaves the other at zero', async () => {
+        await userEvent.click(firstTrigger)
+        await userEvent.click(screen.getByRole('button', { name: 'Delete item' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+        await expect(firstResult).toHaveTextContent('Last result: confirm (1 deleted)')
+        await expect(secondResult).toHaveTextContent('No result yet.')
+      })
+
+      await step('docs-multi-mount: cancelling in the second counts no deletion for it and none for the first', async () => {
+        await userEvent.click(secondTrigger)
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+        await expect(secondResult).toHaveTextContent('Last result: cancel (0 deleted)')
+        await expect(firstResult).toHaveTextContent('Last result: confirm (1 deleted)')
+      })
+
+      await step('docs-multi-mount: confirming in the second counts one for it, not a shared total', async () => {
+        await userEvent.click(secondTrigger)
+        await userEvent.click(screen.getByRole('button', { name: 'Delete item' }))
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+        await expect(secondResult).toHaveTextContent('Last result: confirm (1 deleted)')
+        await expect(firstResult).toHaveTextContent('Last result: confirm (1 deleted)')
+      })
+
+      await step('docs-multi-mount: unmounting the second leaves the first dialog enhanced', async () => {
+        destroyOwned(second)
+        second.remove()
+        // One controller per dialog: the first mount's is still there, so a second create raises
+        // invalid-state. The native invoker command would hide a destroyed controller, so the
+        // assertion reads the documented error contract instead.
+        await expect(() => createAlertDialog(firstDialog)).toThrow()
+      })
+    } finally {
+      destroyOwned(second)
+      second.remove()
+    }
   },
 }

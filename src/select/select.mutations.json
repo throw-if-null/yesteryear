@@ -891,6 +891,14 @@
       "find": "    document.addEventListener('pointerdown', event => {",
       "replace": "    globalThis.document.addEventListener('pointerdown', event => {",
       "test": "node-realm-iframe"
+    },
+    {
+      "id": "story-unmount-no-destroy",
+      "criterion": "unmount-destroys: every controller of a mount is destroyed",
+      "file": "src/select/Select.stories.ts",
+      "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
+      "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
+      "test": "story-select"
     }
   ]
 }

@@ -2,6 +2,23 @@ import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { createSelect } from '../index.js'
 
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
+
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
+  return handle
+}
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
+}
+
 // The legacy story's select as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-select.html without what Base UI adds. The value span
 // holds the raw value here, so that the play shows the controller writing the label.
@@ -36,24 +53,25 @@ const colorMarkup = `
   </div>`
 
 // Renders the markup and creates the controller, as a consumer's script does.
-function renderSelect(markup: string): HTMLElement {
+function renderSelect(mount: Element, markup: string): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = markup
   const trigger = root.querySelector<HTMLButtonElement>('.y2-select-trigger')!
-  createSelect(trigger)
+  own(mount, createSelect(trigger))
   return root
 }
 
 const meta = {
   title: 'Components/Select',
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
 type Story = StoryObj
 
 export const SelectsAndShowsLabel: Story = {
-  render: () => renderSelect(countryMarkup),
-  play: async ({ canvas, step }) => {
+  render: (_args, context) => renderSelect(context.canvasElement, countryMarkup),
+  play: async ({ canvas, context, step }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Default country' })
     const changes = fn()
     trigger.addEventListener('y2:select-change', changes)
@@ -71,6 +89,17 @@ export const SelectsAndShowsLabel: Story = {
       await expect(changes).toHaveBeenCalledTimes(1)
       expect(changes.mock.calls[0][0].detail).toEqual({ value: 'GB' })
     })
+
+    await step('unmount-destroys: the cleanup closes the open listbox and lets the trigger be enhanced again', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('listbox', { name: 'Default country' })).toBeVisible())
+      destroyOwned(context.canvasElement)
+      await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+      // A second create on a marked trigger raises invalid-state, so this call is the proof that
+      // destroy removed the mark and the listeners.
+      const again = createSelect(trigger as HTMLButtonElement)
+      own(context.canvasElement, again)
+    })
   },
 }
 
@@ -78,8 +107,8 @@ export const SelectsAndShowsLabel: Story = {
 // function, so the render opens it. The controller positions the popup and focuses the selected
 // option synchronously on open, and nothing closes it before the screenshot (UI-076).
 export const ListboxOpen: Story = {
-  render: () => {
-    const root = renderSelect(countryMarkup)
+  render: (_args, context) => {
+    const root = renderSelect(context.canvasElement, countryMarkup)
     const trigger = root.querySelector<HTMLButtonElement>('.y2-select-trigger')!
     // One frame: the popup is connected only after the harness has added the render's element.
     requestAnimationFrame(() => trigger.click())
@@ -121,10 +150,10 @@ const formMarkup = `
   </form>`
 
 export const FormValue: Story = {
-  render: () => {
+  render: (_args, context) => {
     const root = document.createElement('div')
     root.innerHTML = formMarkup
-    createSelect(root.querySelector<HTMLButtonElement>('.y2-select-trigger')!)
+    own(context.canvasElement, createSelect(root.querySelector<HTMLButtonElement>('.y2-select-trigger')!))
     return root
   },
   play: async ({ canvas, step }) => {
@@ -161,7 +190,7 @@ export const FormValue: Story = {
 }
 
 export const WithoutChevron: Story = {
-  render: () => renderSelect(colorMarkup),
+  render: (_args, context) => renderSelect(context.canvasElement, colorMarkup),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Area color' })
 

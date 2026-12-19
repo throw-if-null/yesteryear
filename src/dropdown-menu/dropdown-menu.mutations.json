@@ -1,5 +1,6 @@
 {
   "tests": {
+    "open": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Open" },
     "action": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Item Runs And Closes" },
     "keyboard-open": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Keyboard Opens" },
     "keyboard-nav": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Keyboard Navigates" },
@@ -752,6 +753,14 @@
       "find": "  const items = () => [...menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)]",
       "replace": "  const initialItems = [...menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)]\n  const items = () => initialItems",
       "test": "node-mutation"
+    },
+    {
+      "id": "story-unmount-no-destroy",
+      "criterion": "unmount-destroys: every controller of a mount is destroyed",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
+      "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
+      "test": "open"
     }
   ]
 }

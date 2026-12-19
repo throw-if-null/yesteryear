@@ -12,6 +12,7 @@ import { extname, join, resolve, sep } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
+import { installListeners } from '../listeners.test-support.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 const HERE = fileURLToPath(new URL('.', import.meta.url))
@@ -375,25 +376,40 @@ for (const engine of ENGINES) {
       }
     })
 
-    test('lifecycle-page: every controller survives 100 create/destroy cycles without a duplicate event, a leaked node or a lost behavior', async () => {
+    test('lifecycle-page: every controller survives 100 open-state cycles without a leaked listener, node, timer or positioning write, a duplicate event or a lost behavior', async () => {
       const harness = await startServer()
       try {
         const context = await browser.newContext()
+        // The listener registry, installed before any page script (UI-073's support module).
+        await installListeners(context)
         const page = await context.newPage()
         await page.goto(`${harness.origin}${MOUNT}lifecycle.html`)
-        await page.waitForFunction(() => window.lifecycleReady === true, null, { timeout: 30000 })
+        // Not waitForFunction: it injects Playwright's own page listeners, which the registry
+        // would count. An evaluate-based wait adds none.
+        await page.evaluate(() => new Promise(resolve => {
+          const check = () => (window.lifecycleReady ? resolve() : setTimeout(check, 50))
+          check()
+        }))
+        const noLeaks = { cycles: 100, listenerLeaks: 0, nodeLeaks: 0, positioningLeaks: 0, firstFailure: null }
         assert.deepEqual(await page.evaluate(() => window.lifecycleReport), {
           toggle: { nodesStable: true, changes: 1, pressed: 'true' },
           toggleGroup: { nodesStable: true, changes: 1, value: ['b'] },
-          dropdownMenu: { nodesStable: true, changes: 1, value: 'b' },
-          select: { nodesStable: true, changes: 1, value: 'GB' },
-          tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false },
-          toast: { nodesStable: true, viewports: 0, shown: 1, afterDestroy: 0 },
+          dropdownMenu: { nodesStable: true, changes: 1, value: 'b', openCycles: noLeaks },
+          select: { nodesStable: true, changes: 1, value: 'GB', openCycles: noLeaks },
+          tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false, openCycles: noLeaks, pendingOpened: false },
+          toast: {
+            nodesStable: true,
+            viewports: 0,
+            shown: 1,
+            afterDestroy: 0,
+            openStates: { cycles: 100, nodeLeaks: 0, regionLeaks: 0, timerLeaks: 0 },
+            afterWait: 0,
+          },
           toolbar: { nodesStable: true, focusEvents: 1, active: 'tool-b' },
           dockedPanel: { nodesStable: true, requests: 1 },
-          dialog: { nodesStable: true, opened: true, closed: true },
-          alertDialog: { nodesStable: true, opened: true, closed: true },
-          sheet: { nodesStable: true, opened: true, closed: true },
+          dialog: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
+          alertDialog: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
+          sheet: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
         })
         await context.close()
       } finally {

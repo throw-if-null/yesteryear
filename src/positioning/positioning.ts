@@ -49,6 +49,7 @@ const PADDING = 8
  * derives `--transform-origin` from the final placement, and repositions on every scroll and window
  * resize.
  */
+// FALLBACK(anchor-positioning): Baseline 2026; this module places the popup at the D-02 floor.
 export function positionPopup(anchor: Element, popup: HTMLElement, options: PositionPopupOptions): PopupPosition {
   const { placement, sideOffset } = options
   const listeners = new AbortController()

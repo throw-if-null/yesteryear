@@ -50,6 +50,7 @@ export function createSheet(sheet: HTMLDialogElement, options: SheetOptions = {}
   const { signal } = lifecycle
 
   for (const trigger of triggersOf(sheet)) {
+    // FALLBACK(invoker-commands): Baseline 2025; the controller opens the sheet at the D-02 floor.
     // Where the browser supports invoker commands, it opens the sheet after this listener, and
     // its showModal() does nothing on an open sheet.
     trigger.addEventListener('click', () => {

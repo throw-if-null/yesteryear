@@ -1,6 +1,6 @@
-// Feature: the local verification scripts. Boundary: the functions that scripts/verify.mjs,
-// scripts/measure.mjs and scripts/test-mutations.mjs export. `npm run test:scripts` runs it, and
-// `npm run verify` checks the first test before it runs a step.
+// Feature: the local verification scripts. Boundary: the functions that the scripts under
+// scripts/ export. `npm run test:scripts` runs it, and `npm run verify` checks the first test
+// before it runs a step.
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,6 +11,7 @@ import { applyEdit, listFolder } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
 import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
+import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
 import { checkGate } from './gate.mjs'
 
 test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
@@ -228,4 +229,70 @@ test('docs-tokens: a semantic token must be named exactly or through a documente
   // Palette tokens are raw values and need no entry of their own.
   assert.deepEqual(missingTokens(css, '`--y2-color-bg` `--y2-font-size-*`'), [])
   assert.deepEqual(missingTokens(css, '`--y2-color-bg`'), ['--y2-font-size-md'])
+})
+
+test('fallbacks-parse: a marked line yields its capability, line and reason', () => {
+  const text = [
+    'const size = popup.offsetWidth',
+    '// FALLBACK(invoker-commands): Baseline 2025; the controller opens the dialog.',
+    '/* FALLBACK(overlay): limited availability; the exit transition is skipped. */',
+  ].join('\n')
+  assert.deepEqual(parseFallbacks(text), {
+    sites: [
+      { line: 2, capability: 'invoker-commands', reason: 'Baseline 2025; the controller opens the dialog.' },
+      { line: 3, capability: 'overlay', reason: 'limited availability; the exit transition is skipped.' },
+    ],
+    malformed: [],
+  })
+})
+
+test('fallbacks-group: sites are listed by capability, then path and line', () => {
+  const sites = [
+    { path: 'src/select/select.css', line: 156, capability: 'overlay', reason: 'second' },
+    { path: 'src/dialog/dialog.ts', line: 52, capability: 'invoker-commands', reason: 'opens' },
+    { path: 'src/dialog/dialog.css', line: 45, capability: 'overlay', reason: 'first' },
+  ]
+  assert.deepEqual(groupByCapability(sites).map(([capability, group]) => [capability, group.map(site => site.reason)]), [
+    ['invoker-commands', ['opens']],
+    ['overlay', ['first', 'second']],
+  ])
+  assert.deepEqual(formatSites(sites), [
+    'invoker-commands  src/dialog/dialog.ts:52  opens',
+    'overlay  src/dialog/dialog.css:45  first',
+    'overlay  src/select/select.css:156  second',
+  ])
+})
+
+test('fallbacks-malformed: missing parentheses, an empty capability and an uppercase one are reported', () => {
+  const { sites, malformed } = parseFallbacks([
+    '// FALLBACK overlay: no parentheses',
+    '// FALLBACK(): empty',
+    '// FALLBACK(Overlay): uppercase',
+    '// FALLBACK(overlay: unclosed',
+  ].join('\n'))
+  assert.deepEqual(sites, [])
+  assert.deepEqual(malformed.map(({ line, problem }) => [line, problem]), [
+    [1, 'missing parentheses'],
+    [2, 'empty capability'],
+    [3, 'capability is not lowercase kebab-case'],
+    [4, 'missing closing parenthesis'],
+  ])
+})
+
+test('fallbacks-scan: the walk reads every file and keeps a capability verbatim', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'y2-fallbacks-'))
+  try {
+    mkdirSync(join(dir, 'src', 'popup'), { recursive: true })
+    writeFileSync(join(dir, 'src', 'popup', 'popup.ts'), '// FALLBACK(anchor-positioning): Baseline 2026; places it.\n')
+    writeFileSync(join(dir, 'src', 'popup', 'popup.css'), '/* FALLBACK(overlay): limited availability. */\n// FALLBACK(anchor-positioning): Baseline 2026; the same capability.\n')
+    const { sites, malformed } = findFallbacks(join(dir, 'src'), dir)
+    assert.deepEqual(malformed, [])
+    assert.deepEqual(sites.map(({ path, line, capability }) => [path, line, capability]), [
+      ['src/popup/popup.css', 2, 'anchor-positioning'],
+      ['src/popup/popup.ts', 1, 'anchor-positioning'],
+      ['src/popup/popup.css', 1, 'overlay'],
+    ])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

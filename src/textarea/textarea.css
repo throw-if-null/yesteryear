@@ -12,6 +12,7 @@
   font-size: var(--y2-font-size-sm);
   line-height: var(--y2-line-height);
   resize: vertical;
+  /* FALLBACK(field-sizing): Baseline 2026; without it the textarea keeps its rows-based size. */
   field-sizing: content;
 }
 

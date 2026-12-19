@@ -39,9 +39,9 @@ dialog.y2-dialog:not([open]) {
   }
 }
 
-/* A closing dialog stays displayed and in the top layer until its exit transition ends. A browser
-   without `overlay` removes it from the top layer at once, so there it closes without the
-   transition (D-05). */
+/* FALLBACK(overlay): limited availability; without it the exit transition is skipped.
+   A closing dialog stays displayed and in the top layer until its exit transition ends only
+   where the browser supports `overlay`; elsewhere it leaves the top layer at once (D-05). */
 @supports (overlay: auto) {
   dialog.y2-dialog {
     transition:

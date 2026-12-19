@@ -31,6 +31,9 @@ Twice a year, in January and July, and whenever a component needs a feature abov
 Record the versions checked, the decision and the tests run in a maintenance issue or the pull
 request.
 
+- The fallbacks kept at the floor are marked `FALLBACK(<capability>)` in `src/`, and
+  `npm run fallbacks` lists them by capability.
+
 ## Dependency review
 
 Monthly:

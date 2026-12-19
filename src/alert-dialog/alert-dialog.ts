@@ -52,6 +52,7 @@ export function createAlertDialog(dialog: HTMLDialogElement): AlertDialogHandle 
   const lifecycle = createControllerLifecycle(dialog, 'alert-dialog')
   const { signal } = lifecycle
 
+  // FALLBACK(invoker-commands): Baseline 2025; the controller opens the dialog at the D-02 floor.
   // The same trigger wiring as the Dialog controller's: at the support floor no browser runs
   // invoker commands, so the controller opens the dialog. Where the browser supports them, it
   // opens the dialog after this listener, and its showModal() does nothing on an open dialog.

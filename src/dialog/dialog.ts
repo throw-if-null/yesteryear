@@ -49,6 +49,7 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
   const { signal } = lifecycle
 
   for (const trigger of triggersOf(dialog)) {
+    // FALLBACK(invoker-commands): Baseline 2025; the controller opens the dialog at the D-02 floor.
     // Where the browser supports invoker commands, it opens the dialog after this listener, and
     // its showModal() does nothing on an open dialog.
     trigger.addEventListener('click', () => {

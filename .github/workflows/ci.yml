@@ -118,8 +118,8 @@ jobs:
         id: changed
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD)
-          families=$(grep -oE '^src/[a-z-]+/' <<<"$changed" | cut -d/ -f2 | sort -u || true)
-          fixtures=$(grep -oE '^examples/[a-z-]+/' <<<"$changed" | cut -d/ -f1 | sort -u || true)
+          families=$(grep -oE '^src/[a-z-]+/' <<<"$changed" | sort -u || true)
+          fixtures=$(grep -oE '^examples/[a-z-]+/' <<<"$changed" | sort -u || true)
           lists=$(grep -E '\.mutations\.json$' <<<"$changed" || true)
           if [[ -n "$families$fixtures$lists" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"

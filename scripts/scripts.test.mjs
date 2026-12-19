@@ -335,20 +335,21 @@ test('mutation-list: matches and env are validated', () => {
 })
 
 test('mutation-survivor: a no-op edit is classified SURVIVED and the command exits non-zero', () => {
-  const path = join(ROOT, 'src', 'consumer', 'consumer.mutations.json')
+  // A pure Node test, so the probe needs no browser: the entry test of src/index.test.mjs.
+  const path = join(ROOT, 'src', 'slider', 'slider.mutations.json')
   const original = readFileSync(path, 'utf8')
   const probe = `    {
       "id": "survivor-probe",
       "criterion": "probe",
-      "file": "src/consumer/css-only.html",
-      "find": "<main>",
-      "replace": "<main>",
-      "test": "css-only-page"
+      "file": "src/index.ts",
+      "find": "export { createSlider } from './slider/slider.js'",
+      "replace": "export { createSlider } from './slider/slider.js'",
+      "test": "node-import-global"
     }`
   const index = original.lastIndexOf('\n  ]\n}')
   writeFileSync(path, original.slice(0, index) + ',\n' + probe + original.slice(index))
   try {
-    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'consumer', '--only', 'survivor-probe'], { cwd: ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv })
+    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'slider', '--only', 'survivor-probe'], { cwd: ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv })
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stdout, /survivor-probe\s+probe\s+SURVIVED/, result.stderr)
   } finally {

@@ -291,7 +291,8 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
   // A timeout animation that completes closes its toast once; a record already closed or removed
   // by destroy() is not in the map, so a late completion changes nothing.
   viewportElement.addEventListener('animationend', event => {
-    if ((event as AnimationEvent).animationName !== 'y2-__toast-timeout') return
+    const animation = event as AnimationEvent
+    if (animation.animationName !== 'y2-__toast-timeout' || animation.pseudoElement !== '::after') return
     for (const record of records.values()) {
       if (record.element === event.target) {
         closeToast(record)

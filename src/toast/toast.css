@@ -52,12 +52,18 @@
   }
 }
 
-.y2-toast[data-y2-timed] {
+/* On a zero-size pseudo-element, not the toast itself: an animation on the toast can change how
+   the browser rasterizes it, and this one must paint nothing at all. */
+.y2-toast[data-y2-timed]::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
   animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;
 }
 
-.y2-toast[data-y2-timed]:hover,
-.y2-toast[data-y2-timed]:focus-within {
+.y2-toast[data-y2-timed]:hover::after,
+.y2-toast[data-y2-timed]:focus-within::after {
   animation-play-state: paused;
 }
 

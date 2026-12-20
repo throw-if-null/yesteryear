@@ -75,7 +75,7 @@ async function settleAnimations() {
   const running = document
     .getAnimations()
     .filter(animation => animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime))
-    .filter(animation => animation.animationName !== 'y2-__toast-timeout')
+    .filter(animation => (animation as CSSAnimation).animationName !== 'y2-__toast-timeout')
   await Promise.all(running.map(animation => animation.finished.catch(() => {})))
 }
 

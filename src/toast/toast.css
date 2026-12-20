@@ -12,6 +12,8 @@
 }
 
 .y2-toast {
+  /* The manager writes the shown toast's duration inline; the default keeps the read declared. */
+  --y2-__toast-timeout: 0ms;
   overflow: hidden;
   pointer-events: auto;
   translate: var(--toast-swipe-movement-x, 0) var(--toast-swipe-movement-y, 0);

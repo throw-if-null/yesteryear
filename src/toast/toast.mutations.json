@@ -217,7 +217,7 @@
       "id": "times-out-hover-no-pause",
       "criterion": "times-out",
       "file": "src/toast/toast.css",
-      "find": ".y2-toast[data-y2-timed]:hover,\n",
+      "find": ".y2-toast[data-y2-timed]:hover::after,\n",
       "replace": "",
       "test": "times-out"
     },
@@ -225,8 +225,8 @@
       "id": "times-out-focus-no-pause",
       "criterion": "times-out",
       "file": "src/toast/toast.css",
-      "find": ".y2-toast[data-y2-timed]:focus-within {",
-      "replace": ".y2-toast[data-y2-timed]:focus-never {",
+      "find": ".y2-toast[data-y2-timed]:focus-within::after {",
+      "replace": ".y2-toast[data-y2-timed]:focus-never::after {",
       "test": "times-out"
     },
     {
@@ -529,8 +529,8 @@
       "id": "timeout-animation-unstyled",
       "criterion": "times-out: the CSS timeout animation closes the toast",
       "file": "src/toast/toast.css",
-      "find": ".y2-toast[data-y2-timed] {\n  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;\n}",
-      "replace": ".y2-toast[data-y2-timed] {\n}",
+      "find": "  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;\n",
+      "replace": "",
       "test": "times-out"
     }
   ]

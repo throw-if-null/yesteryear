@@ -1,0 +1,282 @@
+
+### Attribute names
+
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2.component`</td><td>The component of the event, such as `toggle-group`.</td></tr>
+    <tr><td>`y2.transition`</td><td>The transition, such as `change` or `close-request`.</td></tr>
+    <tr><td>`y2.detail.<field>`</td><td>One attribute per `detail` field: a primitive as is, an array or object as JSON.</td></tr>
+    <tr><td>`y2.category`</td><td>The error model category of a recorded error, such as `invalid-markup`.</td></tr>
+    <tr><td>`y2.code`</td><td>The error model code, such as `toggle/not-a-button`.</td></tr>
+    <tr><td>`y2.trigger`</td><td>The id of the element whose activation announced a toast.</td></tr>
+  </tbody>
+</table>
+
+### Events
+
+One span per `y2:` transition, named `y2.<component>.<transition>`.
+
+<table>
+  <thead>
+    <tr><th>Event</th><th>Component</th><th>Transition</th><th>Detail attributes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2:docked-panel-close-request`</td><td>`docked-panel`</td><td>`close-request`</td><td>`y2.component`, `y2.transition`, `y2.detail.reason`</td></tr>
+    <tr><td>`y2:dropdown-menu-change`</td><td>`dropdown-menu`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:select-change`</td><td>`select`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:toggle-change`</td><td>`toggle`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.pressed`</td></tr>
+    <tr><td>`y2:toggle-group-change`</td><td>`toggle-group`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+  </tbody>
+</table>
+
+### Error model
+
+The categories are `invalid-markup`, `invalid-argument`, `invalid-state`. A recorded
+error span carries the category and the code of the `YesteryearError` the consumer caught, and the
+exception event OTel's `recordException` adds.
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>Codes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`<component>`</td><td>`<component>/already-enhanced`, `<component>/destroyed`</td></tr>
+    <tr><td>`alert-dialog`</td><td>`alert-dialog/not-a-dialog`, `alert-dialog/not-an-alert-dialog`</td></tr>
+    <tr><td>`dialog`</td><td>`dialog/invalid-option`, `dialog/not-a-dialog`</td></tr>
+    <tr><td>`docked-panel`</td><td>`docked-panel/invalid-option`, `docked-panel/not-a-section`</td></tr>
+    <tr><td>`dropdown-menu`</td><td>`dropdown-menu/invalid-option`, `dropdown-menu/no-menu`, `dropdown-menu/not-a-button`, `dropdown-menu/not-a-trigger`</td></tr>
+    <tr><td>`select`</td><td>`select/duplicate-value`, `select/invalid-option`, `select/invalid-selected`, `select/invalid-value`, `select/no-listbox`, `select/not-a-button`, `select/not-a-trigger`, `select/without-option`</td></tr>
+    <tr><td>`sheet`</td><td>`sheet/invalid-option`, `sheet/not-a-dialog`</td></tr>
+    <tr><td>`slider`</td><td>`slider/not-a-range`</td></tr>
+    <tr><td>`toast`</td><td>`toast/invalid-option`, `toast/invalid-toast`, `toast/not-an-element`, `toast/unknown-id`</td></tr>
+    <tr><td>`toggle-group`</td><td>`toggle-group/invalid-option`, `toggle-group/invalid-pressed`, `toggle-group/invalid-value`, `toggle-group/not-a-group`, `toggle-group/without-toggle`</td></tr>
+    <tr><td>`toggle`</td><td>`toggle/invalid-pressed`, `toggle/not-a-boolean`, `toggle/not-a-button`</td></tr>
+    <tr><td>`toolbar`</td><td>`toolbar/invalid-option`, `toolbar/not-a-toolbar`, `toolbar/without-item`</td></tr>
+    <tr><td>`tooltip`</td><td>`tooltip/invalid-option`, `tooltip/no-tooltip`, `tooltip/not-a-button`, `tooltip/not-a-trigger`</td></tr>
+    <tr><td>`yesteryear`</td><td>`yesteryear/unsupported-realm`</td></tr>
+  </tbody>
+</table>
+
+### Attribute names
+
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2.component`</td><td>The component of the event, such as `toggle-group`.</td></tr>
+    <tr><td>`y2.transition`</td><td>The transition, such as `change` or `close-request`.</td></tr>
+    <tr><td>`y2.detail.<field>`</td><td>One attribute per `detail` field: a primitive as is, an array or object as JSON.</td></tr>
+    <tr><td>`y2.category`</td><td>The error model category of a recorded error, such as `invalid-markup`.</td></tr>
+    <tr><td>`y2.code`</td><td>The error model code, such as `toggle/not-a-button`.</td></tr>
+    <tr><td>`y2.trigger`</td><td>The id of the element whose activation announced a toast.</td></tr>
+  </tbody>
+</table>
+
+### Events
+
+One span per `y2:` transition, named `y2.<component>.<transition>`.
+
+<table>
+  <thead>
+    <tr><th>Event</th><th>Component</th><th>Transition</th><th>Detail attributes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2:docked-panel-close-request`</td><td>`docked-panel`</td><td>`close-request`</td><td>`y2.component`, `y2.transition`, `y2.detail.reason`</td></tr>
+    <tr><td>`y2:dropdown-menu-change`</td><td>`dropdown-menu`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:select-change`</td><td>`select`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:toggle-change`</td><td>`toggle`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.pressed`</td></tr>
+    <tr><td>`y2:toggle-group-change`</td><td>`toggle-group`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+  </tbody>
+</table>
+
+### Error model
+
+The categories are `invalid-markup`, `invalid-argument`, `invalid-state`. A recorded
+error span carries the category and the code of the `YesteryearError` the consumer caught, and the
+exception event OTel's `recordException` adds.
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>Codes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`<component>`</td><td>`<component>/already-enhanced`, `<component>/destroyed`</td></tr>
+    <tr><td>`alert-dialog`</td><td>`alert-dialog/not-a-dialog`, `alert-dialog/not-an-alert-dialog`</td></tr>
+    <tr><td>`dialog`</td><td>`dialog/invalid-option`, `dialog/not-a-dialog`</td></tr>
+    <tr><td>`docked-panel`</td><td>`docked-panel/invalid-option`, `docked-panel/not-a-section`</td></tr>
+    <tr><td>`dropdown-menu`</td><td>`dropdown-menu/invalid-option`, `dropdown-menu/no-menu`, `dropdown-menu/not-a-button`, `dropdown-menu/not-a-trigger`</td></tr>
+    <tr><td>`select`</td><td>`select/duplicate-value`, `select/invalid-option`, `select/invalid-selected`, `select/invalid-value`, `select/no-listbox`, `select/not-a-button`, `select/not-a-trigger`, `select/without-option`</td></tr>
+    <tr><td>`sheet`</td><td>`sheet/invalid-option`, `sheet/not-a-dialog`</td></tr>
+    <tr><td>`slider`</td><td>`slider/not-a-range`</td></tr>
+    <tr><td>`toast`</td><td>`toast/invalid-option`, `toast/invalid-toast`, `toast/not-an-element`, `toast/unknown-id`</td></tr>
+    <tr><td>`toggle-group`</td><td>`toggle-group/invalid-option`, `toggle-group/invalid-pressed`, `toggle-group/invalid-value`, `toggle-group/not-a-group`, `toggle-group/without-toggle`</td></tr>
+    <tr><td>`toggle`</td><td>`toggle/invalid-pressed`, `toggle/not-a-boolean`, `toggle/not-a-button`</td></tr>
+    <tr><td>`toolbar`</td><td>`toolbar/invalid-option`, `toolbar/not-a-toolbar`, `toolbar/without-item`</td></tr>
+    <tr><td>`tooltip`</td><td>`tooltip/invalid-option`, `tooltip/no-tooltip`, `tooltip/not-a-button`, `tooltip/not-a-trigger`</td></tr>
+    <tr><td>`yesteryear`</td><td>`yesteryear/unsupported-realm`</td></tr>
+  </tbody>
+</table>
+
+### Attribute names
+
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2.component`</td><td>The component of the event, such as `toggle-group`.</td></tr>
+    <tr><td>`y2.transition`</td><td>The transition, such as `change` or `close-request`.</td></tr>
+    <tr><td>`y2.detail.<field>`</td><td>One attribute per `detail` field: a primitive as is, an array or object as JSON.</td></tr>
+    <tr><td>`y2.category`</td><td>The error model category of a recorded error, such as `invalid-markup`.</td></tr>
+    <tr><td>`y2.code`</td><td>The error model code, such as `toggle/not-a-button`.</td></tr>
+    <tr><td>`y2.trigger`</td><td>The id of the element whose activation announced a toast.</td></tr>
+  </tbody>
+</table>
+
+### Events
+
+One span per `y2:` transition, named `y2.<component>.<transition>`.
+
+<table>
+  <thead>
+    <tr><th>Event</th><th>Component</th><th>Transition</th><th>Detail attributes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2:docked-panel-close-request`</td><td>`docked-panel`</td><td>`close-request`</td><td>`y2.component`, `y2.transition`, `y2.detail.reason`</td></tr>
+    <tr><td>`y2:dropdown-menu-change`</td><td>`dropdown-menu`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:select-change`</td><td>`select`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:toggle-change`</td><td>`toggle`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.pressed`</td></tr>
+    <tr><td>`y2:toggle-group-change`</td><td>`toggle-group`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+  </tbody>
+</table>
+
+### Error model
+
+The categories are `invalid-markup`, `invalid-argument`, `invalid-state`. A recorded
+error span carries the category and the code of the `YesteryearError` the consumer caught, and the
+exception event OTel's `recordException` adds.
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>Codes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`<component>`</td><td>`<component>/already-enhanced`, `<component>/destroyed`</td></tr>
+    <tr><td>`alert-dialog`</td><td>`alert-dialog/not-a-dialog`, `alert-dialog/not-an-alert-dialog`</td></tr>
+    <tr><td>`dialog`</td><td>`dialog/invalid-option`, `dialog/not-a-dialog`</td></tr>
+    <tr><td>`docked-panel`</td><td>`docked-panel/invalid-option`, `docked-panel/not-a-section`</td></tr>
+    <tr><td>`dropdown-menu`</td><td>`dropdown-menu/invalid-option`, `dropdown-menu/no-menu`, `dropdown-menu/not-a-button`, `dropdown-menu/not-a-trigger`</td></tr>
+    <tr><td>`select`</td><td>`select/duplicate-value`, `select/invalid-option`, `select/invalid-selected`, `select/invalid-value`, `select/no-listbox`, `select/not-a-button`, `select/not-a-trigger`, `select/without-option`</td></tr>
+    <tr><td>`sheet`</td><td>`sheet/invalid-option`, `sheet/not-a-dialog`</td></tr>
+    <tr><td>`slider`</td><td>`slider/not-a-range`</td></tr>
+    <tr><td>`toast`</td><td>`toast/invalid-option`, `toast/invalid-toast`, `toast/not-an-element`, `toast/unknown-id`</td></tr>
+    <tr><td>`toggle-group`</td><td>`toggle-group/invalid-option`, `toggle-group/invalid-pressed`, `toggle-group/invalid-value`, `toggle-group/not-a-group`, `toggle-group/without-toggle`</td></tr>
+    <tr><td>`toggle`</td><td>`toggle/invalid-pressed`, `toggle/not-a-boolean`, `toggle/not-a-button`</td></tr>
+    <tr><td>`toolbar`</td><td>`toolbar/invalid-option`, `toolbar/not-a-toolbar`, `toolbar/without-item`</td></tr>
+    <tr><td>`tooltip`</td><td>`tooltip/invalid-option`, `tooltip/no-tooltip`, `tooltip/not-a-button`, `tooltip/not-a-trigger`</td></tr>
+    <tr><td>`yesteryear`</td><td>`yesteryear/unsupported-realm`</td></tr>
+  </tbody>
+</table>
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Guides/Observability" />
+
+# Observability
+
+The design system is observable without knowing its internals: every user-initiated transition
+the platform has no event for is a `y2:` custom event with a typed `detail` ([D-24](../docs/decisions/D-24-native-custom-event-naming.md)), and every failure is a `YesteryearError` with a
+`category` and a `code` ([D-07](../docs/decisions/D-07-error-model.md)). A consumer bridges those
+two surfaces into OpenTelemetry with a small module of its own.
+
+The package imports no OpenTelemetry module, registers no tracer provider and installs no global
+handler ([LIB-5, OBS-2](../CORAL-CONTRACT.md), [D-04](../docs/decisions/D-04-runtime-dependency-policy.md)): the
+consumer owns the provider, the exporter and the tracer, and passes the tracer in.
+
+## The bridge
+
+The worked bridge lives in `examples/react/src/otel.ts`, with its spans asserted in
+`examples/react/react-fixture.test.mjs`. The consumer-side wiring:
+
+```ts
+import { BasicTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { createToggle, YesteryearError } from '@throw-if-null/yesteryear'
+import { createOTelBridge } from './otel'
+
+// The consumer's provider, exporter and tracer; the package creates none of them.
+const provider = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] })
+const bridge = createOTelBridge(provider.getTracer('my-app'))
+
+try {
+  createToggle(button)
+} catch (error) {
+  // A caught error becomes an error span with y2.category and y2.code.
+  if (error instanceof YesteryearError) bridge.recordError(error)
+}
+
+// A toast announcement is correlated with the trigger that produced it.
+bridge.recordToast('Item saved', 'save-button')
+
+// Restores dispatchEvent when the app unmounts.
+bridge.destroy()
+```
+
+The bridge wraps `EventTarget.prototype.dispatchEvent`, the one point that brackets a whole
+dispatch: it starts a span for each `y2:` event, keeps it as the active parent while the event's
+listeners run, and ends it afterwards. A nested interaction therefore produces a child span: a span
+the consumer starts from inside a `y2:` listener, such as the toast above, or another event
+dispatched by a listener. A listener returns before another listener runs, so a document listener
+alone cannot tell which span is the parent.
+
+An `AbortSignal`-based cleanup, a timer or a positioning write is not an event: those are the
+controller's internal resources, and the controller lifecycle ([controller-lifecycle.md](../docs/controller-lifecycle.md)) is what guarantees their removal, not the bridge.
+
+## The meter
+
+The same bridge records metrics through the OTel Metrics API, from the same dispatch wrapper and
+the same error hook. The consumer passes the meter, beside the tracer:
+
+```ts
+import { metrics } from '@opentelemetry/api'
+import { createOTelBridge } from './otel'
+
+const bridge = createOTelBridge(provider.getTracer('my-app'), metrics.getMeter('my-app'))
+```
+
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Type</th><th>Attributes</th><th>Recorded</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2.events`</td><td>Counter</td><td>`y2.component`, `y2.transition`</td><td>Once per `y2:` transition.</td></tr>
+    <tr><td>`y2.errors`</td><td>Counter</td><td>`y2.category`, `y2.code`</td><td>Once per `YesteryearError` the consumer records; `unknown` for any other error.</td></tr>
+  </tbody>
+</table>
+
+**Cardinality:** a metric attribute comes only from a closed vocabulary (`component`,
+`transition`, `category`, `code`). A `detail` value is the user's data and never becomes a metric
+attribute: its unbounded cardinality would multiply a metric's series, while the span carries it
+in full. No UpDownCounter for open popups is recorded, because no event reports a popup opening or
+closing, and no toast-duration Histogram, because an announcement is instantaneous: neither would be
+honest.
+
+## The catalog
+
+The catalog below is generated from the TypeScript declarations by `scripts/otel-catalog.mjs`
+(`npm run test:docs` fails when it drifts): the `y2:` events of the `GlobalEventHandlersEventMap`
+declarations with the fields of their detail types, and the error model's categories and literal
+codes. The attribute names are the bridge's semantic conventions.
+
+{/* otel-catalog:start */}
+{/* otel-catalog:end */}
+
+## Without a hook
+
+The event and error surfaces carry the whole catalog above, so no injected hook with a no-op
+default ([LIB-9](../CORAL-CONTRACT.md)) is needed: the bridge observes every transition from the
+document-level events and every failure from the error the consumer catches at its controller call
+site. The evidence is the catalog's completeness (checked against the declarations) and the
+example's span assertions.

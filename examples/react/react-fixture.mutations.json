@@ -1,9 +1,45 @@
 {
   "tests": {
-    "strict-toggle": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^strict-mode-toggle-one-event-per-click" },
-    "strict-dialog": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^strict-mode-dialog-open-and-close" },
-    "remount": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^remount-fresh-controller-one-event" },
-    "props-update": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^props-update-syncs-without-event" }
+    "strict-toggle": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^strict-mode-toggle-one-event-per-click"
+    },
+    "strict-dialog": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^strict-mode-dialog-open-and-close"
+    },
+    "remount": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^remount-fresh-controller-one-event"
+    },
+    "props-update": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^props-update-syncs-without-event"
+    },
+    "otel-bridge": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^otel-bridge-example"
+    },
+    "otel-error": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^otel-error-observability"
+    },
+    "otel-toast": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^otel-toast-correlation"
+    },
+    "otel-metrics": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^otel-metrics-cardinality"
+    }
   },
   "mutations": [
     {
@@ -37,6 +73,38 @@
       "find": "  useEffect(() => {\n    handleRef.current?.setPressed(pressed)\n  }, [pressed])\n",
       "replace": "",
       "test": "props-update"
+    },
+    {
+      "id": "otel-parent-context-lost",
+      "criterion": "otel-bridge-example: a consumer reaction nests under the dispatch span",
+      "file": "examples/react/src/otel.ts",
+      "find": "    current === undefined ? ROOT_CONTEXT : trace.setSpan(ROOT_CONTEXT, current)",
+      "replace": "    ROOT_CONTEXT",
+      "test": "otel-bridge"
+    },
+    {
+      "id": "otel-error-not-recorded",
+      "criterion": "otel-error-observability: the caught error is recorded",
+      "file": "examples/react/src/App.tsx",
+      "find": "      bridge.recordError(error)",
+      "replace": "      void error",
+      "test": "otel-error"
+    },
+    {
+      "id": "otel-toast-trigger-lost",
+      "criterion": "otel-toast-correlation: the announcement names its trigger",
+      "file": "examples/react/src/otel.ts",
+      "find": "attributes: { [Y2_ATTRIBUTES.trigger]: trigger,",
+      "replace": "attributes: { y2.origin: trigger,",
+      "test": "otel-toast"
+    },
+    {
+      "id": "otel-metric-cardinality",
+      "criterion": "otel-metrics-cardinality: metric attributes stay in the closed vocabulary",
+      "file": "examples/react/src/otel.ts",
+      "find": "    transitions.add(1, { [Y2_ATTRIBUTES.component]: attributes[Y2_ATTRIBUTES.component], [Y2_ATTRIBUTES.transition]: attributes[Y2_ATTRIBUTES.transition] })",
+      "replace": "    transitions.add(1, attributes)",
+      "test": "otel-metrics"
     }
   ]
 }

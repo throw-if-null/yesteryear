@@ -15,6 +15,7 @@ import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from '
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
 import { checkGate } from './gate.mjs'
+import { catalogGaps, errorCatalog, eventCatalog } from './otel-catalog.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -475,4 +476,52 @@ test('mutation-interrupt: SIGINT ends the run, restores the tree and removes the
   const removalDeadline = Date.now() + 10_000
   while (leftover().length > 0 && Date.now() < removalDeadline) await new Promise(resolve => setTimeout(resolve, 100))
   assert.deepEqual(leftover(), [], 'a temporary copy was left behind')
+})
+
+test('otel-catalog: events come from the declarations with their detail fields, and dispatched-only events join them', () => {
+  const sources = [{
+    path: 'src/x/x.ts',
+    text: `export interface XChangeDetail {
+  /** Doc. */
+  readonly value: string
+  readonly count?: number
+}
+declare global {
+  interface GlobalEventHandlersEventMap {
+    'y2:x-change': CustomEvent<XChangeDetail>
+    'y2:panel-close-request': CustomEvent<{ reason: string }>
+  }
+}
+root.dispatchEvent(new CustomEvent<XChangeDetail>('y2:x-change', { bubbles: true, detail: { value: 'a', count: 1 } }))
+root.dispatchEvent(new CustomEvent('y2:undeclared-change', { detail: {} }))
+`,
+  }]
+  assert.deepEqual(eventCatalog(sources), [
+    { event: 'y2:panel-close-request', component: 'panel', transition: 'close-request', fields: [] },
+    { event: 'y2:undeclared-change', component: 'undeclared', transition: 'change', fields: [] },
+    { event: 'y2:x-change', component: 'x', transition: 'change', fields: ['value', 'count'] },
+  ])
+})
+
+test('otel-catalog: the error catalog reads the category union and the literal and templated codes', () => {
+  const sources = [{
+    path: 'src/y/y.ts',
+    text: `export type YesteryearErrorCategory = 'invalid-markup' | 'invalid-argument' | 'invalid-state'
+throw new YesteryearError('invalid-markup', 'y/not-a-thing', 'message')
+throw new YesteryearError('invalid-argument', 'y/invalid-option', 'message')
+throw new YesteryearError('invalid-state', \`\${component}/already-enhanced\`, 'message')
+`,
+  }]
+  const catalog = errorCatalog(sources)
+  assert.deepEqual(catalog.categories, ['invalid-markup', 'invalid-argument', 'invalid-state'])
+  assert.deepEqual(catalog.codes, ['<component>/already-enhanced', 'y/invalid-option', 'y/not-a-thing'])
+  assert.deepEqual([...catalog.byComponent.keys()], ['<component>', 'y'])
+})
+
+test('otel-catalog: the page check names a missing event or code', () => {
+  const events = [{ event: 'y2:x-change', component: 'x', transition: 'change', fields: [] }]
+  const errors = { categories: ['invalid-markup'], codes: ['x/nope'], byComponent: new Map([['x', ['x/nope']]]) }
+  const complete = ['y2:x-change', 'invalid-markup', 'x/nope', 'y2.component', 'y2.transition', 'y2.detail.', 'y2.category', 'y2.code', 'y2.trigger'].join(' ')
+  assert.deepEqual(catalogGaps(complete, events, errors), [])
+  assert.deepEqual(catalogGaps('invalid-markup x/nope y2.component y2.transition y2.detail. y2.category y2.code y2.trigger', events, errors), ['y2:x-change'])
 })

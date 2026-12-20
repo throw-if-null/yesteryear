@@ -2,17 +2,29 @@
 // scripts/ export. `npm run test:scripts` runs it, and `npm run verify` checks the first test
 // before it runs a step.
 import assert from 'node:assert/strict'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { applyEdit, listFolder } from './test-mutations.mjs'
+import { applyEdit, classify, listFolder, parseList } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
 import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
 import { checkGate } from './gate.mjs'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+
+// A child `node --test` refuses to run inside this test runner's context, so the integration
+// tests that spawn the mutation runner start it with a clean one.
+const childEnv = (() => {
+  const { NODE_TEST_CONTEXT, NODE_OPTIONS, ...env } = process.env
+  void NODE_TEST_CONTEXT
+  void NODE_OPTIONS
+  return env
+})()
 
 test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
   assertStepsMatchCi()
@@ -295,4 +307,78 @@ test('fallbacks-scan: the walk reads every file and keeps a capability verbatim'
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('mutation-classify: a failing test kills, a passing one survives, an empty run proves nothing', () => {
+  assert.equal(classify({ failed: 1, passed: 0 }), 'killed')
+  assert.equal(classify({ failed: 2, passed: 5 }), 'killed')
+  assert.equal(classify({ failed: 0, passed: 3 }), 'SURVIVED')
+  assert.match(classify({ failed: 0, passed: 0 }), /^error: no test ran/)
+})
+
+test('mutation-list: matches and env are validated', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ui-list-'))
+  try {
+    const write = list => {
+      const path = join(dir, 'x.mutations.json')
+      writeFileSync(path, JSON.stringify(list))
+      return path
+    }
+    const mutations = [{ id: 'a', criterion: 'c', file: 'f.css', find: 'x', replace: 'y', test: 't' }]
+    const entry = extra => ({ tests: { t: { runner: 'node', file: 'f.mjs', name: '^x', ...extra } }, mutations })
+    assert.equal(parseList(write(entry({ matches: 2, env: { UI_PACK: '1' } }))).tests.t.matches, 2)
+    assert.throws(() => parseList(write(entry({ matches: 0 }))), /matches/)
+    assert.throws(() => parseList(write(entry({ env: { UI_PACK: 1 } }))), /env\.UI_PACK/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('mutation-survivor: a no-op edit is classified SURVIVED and the command exits non-zero', () => {
+  // A pure Node test, so the probe needs no browser: the entry test of src/index.test.mjs.
+  const path = join(ROOT, 'src', 'slider', 'slider.mutations.json')
+  const original = readFileSync(path, 'utf8')
+  const probe = `    {
+      "id": "survivor-probe",
+      "criterion": "probe",
+      "file": "src/index.ts",
+      "find": "export { createSlider } from './slider/slider.js'",
+      "replace": "export { createSlider } from './slider/slider.js'",
+      "test": "node-import-global"
+    }`
+  const index = original.lastIndexOf('\n  ]\n}')
+  writeFileSync(path, original.slice(0, index) + ',\n' + probe + original.slice(index))
+  try {
+    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'slider', '--only', 'survivor-probe'], { cwd: ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv })
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stdout, /survivor-probe\s+probe\s+SURVIVED/, result.stderr)
+  } finally {
+    writeFileSync(path, original)
+  }
+})
+
+test('mutation-interrupt: SIGINT ends the run, restores the tree and removes the temporary copy', async () => {
+  const tree = () => spawnSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf8' }).stdout
+  const before = tree()
+  const copies = () => new Set(readdirSync(tmpdir()).filter(name => name.startsWith('y2-mutations-')))
+  const copiesBefore = copies()
+  const leftover = () => [...copies()].filter(name => !copiesBefore.has(name))
+  const child = spawn(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'badge'], { cwd: ROOT, env: childEnv, stdio: ['ignore', 'ignore', 'pipe'] })
+  let stderr = ''
+  child.stderr.on('data', chunk => { stderr += chunk })
+  const closed = new Promise(resolve => child.on('close', resolve))
+
+  // Interrupt once the run has reached its first observable step, the temporary copy, rather
+  // than after a fixed delay: the handler is what restores and cleans up, wherever it lands.
+  const startDeadline = Date.now() + 60_000
+  while (leftover().length === 0 && Date.now() < startDeadline) await new Promise(resolve => setTimeout(resolve, 100))
+  child.kill('SIGINT')
+
+  const code = await closed
+  assert.equal(code, 130, stderr)
+  assert.equal(tree(), before, 'the working tree changed')
+  // The handler removes the copy; poll briefly in case the filesystem is slow.
+  const removalDeadline = Date.now() + 10_000
+  while (leftover().length > 0 && Date.now() < removalDeadline) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.deepEqual(leftover(), [], 'a temporary copy was left behind')
 })

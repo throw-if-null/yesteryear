@@ -99,6 +99,65 @@ jobs:
           docker build -f deploy/Dockerfile -t ui-under-test:pr .
           IMAGE_UNDER_TEST=ui-under-test:pr EXPECTED_VERSION="$GITHUB_SHA" node --test deploy/image.test.mjs
 
+  # Runs the mutation lists of the families a pull request changes, and fails on a family with
+  # stories but no list. It does not run the whole battery: the scheduled Mutations workflow audits
+  # every list (D-22).
+  mutations:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The changed files against the base, for the affected families.
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check for mutation-covered changes
+        id: changed
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          families=$(grep -oE '^src/[a-z-]+/' <<<"$changed" | sort -u || true)
+          fixtures=$(grep -oE '^examples/[a-z-]+/' <<<"$changed" | sort -u || true)
+          lists=$(grep -E '\.mutations\.json$' <<<"$changed" || true)
+          if [[ -n "$families$fixtures$lists" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "$families $fixtures" | tr ' ' '\n' | sed '/^$/d' > "$RUNNER_TEMP/mutation-folders.txt"
+            echo "The affected folders: $(tr '\n' ' ' < "$RUNNER_TEMP/mutation-folders.txt")"
+          else
+            echo "::notice::This pull request changes nothing the mutation lists cover. They are not run."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: npm ci
+        if: steps.changed.outputs.changed == 'true'
+      - run: npx playwright install --with-deps chromium
+        if: steps.changed.outputs.changed == 'true'
+      # Every story-bearing family has a list, so a new family cannot land uncovered.
+      - name: Check the mutation inventory
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          missing=0
+          for folder in src/*/; do
+            family=$(basename "$folder")
+            compgen -G "${folder}[A-Z]*.stories.ts" > /dev/null || continue
+            if ! compgen -G "${folder}*.mutations.json" > /dev/null; then
+              echo "::error::src/$family has stories but no mutation list"
+              missing=1
+            fi
+          done
+          exit $missing
+      # A list runs only for a folder the pull request changes; a survivor exits non-zero.
+      - name: Run the affected mutation lists
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          while read -r folder; do
+            [ -d "$folder" ] || continue
+            if compgen -G "$folder/*.mutations.json" > /dev/null; then
+              npm run test:mutations -- "${folder%/}"
+            fi
+          done < "$RUNNER_TEMP/mutation-folders.txt"
+
   # Runs apart from `check`, so the Proton Pass token never shares a runner with `npm ci` and the
   # dependencies' install scripts.
   deploy:

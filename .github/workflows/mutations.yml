@@ -1,0 +1,37 @@
+name: Mutations
+
+# The full mutation audit, apart from the pull-request run of CI, which runs only the lists of the
+# folders a pull request changes (D-22). A survivor, a stale entry or a list that cannot run fails.
+on:
+  schedule:
+    # Every Monday at 04:00 UTC.
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  audit:
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run every mutation list
+        run: |
+          for folder in src/*/ examples/*/; do
+            compgen -G "${folder}*.mutations.json" > /dev/null || continue
+            echo "::group::${folder}"
+            npm run test:mutations -- "${folder%/}"
+            echo "::endgroup::"
+          done

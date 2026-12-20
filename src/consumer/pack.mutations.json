@@ -3,7 +3,8 @@
     "packed-install": {
       "runner": "node",
       "file": "src/consumer/pack.test.mjs",
-      "name": "^packed-install:"
+      "name": "^packed-install:",
+      "env": { "UI_PACK": "1" }
     }
   },
   "mutations": [

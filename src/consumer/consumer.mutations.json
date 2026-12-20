@@ -3,27 +3,32 @@
     "css-only-page": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
-      "name": "^css-only-page:"
+      "name": "^css-only-page:",
+      "matches": 2
     },
     "controller-page": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
-      "name": "^controller-page"
+      "name": "^controller-page",
+      "matches": 11
     },
     "no-js": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
-      "name": "^no-js"
+      "name": "^no-js",
+      "matches": 11
     },
     "lifecycle-page": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
-      "name": "^lifecycle-page:"
+      "name": "^lifecycle-page:",
+      "matches": 1
     },
     "nested-overlays": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
-      "name": "^nested-overlays:"
+      "name": "^nested-overlays:",
+      "matches": 1
     }
   },
   "mutations": [
@@ -32,8 +37,14 @@
       "criterion": "css-only-page",
       "file": "src/themes/retro.css",
       "edits": [
-        { "find": "@import \"@fontsource/space-mono/400.css\";\n", "replace": "" },
-        { "find": "@import \"@fontsource/space-mono/700.css\";\n", "replace": "" }
+        {
+          "find": "@import \"@fontsource/space-mono/400.css\";\n",
+          "replace": ""
+        },
+        {
+          "find": "@import \"@fontsource/space-mono/700.css\";\n",
+          "replace": ""
+        }
       ],
       "test": "css-only-page"
     },
@@ -145,7 +156,7 @@
       "id": "lifecycle-pending-tooltip-timer",
       "criterion": "lifecycle-pending-tooltip: no old timer opens a later instance",
       "file": "src/tooltip/tooltip.ts",
-      "find": "    clearTimeout(showTimer)\n    clearTimeout(hideTimer)\n    showTimer = undefined\n",
+      "find": "    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n",
       "replace": "    showTimer = undefined\n",
       "test": "lifecycle-page"
     },

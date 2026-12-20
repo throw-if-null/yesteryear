@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
+import { expect, userEvent } from 'storybook/test'
 
 const meta = {
   title: 'Components/Label',
@@ -13,4 +14,11 @@ export const ForInput: Story = {
       <label class="y2-label" for="price">Price</label>
       <input class="y2-input" id="price" type="number">
     </div>`,
+  play: async ({ canvas }) => {
+    // A <label for> names its control and forwards a click to it.
+    const label = canvas.getByText('Price')
+    const input = canvas.getByRole('spinbutton', { name: 'Price' })
+    await userEvent.click(label)
+    await expect(input).toHaveFocus()
+  },
 }

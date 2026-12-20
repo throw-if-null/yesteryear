@@ -33,6 +33,34 @@
     display calc(2 * var(--y2-duration)) allow-discrete;
 }
 
+/* The timeout is a non-visual animation (UI-068): it paints nothing, a registered custom property
+   carries its progress, and it owns the elapsed time and the pause. The manager adds
+   data-y2-timed, with the duration, only to a shown toast with a finite timeout: a held toast has
+   none, so its full timeout starts when it is shown, and timeout: 0 never has one. */
+@property --y2-toast-elapsed {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes y2-toast-timeout {
+  from {
+    --y2-toast-elapsed: 0;
+  }
+  to {
+    --y2-toast-elapsed: 1;
+  }
+}
+
+.y2-toast[data-y2-timed] {
+  animation: y2-toast-timeout var(--y2-toast-timeout) linear forwards;
+}
+
+.y2-toast[data-y2-timed]:hover,
+.y2-toast[data-y2-timed]:focus-within {
+  animation-play-state: paused;
+}
+
 /* A newly shown toast fades in from these values. */
 @starting-style {
   .y2-toast:not([hidden]) {
@@ -42,6 +70,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The visuals only: the non-visual timeout animation keeps running, so the lifetime is the same. */
   .y2-toast[hidden] {
     transition: none;
   }

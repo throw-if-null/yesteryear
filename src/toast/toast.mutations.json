@@ -177,17 +177,9 @@
       "id": "times-out-no-timer",
       "criterion": "times-out",
       "file": "src/toast/toast.ts",
-      "find": "      if (record.shown && toastTimeout > 0) startTimer(record, toastTimeout)",
-      "replace": "      if (false) startTimer(record, toastTimeout)",
+      "find": "      if (record.shown) startTimeout(record)",
+      "replace": "      if (false) startTimeout(record)",
       "test": "times-out"
-    },
-    {
-      "id": "zero-limit-timer-started-anyway",
-      "criterion": "zero-limit-held",
-      "file": "src/toast/toast.ts",
-      "find": "      if (record.shown && toastTimeout > 0) startTimer(record, toastTimeout)",
-      "replace": "      if (toastTimeout > 0) startTimer(record, toastTimeout)",
-      "test": "zero-limit-held"
     },
     {
       "id": "zero-limit-close-releases",
@@ -201,24 +193,16 @@
       "id": "zero-limit-destroy-holds-nodes",
       "criterion": "zero-limit-destroy",
       "file": "src/toast/toast.ts",
-      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
-      "replace": "    for (const record of records.values()) {\n      if (!record.shown) continue\n      stopTimer(record)\n      record.element.remove()\n    }",
+      "find": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
+      "replace": "    for (const record of records.values()) {\n      if (!record.shown) continue\n      record.element.remove()\n    }",
       "test": "zero-limit-destroy"
     },
     {
       "id": "release-no-timer",
       "criterion": "held-starts-when-shown",
       "file": "src/toast/toast.ts",
-      "find": "      if (record.timeout > 0) startTimer(record, record.timeout)\n      return",
-      "replace": "      return",
-      "test": "held-shown"
-    },
-    {
-      "id": "held-timer-kept",
-      "criterion": "held-starts-when-shown",
-      "file": "src/toast/toast.ts",
-      "find": "        held.element.hidden = true\n        stopTimer(held)",
-      "replace": "        held.element.hidden = true",
+      "find": "      record.element.hidden = false\n      startTimeout(record)\n      return",
+      "replace": "      record.element.hidden = false\n      return",
       "test": "held-shown"
     },
     {
@@ -232,17 +216,17 @@
     {
       "id": "times-out-hover-no-pause",
       "criterion": "times-out",
-      "file": "src/toast/toast.ts",
-      "find": "      element.addEventListener('pointerenter', () => {\n        record.hovered = true\n        pauseTimer(record)\n      })",
-      "replace": "      element.addEventListener('pointerenter', () => {\n        record.hovered = true\n      })",
+      "file": "src/toast/toast.css",
+      "find": ".y2-toast[data-y2-timed]:hover::after,\n",
+      "replace": "",
       "test": "times-out"
     },
     {
       "id": "times-out-focus-no-pause",
       "criterion": "times-out",
-      "file": "src/toast/toast.ts",
-      "find": "      element.addEventListener('focusin', () => {\n        record.focused = true\n        pauseTimer(record)\n      })",
-      "replace": "      element.addEventListener('focusin', () => {\n        record.focused = true\n      })",
+      "file": "src/toast/toast.css",
+      "find": ".y2-toast[data-y2-timed]:focus-within::after {",
+      "replace": ".y2-toast[data-y2-timed]:focus-never::after {",
       "test": "times-out"
     },
     {
@@ -257,8 +241,8 @@
       "id": "limit-displace-keeps-visible",
       "criterion": "limit",
       "file": "src/toast/toast.ts",
-      "find": "        held.element.hidden = true\n        stopTimer(held)",
-      "replace": "        stopTimer(held)",
+      "find": "        held.element.hidden = true\n",
+      "replace": "",
       "test": "limit"
     },
     {
@@ -390,14 +374,6 @@
       "test": "close"
     },
     {
-      "id": "destroy-timers-kept",
-      "criterion": "After destroy() no timer remains",
-      "file": "src/toast/toast.ts",
-      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
-      "replace": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
-      "test": "destroy-created"
-    },
-    {
       "id": "destroy-viewport-kept",
       "criterion": "destroy() removes the nodes",
       "file": "src/toast/toast.ts",
@@ -425,8 +401,8 @@
       "id": "destroy-toasts-kept",
       "criterion": "destroy() removes every toast",
       "file": "src/toast/toast.ts",
-      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
-      "replace": "    for (const record of records.values()) {\n      stopTimer(record)\n    }",
+      "find": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
+      "replace": "    for (const record of records.values()) {\n      void record\n    }",
       "test": "destroy-supplied"
     },
     {
@@ -548,6 +524,14 @@
       "find": "const DEFAULT_LIMIT = 3\n",
       "replace": "const DEFAULT_LIMIT = 3\ndocument.addEventListener('y2:import-probe', () => {})\n",
       "test": "import"
+    },
+    {
+      "id": "timeout-animation-unstyled",
+      "criterion": "times-out: the CSS timeout animation closes the toast",
+      "file": "src/toast/toast.css",
+      "find": "  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;\n",
+      "replace": "",
+      "test": "times-out"
     }
   ]
 }

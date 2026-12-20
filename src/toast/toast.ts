@@ -35,10 +35,10 @@ export interface ToastOptions {
    */
   priority?: 'high'
   /**
-   * The milliseconds until the toast closes by itself; `0` keeps it until Close. The timer pauses
-   * while the pointer is over the toast or the toast holds focus, and resumes with the remaining
-   * time. A toast held over the limit starts its timer when it is shown. Default: the manager's
-   * `timeout`.
+   * The milliseconds until the toast closes by itself; `0` keeps it until Close. The lifetime
+   * pauses while the pointer is over the toast or the toast holds focus, and resumes with the
+   * remaining time. A toast held over the limit starts its timeout when it is shown. Default: the
+   * manager's `timeout`.
    */
   timeout?: number
 }
@@ -68,25 +68,15 @@ export interface ToastManagerHandle {
   destroy(): void
 }
 
-/** One live toast of a manager: its node, its timer state and whether it is shown or held. */
+/** One live toast of a manager: its node, its timeout and whether it is shown or held. */
 interface ToastRecord {
   id: number
   element: HTMLElement
   /** The effective timeout: `0` keeps the toast until Close. */
   timeout: number
-  /** The time left when the timer is paused; the full timeout while it runs. */
-  remaining: number
-  /** The id of the running timeout, or `undefined` while the timer is paused. */
-  timer: number | undefined
-  /** When the running timeout would close the toast. */
-  deadline: number
-  /** Whether the pointer is over the toast. */
-  hovered: boolean
-  /** Whether the toast holds focus. */
-  focused: boolean
   /** Whether the toast is shown; a toast over the limit waits until it is. */
   shown: boolean
-  /** Whether the toast has closed; a closed toast ignores its pause and resume listeners. */
+  /** Whether the toast has closed; a closed toast ignores a late animation completion. */
   closed: boolean
 }
 
@@ -236,40 +226,26 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
   const exitTimers = new Set<number>()
   let nextId = 1
 
-  const stopTimer = (record: ToastRecord) => {
-    if (record.timer !== undefined) {
-      window.clearTimeout(record.timer)
-      record.timer = undefined
-    }
+  // The toast's lifetime is a non-visual CSS animation (toast.css, UI-068): it owns the elapsed
+  // time and pauses under :hover and :focus-within without a JavaScript timer or listener, and
+  // its animationend closes the toast through the one close path.
+  const startTimeout = (record: ToastRecord) => {
+    if (record.timeout <= 0) return
+    record.element.style.setProperty('--y2-__toast-timeout', `${record.timeout}ms`)
+    record.element.dataset.y2Timed = ''
   }
 
-  const startTimer = (record: ToastRecord, ms: number) => {
-    record.remaining = ms
-    record.deadline = Date.now() + ms
-    record.timer = window.setTimeout(() => {
-      record.timer = undefined
-      closeToast(record)
-    }, ms)
+  const stopTimeout = (record: ToastRecord) => {
+    delete record.element.dataset.y2Timed
   }
 
-  const pauseTimer = (record: ToastRecord) => {
-    if (record.timer === undefined) return
-    record.remaining = Math.max(0, record.deadline - Date.now())
-    stopTimer(record)
-  }
-
-  const resumeTimer = (record: ToastRecord) => {
-    if (record.closed || record.timer !== undefined || !record.shown || record.hovered || record.focused) return
-    startTimer(record, record.remaining)
-  }
-
-  /** Shows the oldest toast that the limit holds, whose timer starts when it appears. */
+  /** Shows the oldest toast that the limit holds, whose full timeout starts when it appears. */
   const releaseHeld = () => {
     for (const record of records.values()) {
       if (record.shown) continue
       record.shown = true
       record.element.hidden = false
-      if (record.timeout > 0) startTimer(record, record.timeout)
+      startTimeout(record)
       return
     }
   }
@@ -277,7 +253,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
   const closeToast = (record: ToastRecord) => {
     if (record.closed) return
     record.closed = true
-    stopTimer(record)
+    stopTimeout(record)
     records.delete(record.id)
     if (record.shown) {
       // D-13: a closing toast gets hidden. Where the browser keeps it rendered while `display`
@@ -300,7 +276,6 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
 
   const lifecycle = createControllerLifecycle(viewportElement, 'toast', () => {
     for (const record of records.values()) {
-      stopTimer(record)
       record.element.remove()
     }
     records.clear()
@@ -312,6 +287,19 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
   // The lifecycle check raises before the manager changes the DOM (docs/controller-lifecycle.md),
   // so the announcement regions are created after it.
   const announcement = createAnnouncement(viewportElement)
+
+  // A timeout animation that completes closes its toast once; a record already closed or removed
+  // by destroy() is not in the map, so a late completion changes nothing.
+  viewportElement.addEventListener('animationend', event => {
+    const animation = event as AnimationEvent
+    if (animation.animationName !== 'y2-__toast-timeout' || animation.pseudoElement !== '::after') return
+    for (const record of records.values()) {
+      if (record.element === event.target) {
+        closeToast(record)
+        return
+      }
+    }
+  }, { signal: lifecycle.signal })
 
   return {
     get viewport() {
@@ -374,32 +362,10 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
         id: nextId,
         element,
         timeout: toastTimeout,
-        remaining: toastTimeout,
-        timer: undefined,
-        deadline: 0,
-        hovered: false,
-        focused: false,
         shown: true,
         closed: false,
       }
       close.addEventListener('click', () => closeToast(record))
-      element.addEventListener('pointerenter', () => {
-        record.hovered = true
-        pauseTimer(record)
-      })
-      element.addEventListener('pointerleave', () => {
-        record.hovered = false
-        resumeTimer(record)
-      })
-      element.addEventListener('focusin', () => {
-        record.focused = true
-        pauseTimer(record)
-      })
-      element.addEventListener('focusout', event => {
-        if (record.element.contains(event.relatedTarget as Node | null)) return
-        record.focused = false
-        resumeTimer(record)
-      })
       element.hidden = false
       viewportElement.prepend(element)
       records.set(record.id, record)
@@ -415,9 +381,9 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
         const held = shown[0]
         held.shown = false
         held.element.hidden = true
-        stopTimer(held)
+        stopTimeout(held)
       }
-      if (record.shown && toastTimeout > 0) startTimer(record, toastTimeout)
+      if (record.shown) startTimeout(record)
       nextId += 1
       return {
         id: record.id,

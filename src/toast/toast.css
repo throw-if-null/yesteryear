@@ -12,6 +12,8 @@
 }
 
 .y2-toast {
+  /* The manager writes the shown toast's duration inline; the default keeps the read declared. */
+  --y2-__toast-timeout: 0ms;
   overflow: hidden;
   pointer-events: auto;
   translate: var(--toast-swipe-movement-x, 0) var(--toast-swipe-movement-y, 0);
@@ -33,6 +35,40 @@
     display calc(2 * var(--y2-duration)) allow-discrete;
 }
 
+/* The timeout is a non-visual animation (UI-068): it paints nothing, a registered custom property
+   carries its progress, and it owns the elapsed time and the pause. The manager adds
+   data-y2-timed, with the duration, only to a shown toast with a finite timeout: a held toast has
+   none, so its full timeout starts when it is shown, and timeout: 0 never has one. */
+@property --y2-__toast-elapsed {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes y2-__toast-timeout {
+  from {
+    --y2-__toast-elapsed: 0;
+  }
+  to {
+    --y2-__toast-elapsed: 1;
+  }
+}
+
+/* On a zero-size pseudo-element, not the toast itself: an animation on the toast can change how
+   the browser rasterizes it, and this one must paint nothing at all. */
+.y2-toast[data-y2-timed]::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;
+}
+
+.y2-toast[data-y2-timed]:hover::after,
+.y2-toast[data-y2-timed]:focus-within::after {
+  animation-play-state: paused;
+}
+
 /* A newly shown toast fades in from these values. */
 @starting-style {
   .y2-toast:not([hidden]) {
@@ -42,6 +78,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The visuals only: the non-visual timeout animation keeps running, so the lifetime is the same. */
   .y2-toast[hidden] {
     transition: none;
   }

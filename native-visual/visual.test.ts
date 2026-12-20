@@ -68,11 +68,14 @@ const EXCLUDED_STORIES: Record<string, string> = {
 
 // Every opening transition, popover toggle and animation finishes before the capture, so the
 // screenshot shows the settled state and repeated runs render the same pixels (UI-076). Infinite
-// animations have no end and are left running.
+// animations have no end and are left running. The Toast's non-visual timeout animation (UI-068)
+// is excluded: it runs for the toast's whole lifetime, paints nothing, and waiting for it would
+// delay the capture until the toast closed.
 async function settleAnimations() {
   const running = document
     .getAnimations()
     .filter(animation => animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    .filter(animation => (animation as CSSAnimation).animationName !== 'y2-__toast-timeout')
   await Promise.all(running.map(animation => animation.finished.catch(() => {})))
 }
 

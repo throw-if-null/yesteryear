@@ -473,41 +473,24 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('destroy-cleans: destroy() removes the viewport it created, stops its timers, and re-creation works', async () => {
+    test('destroy-cleans: destroy() removes the viewport it created, ends its toasts\' timeouts, and re-creation works', async () => {
       const page = await openPage(browser)
-      await page.evaluate(() => {
-        // The timers the manager sets and clears, recorded from before its first toast.
-        window.timeouts = []
-        window.cleared = []
-        const setTimeout0 = window.setTimeout
-        const clearTimeout0 = window.clearTimeout
-        window.setTimeout = (fn, ms, ...rest) => {
-          const id = setTimeout0(fn, ms, ...rest)
-          window.timeouts.push(id)
-          return id
-        }
-        window.clearTimeout = id => {
-          window.cleared.push(id)
-          return clearTimeout0(id)
-        }
-      })
       const pageErrors = []
       page.on('pageerror', error => pageErrors.push(error.message))
 
-      assert.equal(await createManager(page, 'made', { timeout: 10000 }), null)
+      assert.equal(await createManager(page, 'made', { timeout: 100 }), null)
       await page.evaluate(() => { window.vp = window.managers.made.viewport })
-      const marker = await page.evaluate(() => window.timeouts.length)
       await add(page, 'made', { title: 'Item saved' })
-      const ids = await page.evaluate(marker => window.timeouts.slice(marker), marker)
-      assert.ok(ids.length > 0, 'the toast set no timer')
+      assert.equal(await toastCount(page), 1)
 
       assert.equal(await destroy(page, 'made'), null)
-      assert.equal(await page.evaluate(ids => ids.every(id => window.cleared.includes(id)), ids), true, 'destroy() left a timer running')
       assert.equal(await toastCount(page), 0, 'destroy() left a toast')
       assert.equal(await count(page, '.y2-toast-viewport'), 0, 'destroy() left the created viewport')
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(window.vp).length), 0, 'destroy() left the mark')
+      // Past the toast's timeout: a surviving timeout would close or mutate something now.
       await sleep(300)
-      assert.deepEqual(pageErrors, [], 'a timer ran after destroy()')
+      assert.equal(await toastCount(page), 0, 'a timeout ran after destroy()')
+      assert.deepEqual(pageErrors, [], 'a timeout ran after destroy()')
 
       assert.equal(await destroy(page, 'made'), null, 'a second destroy() raised')
       const destroyed = await page.evaluate(async () => {

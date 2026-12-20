@@ -29,7 +29,10 @@ export default defineConfig({
             // The comparison tolerates a few mismatched pixels (D-33): the CI runners'
             // antialiasing of curved edges differs by a handful of pixels between runs of the
             // same state (measured: 12 of 480 000), and a real rendering change moves far more.
-            expect: { toMatchScreenshot: { comparatorOptions: { allowedMismatchedPixels: 64 } } },
+            // Animations are allowed: the visual test settles the finite visual ones itself
+            // (settleAnimations), and fast-forwarding them to completion would also end the
+            // Toast's non-visual timeout animation and close the toast before its capture (UI-068).
+            expect: { toMatchScreenshot: { comparatorOptions: { allowedMismatchedPixels: 64 }, screenshotOptions: { animations: 'allow' } } },
           },
           provide: { nativeVisualEnabled: ci || process.env.UI_VISUAL === '1' },
         },

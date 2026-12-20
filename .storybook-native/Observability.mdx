@@ -234,6 +234,35 @@ alone cannot tell which span is the parent.
 An `AbortSignal`-based cleanup, a timer or a positioning write is not an event: those are the
 controller's internal resources, and the controller lifecycle ([controller-lifecycle.md](../docs/controller-lifecycle.md)) is what guarantees their removal, not the bridge.
 
+## The meter
+
+The same bridge records metrics through the OTel Metrics API, from the same dispatch wrapper and
+the same error hook. The consumer passes the meter, beside the tracer:
+
+```ts
+import { metrics } from '@opentelemetry/api'
+import { createOTelBridge } from './otel'
+
+const bridge = createOTelBridge(provider.getTracer('my-app'), metrics.getMeter('my-app'))
+```
+
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Type</th><th>Attributes</th><th>Recorded</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2.events`</td><td>Counter</td><td>`y2.component`, `y2.transition`</td><td>Once per `y2:` transition.</td></tr>
+    <tr><td>`y2.errors`</td><td>Counter</td><td>`y2.category`, `y2.code`</td><td>Once per `YesteryearError` the consumer records; `unknown` for any other error.</td></tr>
+  </tbody>
+</table>
+
+**Cardinality:** a metric attribute comes only from a closed vocabulary (`component`,
+`transition`, `category`, `code`). A `detail` value is the user's data and never becomes a metric
+attribute: its unbounded cardinality would multiply a metric's series, while the span carries it
+in full. No UpDownCounter for open popups is recorded, because no event reports a popup opening or
+closing, and no toast-duration Histogram, because an announcement is instantaneous: neither would be
+honest.
+
 ## The catalog
 
 The catalog below is generated from the TypeScript declarations by `scripts/otel-catalog.mjs`

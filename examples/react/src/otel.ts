@@ -1,4 +1,4 @@
-import { ROOT_CONTEXT, SpanStatusCode, trace, type Span, type Tracer } from '@opentelemetry/api'
+import { ROOT_CONTEXT, SpanStatusCode, trace, type Meter, type Span, type Tracer } from '@opentelemetry/api'
 import { YesteryearError } from '@throw-if-null/yesteryear'
 
 /**
@@ -60,7 +60,12 @@ export function eventAttributes(type: string, detail: unknown): Record<string, s
  * listener, so a document listener alone cannot tell which span is the parent. The package itself
  * imports no OTel module and registers no provider; the consumer passes its tracer.
  */
-export function createOTelBridge(tracer: Tracer): OTelBridgeHandle {
+export function createOTelBridge(tracer: Tracer, meter: Meter): OTelBridgeHandle {
+  // The cardinality rule of the metrics: an attribute comes only from a closed vocabulary
+  // (component, transition, category, code). A detail value is the user's data, whose unbounded
+  // cardinality would explode a metric's series count; the span carries it instead.
+  const transitions = meter.createCounter('y2.events', { description: 'One per y2: transition.' })
+  const errors = meter.createCounter('y2.errors', { description: 'One per recorded YesteryearError.' })
   const dispatch = EventTarget.prototype.dispatchEvent
   let active = false
   // The span whose dispatch is running: a nested dispatch, or a consumer listener's own span,
@@ -73,6 +78,7 @@ export function createOTelBridge(tracer: Tracer): OTelBridgeHandle {
     if (!event.type.startsWith('y2:')) return dispatch.call(this, event)
     const attributes = eventAttributes(event.type, (event as CustomEvent).detail)
     const span: Span = tracer.startSpan(`y2.${attributes[Y2_ATTRIBUTES.component]}.${attributes[Y2_ATTRIBUTES.transition]}`, { attributes }, asParent())
+    transitions.add(1, { [Y2_ATTRIBUTES.component]: attributes[Y2_ATTRIBUTES.component], [Y2_ATTRIBUTES.transition]: attributes[Y2_ATTRIBUTES.transition] })
     const parent = current
     current = span
     try {
@@ -105,6 +111,9 @@ export function createOTelBridge(tracer: Tracer): OTelBridgeHandle {
       }, asParent())
       if (error instanceof Error) span.recordException(error)
       span.setStatus({ code: SpanStatusCode.ERROR, message: known ? error.code : String(error) })
+      errors.add(1, known
+        ? { [Y2_ATTRIBUTES.category]: error.category, [Y2_ATTRIBUTES.code]: error.code }
+        : { [Y2_ATTRIBUTES.category]: 'unknown', [Y2_ATTRIBUTES.code]: 'unknown' })
       span.end()
     },
     recordToast(title, trigger) {

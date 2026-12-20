@@ -241,6 +241,35 @@ for (const engine of ENGINES) {
       }
     })
 
+    test('otel-metrics-cardinality: the counters carry only closed-vocabulary attributes, with their values', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 800, height: 600 } })
+        const { page, errors } = await openFixture(context, harness)
+
+        await page.click('button.y2-toggle:not([value])')
+        await page.click('button[value="bold"]')
+        await page.click('#raise-error')
+        const metrics = await page.evaluate(() => window.y2Metrics())
+
+        const find = (name, attributes) => metrics.find(metric => metric.name === name &&
+          Object.entries(attributes).every(([key, value]) => metric.attributes[key] === value))
+        assert.equal(find('y2.events', { 'y2.component': 'toggle', 'y2.transition': 'change' })?.value, 1)
+        assert.equal(find('y2.events', { 'y2.component': 'toggle-group', 'y2.transition': 'change' })?.value, 1)
+        assert.equal(find('y2.errors', { 'y2.category': 'invalid-markup', 'y2.code': 'toggle/not-a-button' })?.value, 1)
+
+        // The cardinality rule: no metric attribute is a detail value.
+        const allowed = new Set(['y2.component', 'y2.transition', 'y2.category', 'y2.code'])
+        for (const metric of metrics) {
+          for (const key of Object.keys(metric.attributes)) assert.ok(allowed.has(key), `${metric.name} carries ${key}`)
+        }
+        assert.deepEqual(errors, [])
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
     test('otel-toast-correlation: a toast announcement names its trigger', async () => {
       const harness = await startServer()
       try {

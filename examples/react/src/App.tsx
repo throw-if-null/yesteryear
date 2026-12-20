@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BasicTracerProvider, InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { InMemoryMetricExporter, MeterProvider, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics'
 import { createToastManager, createToggle, createToggleGroup, type ToastManagerHandle } from '@throw-if-null/yesteryear'
 import { UiDialog } from './Dialog'
 import { UiToggle } from './Toggle'
@@ -10,11 +11,23 @@ import { createOTelBridge } from './otel'
 // with the OTel SDK; the package registers neither and imports no OTel module.
 const exporter = new InMemorySpanExporter()
 const provider = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] })
-const bridge = createOTelBridge(provider.getTracer('y2-react-fixture'))
+// The same for metrics: the test reads them through the in-memory exporter after a flush.
+const metricExporter = new InMemoryMetricExporter(0)
+const meterProvider = new MeterProvider({
+  readers: [new PeriodicExportingMetricReader({ exporter: metricExporter, exportIntervalMillis: 60_000 })],
+})
+const bridge = createOTelBridge(provider.getTracer('y2-react-fixture'), meterProvider.getMeter('y2-react-fixture'))
 declare global {
   interface Window {
     y2Spans: () => Array<{ name: string, attributes: Record<string, unknown>, spanId: string, parentSpanId: string | null, status: number, events: string[] }>
+    y2Metrics: () => Promise<Array<{ name: string, attributes: Record<string, unknown>, value: number }>>
   }
+}
+// The collected metric data points, as plain data: a flush collects the counters' current values.
+window.y2Metrics = async () => {
+  await meterProvider.forceFlush()
+  return metricExporter.getMetrics().flatMap(batch => batch.scopeMetrics.flatMap(scope => scope.metrics.flatMap(metric =>
+    metric.dataPoints.map(point => ({ name: metric.descriptor.name, attributes: point.attributes, value: Number(point.value) })))))
 }
 // Plain data, because the span objects' spanContext is a method and does not survive serialization.
 window.y2Spans = () => exporter.getFinishedSpans().map(span => ({

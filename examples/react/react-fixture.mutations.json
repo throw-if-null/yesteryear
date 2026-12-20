@@ -34,6 +34,11 @@
       "runner": "node",
       "file": "examples/react/react-fixture.test.mjs",
       "name": "^otel-toast-correlation"
+    },
+    "otel-metrics": {
+      "runner": "node",
+      "file": "examples/react/react-fixture.test.mjs",
+      "name": "^otel-metrics-cardinality"
     }
   },
   "mutations": [
@@ -92,6 +97,14 @@
       "find": "attributes: { [Y2_ATTRIBUTES.trigger]: trigger,",
       "replace": "attributes: { y2.origin: trigger,",
       "test": "otel-toast"
+    },
+    {
+      "id": "otel-metric-cardinality",
+      "criterion": "otel-metrics-cardinality: metric attributes stay in the closed vocabulary",
+      "file": "examples/react/src/otel.ts",
+      "find": "    transitions.add(1, { [Y2_ATTRIBUTES.component]: attributes[Y2_ATTRIBUTES.component], [Y2_ATTRIBUTES.transition]: attributes[Y2_ATTRIBUTES.transition] })",
+      "replace": "    transitions.add(1, attributes)",
+      "test": "otel-metrics"
     }
   ]
 }

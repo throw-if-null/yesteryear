@@ -517,14 +517,6 @@
       "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
       "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
       "test": "group-adjacent"
-    },
-    {
-      "id": "anchor-side-metadata-wrong",
-      "criterion": "the native path reports the side CSS placed",
-      "file": "src/positioning/anchor-positioning.ts",
-      "find": "    const placed = top >= anchorRect.bottom - sideOffset - 0.5 ? 'bottom'",
-      "replace": "    const placed = top >= anchorRect.bottom - sideOffset - 0.5 ? 'top'",
-      "test": "node-native"
     }
   ]
 }

@@ -39,11 +39,9 @@ export function positionWithAnchor(anchor: Element, popup: HTMLElement, { placem
   if (side === 'bottom') {
     style.setProperty('top', 'anchor(bottom)')
     style.setProperty('bottom', 'auto')
-    style.setProperty('margin-top', `${sideOffset}px`)
   } else {
     style.setProperty('bottom', 'anchor(top)')
     style.setProperty('top', 'auto')
-    style.setProperty('margin-bottom', `${sideOffset}px`)
   }
   if (align === 'start') {
     style.setProperty('left', 'anchor(left)')
@@ -58,17 +56,39 @@ export function positionWithAnchor(anchor: Element, popup: HTMLElement, { placem
   }
   style.setProperty('position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline')
 
-  // The metadata of the contract, read from the placement CSS chose: the layout position, which
-  // the entry transition does not transform.
+  // The metadata of the contract, read from the placement CSS chose, plus the shift back into
+  // the viewport that position-try-fallbacks does not do: a corrective margin moves the popup
+  // while CSS keeps the tether. The layout position, which the entry transition does not
+  // transform, is the honest measure.
   const read = () => {
     const anchorRect = anchor.getBoundingClientRect()
-    const left = popup.offsetLeft
-    const top = popup.offsetTop
     const width = popup.offsetWidth
     const height = popup.offsetHeight
-    const placed = top >= anchorRect.bottom - sideOffset - 0.5 ? 'bottom' : top + height <= anchorRect.top + sideOffset + 0.5 ? 'top' : top < anchorRect.top ? 'top' : 'bottom'
-    const placedAlign = Math.abs(left - anchorRect.left) <= 1 ? 'start' : Math.abs(left + width - anchorRect.right) <= 1 ? 'end' : 'center'
-    const availableHeight = Math.max(placed === 'bottom' ? window.innerHeight - PADDING - anchorRect.bottom - sideOffset : anchorRect.top - sideOffset - PADDING, 0)
+    // The side CSS chose follows the same flip rule as the measured path.
+    const spaceBelow = window.innerHeight - PADDING - anchorRect.bottom - sideOffset
+    const spaceAbove = anchorRect.top - sideOffset - PADDING
+    let placed = side
+    if (side === 'bottom' && height > spaceBelow && spaceAbove > spaceBelow) placed = 'top'
+    if (side === 'top' && height > spaceAbove && spaceBelow > spaceAbove) placed = 'bottom'
+    const availableHeight = Math.max(placed === 'bottom' ? spaceBelow : spaceAbove, 0)
+    const shownHeight = Math.min(height, availableHeight)
+
+    const unshiftedLeft = align === 'start'
+      ? anchorRect.left
+      : align === 'end'
+        ? anchorRect.right - width
+        : anchorRect.left + (anchorRect.width - width) / 2
+    const shiftedLeft = Math.min(Math.max(unshiftedLeft, PADDING), Math.max(window.innerWidth - PADDING - width, PADDING))
+    const unshiftedTop = placed === 'bottom' ? anchorRect.bottom + sideOffset : anchorRect.top - sideOffset - shownHeight
+    const shiftedTop = Math.min(Math.max(unshiftedTop, PADDING), Math.max(window.innerHeight - PADDING - shownHeight, PADDING))
+    const horizontal = shiftedLeft - unshiftedLeft
+    const vertical = shiftedTop - unshiftedTop
+    if (align === 'end') popup.style.setProperty('margin-right', `${-horizontal}px`)
+    else popup.style.setProperty('margin-left', `${horizontal}px`)
+    popup.style.setProperty('margin-top', `${sideOffset + (placed === 'bottom' ? vertical : 0)}px`)
+    popup.style.setProperty('margin-bottom', `${sideOffset + (placed === 'top' ? -vertical : 0)}px`)
+
+    const placedAlign = Math.abs(shiftedLeft - anchorRect.left) <= 1 ? 'start' : Math.abs(shiftedLeft + width - anchorRect.right) <= 1 ? 'end' : 'center'
     popup.style.setProperty('--available-height', `${availableHeight}px`)
     popup.style.setProperty('--anchor-width', `${anchorRect.width}px`)
     popup.style.setProperty('--transform-origin', `${placed === 'bottom' ? 'top' : 'bottom'} ${placedAlign === 'start' ? 'left' : placedAlign === 'end' ? 'right' : 'center'}`)
@@ -86,7 +106,7 @@ export function positionWithAnchor(anchor: Element, popup: HTMLElement, { placem
       listeners.abort()
       if (anchorAttribute === null) anchor.removeAttribute('style')
       else anchor.setAttribute('style', anchorAttribute)
-      for (const property of ['position-anchor', 'top', 'bottom', 'left', 'right', 'margin-top', 'margin-bottom', 'translate', 'position-try-fallbacks']) {
+      for (const property of ['position-anchor', 'top', 'bottom', 'left', 'right', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'translate', 'position-try-fallbacks']) {
         style.removeProperty(property)
       }
     },

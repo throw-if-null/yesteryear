@@ -457,6 +457,17 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
+    test('placement: a centered tooltip at the left edge shifts to the viewport padding', async () => {
+      // The narrow icon trigger sits at the page's left edge, so a centered tooltip would start
+      // left of the viewport: the shift keeps it inside the padding (UI-061).
+      const page = await openPage(browser, pinTooltip('tooltip'))
+      await create(page, '#tooltip-trigger', { delay: 0 })
+      await hoverAndSettle(page, '#tooltip-trigger', 200)
+      const tooltip = await geometry(page, '#tooltip')
+      assert.ok(tooltip.left >= 8 - 0.5, `the tooltip left ${tooltip.left} is inside the viewport padding`)
+      await page.context().close()
+    })
+
     test('placement: the tooltip follows a scroll of an ancestor while it is open, and stops on close', async () => {
       const page = await openPage(browser, scroller)
       await create(page, '#tooltip-trigger')

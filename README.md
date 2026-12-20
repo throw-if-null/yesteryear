@@ -162,10 +162,15 @@ npm run test:native               # the native tests of the built package; run t
 npm run test:pack                 # the packed package: a clean fixture installs the npm pack tarball; run the build first
 UI_ENGINES=chromium,firefox,webkit npm run test:native   # the browser tests in three engines, as CI runs them;
                                   # needs npx playwright install firefox webkit
+npm run test:native -- --test-shard=1/4   # one shard of the native suite, as a CI matrix job runs it
+npm test -- --shard=1/2            # one shard of the story suite (Vitest --shard)
 npm run test:deploy               # the deploy script against an HTTP stub
 npm run test:visual               # screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
-npm run verify                    # the steps of CI's check job, in this checkout (see "Verify locally")
+npm run verify                    # the steps of CI's verification jobs, in this checkout (see "Verify locally")
 npm run test:mutations -- <component|fixture-folder>   # shows that each test fails when the behavior it checks breaks
+npm run test:mutations -- <component> --all            # ignores the cache and runs every entry
+npm run test:mutations -- <component> --concurrency 4  # entries at once (default: half the cores, at most 4)
+npm run test:mutations -- <component> --manifest <path> # another manifest file than .cache/mutations.json
 npm run test:scripts              # the tests of scripts/
 npm run arch-check                # the architecture rules ESLint cannot express: import layering, index entries and CSS token discipline
 npm run measure                   # the gzip -9 payload of the built package against the D-34 and D-35 budgets; run the build first
@@ -178,16 +183,15 @@ npm run measure -- --check        # the same, failing when a scenario is over it
 
 ### Verify locally
 
-`npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
-your checkout: lint, typecheck, the tests of `scripts/`, the documentation check, the architecture
-check, build, the size budgets, the Playwright browser check, the native tests, the packed consumer
-tests, the story tests, the deploy tests and the Storybook build. It does not run `npm ci`, so
-install first. It stops at the first failing step and ends with one line per step: passed, failed or
-not run. Run it before you merge a branch. CI stays the gate on GitHub
-([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
-[D-22](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md)).
-`scripts/verify.mjs` lists the steps. `verify` itself and `npm run test:scripts`, which CI runs, fail if
-the list differs from `ci.yml`.
+`npm run verify` runs the steps of CI's verification jobs in `.github/workflows/ci.yml`, in the same order, in
+your checkout: the `checks` job (lint, typecheck, the tests of `scripts/`, the documentation check, the architecture
+check, build, the size budgets, the packed consumer tests, the deploy tests and the Storybook build), then the
+`native` engine matrix and the `stories` suite once each, unsharded (`CI` splits them into shards with
+`node --test --test-shard` and Vitest `--shard`). It does not run `npm ci`, so install first. It stops at the first
+failing step and ends with one line per step: passed, failed or not run. Run it before you merge a branch. CI stays
+the gate on GitHub ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
+[D-22](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md)). `scripts/verify.mjs` lists
+the steps. `verify` itself and `npm run test:scripts`, which CI runs, fail if the list differs from `ci.yml`.
 
 What differs from CI:
 
@@ -218,6 +222,15 @@ table with one row per entry, `killed` (the test failed) or `SURVIVED` (it passe
 check that behavior), and exits non-zero if any entry survived, its `find` text did not occur exactly
 once, its build failed or its test did not run. `--only <id>` runs one entry.
 
+A run that ends green writes `.cache/mutations.json` (ignored by git): one fingerprint per entry,
+over the source file it changes, its edits, the test that must notice and that test's file. The next
+run reports an entry whose fingerprint is unchanged as `cached` and skips it, so a second run of the
+same tree takes seconds; a changed file, test or edit runs again. A red run writes no manifest, so a
+survivor runs again next time. `--all` ignores the manifest and runs every entry, and `--manifest
+<path>` uses another file. Entries run in parallel workers (`--concurrency <n>`, default half the
+cores and at most 4), each in its own copy of the tree; the table and each entry's line stay in list
+order whatever order the entries finish in.
+
 ```json
 {
   "tests": {
@@ -243,12 +256,12 @@ once, its build failed or its test did not run. `--only <id>` runs one entry.
 - An entry with `edits` (a list of `find` and `replace`) makes several changes to the one file.
 - A `node` test reads `dist/`, so the runner rebuilds `dist/styles.css` for a `.css` change and
   `dist/` for any other change before it runs the test.
-- The runner runs every entry in a temporary copy of your working tree: the files git tracks and the
-  files it does not ignore, with uncommitted changes, and `node_modules` linked. Your working tree is
-  never written, so `git status` is the same after a run that ends, fails or is interrupted with
-  Ctrl-C. The runner removes the copy when it ends, and on SIGINT and SIGTERM.
-- Each distinct test also runs once without a change, and must pass and run at least one test.
-  The Toggle list, `src/toggle/toggle.mutations.json`, is an example.
+- Every entry runs in a temporary copy of the working tree (tracked and untracked files that git
+  does not ignore, with `node_modules` linked), one copy per worker, so the working tree itself is
+  never written, and an interrupted run leaves nothing in it. The runner removes the copies when it
+  ends, and on SIGINT, SIGTERM or SIGHUP. Each distinct test also runs once without a change: a test
+  that fails or runs no test there cannot show that a change kills it. The Toggle list,
+  `src/toggle/toggle.mutations.json`, is an example.
 - The argument names a component folder under `src/` or a fixture folder under `examples/`;
   `npm run test:mutations -- examples/htmx` runs `examples/htmx/htmx.mutations.json`.
 - The pack list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:

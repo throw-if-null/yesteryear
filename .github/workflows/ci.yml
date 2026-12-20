@@ -19,7 +19,9 @@ defaults:
     shell: bash --noprofile --norc -euo pipefail {0}
 
 jobs:
-  check:
+  # The steps that need no engine matrix: static checks, the build, the size budgets, the packed
+  # consumer, the deploy tests and the Storybook build.
+  checks:
     runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
     steps:
       - uses: actions/checkout@v7
@@ -35,12 +37,7 @@ jobs:
       - run: npm run arch-check
       - run: npm run build
       - run: npm run measure -- --check
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:native
-        env:
-          UI_ENGINES: chromium,firefox,webkit
       - run: npm run test:pack
-      - run: npm test
       - run: npm run test:deploy
       - run: npm run build-storybook
       # The Storybook is the documentation site (D-09); the deploy job consumes this artifact, and
@@ -52,9 +49,65 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The engine matrix, one engine and shard per job: a job runs one engine, and
+  # `node --test --test-shard` splits that engine's test files. Each file runs every engine in
+  # turn, so splitting by file alone left each shard waiting on the same heavy files; one engine per
+  # job splits the long pole. Each job is its own check run, and one failing job fails the
+  # workflow, as the unsharded run did. `fail-fast: false` lets every job report its own result.
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+        shard: [1, 2]
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - run: UI_ENGINES=${{ matrix.engine }} npm run test:native -- --test-shard=${{ matrix.shard }}/2
+
+  # The story suite, one shard per job: Vitest `--shard`.
+  stories:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test -- --shard=${{ matrix.shard }}/2
+
+  # The required check (D-37). It passes only when every job above passed: a failing shard leaves
+  # this red, so a shard blocks a merge exactly as the unsharded check did.
+  check:
+    needs: [checks, native, stories]
+    if: always()
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ needs.checks.result }} ${{ needs.native.result }} ${{ needs.stories.result }}
+        run: |
+          echo "checks native stories: $RESULTS"
+          [[ "$RESULTS" == "success success success" ]]
+
   # A pull request that changes the Storybook image or its inputs builds the image and runs its
   # tests here: the image no longer builds for the first time only on main. It uses no production
-  # secret and pushes nothing to GHCR; the `storybook-static` artifact is the one `check` built for
+  # secret and pushes nothing to GHCR; the `storybook-static` artifact is the one `checks` built for
   # this exact pull-request commit.
   image:
     if: github.event_name == 'pull_request'

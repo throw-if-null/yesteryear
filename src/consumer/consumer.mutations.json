@@ -10,13 +10,13 @@
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
       "name": "^controller-page",
-      "matches": 11
+      "matches": 10
     },
     "no-js": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
       "name": "^no-js",
-      "matches": 11
+      "matches": 10
     },
     "lifecycle-page": {
       "runner": "node",
@@ -29,6 +29,16 @@
       "file": "src/consumer/consumer.test.mjs",
       "name": "^nested-overlays:",
       "matches": 1
+    },
+    "native-select-page": {
+      "runner": "node",
+      "file": "src/consumer/consumer.test.mjs",
+      "name": "^native-select-page: a plain-text"
+    },
+    "native-select-page-no-js": {
+      "runner": "node",
+      "file": "src/consumer/consumer.test.mjs",
+      "name": "^native-select-page: with scripts"
     }
   },
   "mutations": [
@@ -121,14 +131,6 @@
       "test": "no-js"
     },
     {
-      "id": "no-js-popover-target",
-      "criterion": "no-js",
-      "file": "src/consumer/select.html",
-      "find": " popovertarget=\"country-popup\"",
-      "replace": "",
-      "test": "no-js"
-    },
-    {
       "id": "lifecycle-listener-cleanup",
       "criterion": "lifecycle-page",
       "file": "src/controller-lifecycle/controller-lifecycle.ts",
@@ -167,6 +169,30 @@
       "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
       "replace": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
       "test": "lifecycle-page"
+    },
+    {
+      "id": "native-select-required-removed",
+      "criterion": "native-select-page: required blocks an empty value",
+      "file": "src/consumer/select.html",
+      "find": " name=\"country\" required>",
+      "replace": " name=\"country\">",
+      "test": "native-select-page"
+    },
+    {
+      "id": "native-select-disabled-removed",
+      "criterion": "native-select-page: a disabled select submits nothing",
+      "file": "src/consumer/select.html",
+      "find": " id=\"carrier\" name=\"carrier\" disabled>",
+      "replace": " id=\"carrier\" name=\"carrier\">",
+      "test": "native-select-page"
+    },
+    {
+      "id": "native-select-controller-imported",
+      "criterion": "native-select-page: no controller module is requested",
+      "file": "src/consumer/select.html",
+      "find": "  <script>\n    // The page's own behavior",
+      "replace": "  <script type=\"module\">import { createSelect } from './select/select.js'</script>\n  <script>\n    // The page's own behavior",
+      "test": "native-select-page"
     }
   ]
 }

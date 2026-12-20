@@ -149,6 +149,11 @@
       "runner": "node",
       "file": "src/index.test.mjs",
       "name": "^class-contract"
+    },
+    "story-native-select": {
+      "runner": "story-native",
+      "file": "src/select/Select.stories.ts",
+      "name": "Native Select"
     }
   },
   "mutations": [
@@ -899,6 +904,14 @@
       "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
       "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
       "test": "story-select"
+    },
+    {
+      "id": "native-tier-value-follows",
+      "criterion": "native-tier: the element value and label follow the choice without a controller",
+      "file": "src/select/Select.stories.ts",
+      "find": "      <option value=\"GB\">United Kingdom</option>\n      <option value=\"FI\">Finland</option>\n    </select>",
+      "replace": "      <option value=\"GB2\">United Kingdom</option>\n      <option value=\"FI\">Finland</option>\n    </select>",
+      "test": "story-native-select"
     }
   ]
 }

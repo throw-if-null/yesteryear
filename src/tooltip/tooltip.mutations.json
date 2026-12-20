@@ -1,32 +1,205 @@
 {
   "tests": {
-    "pending": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Destroy Cancels Pending Show" },
-    "shows": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Shows On Hover And Focus" },
-    "escape": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Escape Hides" },
-    "stays-hovered": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Stays While Hovered" },
-    "describes": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Describes The Trigger" },
-    "group-delay": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Group Shows Without Delay" },
-    "group-adjacent": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Adjacent Opens Instantly" },
-    "node-hover": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^hover-shows-hides" },
-    "node-focus": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^focus-shows" },
-    "node-escape": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^escape-hides" },
-    "node-hoverable": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^hoverable" },
-    "node-described": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^described" },
-    "node-group-delay": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^group-delay" },
-    "node-two-config": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: two tooltips" },
-    "node-group-adjacent": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^group-adjacent" },
-    "node-blur": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^blur-hides" },
-    "node-placement-flip": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^placement: the tooltip flips" },
-    "node-placement-shift": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^placement: the tooltip shifts" },
-    "node-placement-scroll": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^placement: the tooltip follows" },
-    "node-page-scroll": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^placement: a page scrolled before opening" },
-    "node-reduced-motion": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^reduced-motion" },
-    "node-duplicate": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: a second createTooltip" },
-    "node-invalid-markup": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: wrong markup" },
-    "node-destroy": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: destroy\\(\\) removes" },
-    "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
-    "node-detached": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^detached" }
+    "pending": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Destroy Cancels Pending Show"
+    },
+    "shows": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Shows On Hover And Focus"
+    },
+    "escape": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Escape Hides"
+    },
+    "stays-hovered": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Stays While Hovered"
+    },
+    "describes": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Describes The Trigger"
+    },
+    "group-delay": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Group Shows Without Delay"
+    },
+    "group-adjacent": {
+      "runner": "story-native",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "name": "Adjacent Opens Instantly"
+    },
+    "node-hover": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^hover-shows-hides",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-focus": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^focus-shows",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-escape": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^escape-hides",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-hoverable": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^hoverable",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-described": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^described",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-group-delay": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^group-delay",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-two-config": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^controller: two tooltips",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-group-adjacent": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^group-adjacent",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-blur": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^blur-hides",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-placement-flip": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^placement: the tooltip flips",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-placement-shift": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^placement: the tooltip shifts",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-placement-scroll": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^placement: the tooltip follows",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-page-scroll": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^placement: a page scrolled before opening",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-reduced-motion": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^reduced-motion",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-duplicate": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^controller: a second createTooltip",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-invalid-markup": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^controller: wrong markup",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-destroy": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^controller: destroy\\(\\) removes",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "import-no-global-change": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^native-import-without-dom",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "import-no-handler": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^no-logging: importing the entry",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-detached": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^detached",
+      "env": {
+        "Y2_FORCE_FALLBACK": "1"
+      }
+    },
+    "node-native": {
+      "runner": "node",
+      "file": "src/tooltip/tooltip.test.mjs",
+      "name": "^placement: the tooltip flips"
+    }
   },
   "mutations": [
     {
@@ -235,12 +408,8 @@
       "file": "src/positioning/positioning.ts",
       "edits": [
         {
-          "find": "  const { document, window } = controllerRealm(anchor)",
-          "replace": "  const { window } = controllerRealm(anchor)"
-        },
-        {
           "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
-          "replace": ""
+          "replace": "  void document\n"
         }
       ],
       "test": "node-placement-scroll"

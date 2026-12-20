@@ -89,6 +89,14 @@ async function openPage(browser, body) {
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
   await installListeners(context)
+  // UI_ENGINES covers the engines; none of them lacks anchor positioning, so Y2_FORCE_FALLBACK
+  // fakes that lack to run the JavaScript fallback path of the Tooltip's positioning as well.
+  if (process.env.Y2_FORCE_FALLBACK) {
+    await context.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS)
+      CSS.supports = (...args) => (/anchor|position-try/.test(String(args[0])) ? false : supports(...args))
+    })
+  }
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)
@@ -446,6 +454,17 @@ for (const engine of ENGINES) {
       assert.ok(tooltip.width >= 320 - 0.5, `the tooltip width ${tooltip.width} lost its width`)
       const trigger = await geometry(page, '#tooltip-trigger')
       assert.ok(Math.abs(parseFloat(tooltip.anchorWidth) - trigger.width) <= 1, `--anchor-width is ${tooltip.anchorWidth}`)
+      await page.context().close()
+    })
+
+    test('placement: a centered tooltip at the left edge shifts to the viewport padding', async () => {
+      // The narrow icon trigger sits at the page's left edge, so a centered tooltip would start
+      // left of the viewport: the shift keeps it inside the padding (UI-061).
+      const page = await openPage(browser, pinTooltip('tooltip'))
+      await create(page, '#tooltip-trigger', { delay: 0 })
+      await hoverAndSettle(page, '#tooltip-trigger', 200)
+      const tooltip = await geometry(page, '#tooltip')
+      assert.ok(tooltip.left >= 8 - 0.5, `the tooltip left ${tooltip.left} is inside the viewport padding`)
       await page.context().close()
     })
 

@@ -3,14 +3,14 @@
 // before it runs a step.
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { checkArchitecture } from './architecture-check.mjs'
-import { applyEdit, classify, listFolder, parseList } from './test-mutations.mjs'
-import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
+import { applyEdit, classify, defaultConcurrency, entryFingerprint, entryKey, listFolder, loadManifest, nextManifest, parseList, partitionCached, runPool, saveManifest } from './test-mutations.mjs'
+import { assertStepsMatchCi, ciJobCommands, JOBS, SETUP, STEPS } from './verify.mjs'
 import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
@@ -28,28 +28,40 @@ const childEnv = (() => {
   return env
 })()
 
-test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
+test('verify-matches-ci: the steps of verify are the run commands of the verification jobs, in order', () => {
   assertStepsMatchCi()
 })
 
-test('verify-matches-ci: a step added to or removed from ci.yml is reported', () => {
-  const yaml = `jobs:
-  check:
-    steps:
-      - run: npm ci
-${STEPS.map(step => `      - run: ${step.ci}`).join('\n')}
-      - run: npm run extra
-  deploy:
-    steps:
-      - run: npm run not-in-check
-`
-  assert.deepEqual(ciCheckCommands(yaml).slice(-1), ['npm run extra'])
-  assert.throws(() => assertStepsMatchCi(yaml), /differ/)
-  assert.throws(() => assertStepsMatchCi(yaml.replace('npm run extra', 'npm run lint')), /differ/)
+// A ci.yml of the verification jobs: each job's setup commands and its steps, in order.
+function syntheticCi({ extra = '', replace = [], drop = { job: '', command: '' } } = {}) {
+  let yaml = `jobs:\n`
+  for (const job of JOBS) {
+    const commands = [...SETUP[job], ...STEPS.filter(step => step.job === job).map(step => step.ci)]
+      .filter(command => !(job === drop.job && command === drop.command))
+      .map(command => (command === replace[0] ? replace[1] : command))
+    if (job === 'checks' && extra) commands.push(extra)
+    yaml += `  ${job}:\n    steps:\n${commands.map(command => `      - run: ${command}`).join('\n')}\n`
+  }
+  yaml += '  deploy:\n    steps:\n      - run: npm run not-in-check\n'
+  return yaml
+}
+
+test('verify-matches-ci: a step added to, removed from or changed in ci.yml is reported', () => {
+  assertStepsMatchCi(syntheticCi())
+  assert.deepEqual(ciJobCommands(syntheticCi({ extra: 'npm run extra' }), 'checks').slice(-1), ['npm run extra'])
+  assert.throws(() => assertStepsMatchCi(syntheticCi({ extra: 'npm run extra' })), /differ/)
+  assert.throws(() => assertStepsMatchCi(syntheticCi({ replace: ['npm run lint', 'npm run lint --fix'] })), /differ/)
+  assert.throws(() => assertStepsMatchCi(syntheticCi({ replace: ['npm run test:native -- --test-shard=${{ matrix.shard }}/4', 'npm run test:native'] })), /differ/)
+  // A job that loses its setup, here the build before the native tests, is reported too.
+  assert.throws(() => assertStepsMatchCi(syntheticCi({ drop: { job: 'native', command: 'npm run build' } })), /no longer runs/)
 })
 
-test('verify-matches-ci: a multi-line run in the check job is refused', () => {
-  assert.throws(() => ciCheckCommands('  check:\n    steps:\n      - run: |\n          npm run lint\n'), /multi-line/)
+test('verify-matches-ci: a multi-line run is refused', () => {
+  assert.throws(() => ciJobCommands('  native:\n    steps:\n      - run: |\n          npm run lint\n', 'native'), /multi-line/)
+})
+
+test('verify-matches-ci: a job that is not in the workflow is reported', () => {
+  assert.throws(() => ciJobCommands('jobs:\n  checks:\n    steps:\n', 'native'), /no job "native"/)
 })
 
 test('mutation-find: the find text must occur exactly once', () => {
@@ -429,10 +441,111 @@ test('mutation-list: matches and env are validated', () => {
   }
 })
 
-test('mutation-survivor: a no-op edit is classified SURVIVED and the command exits non-zero', () => {
+test('mutation-manifest: an unchanged entry is cached; a changed file, test or edit runs it', () => {
+  const entry = { id: 'a', criterion: 'c', file: 'src/x/x.ts', edits: [{ find: 'x', replace: 'y' }], test: 't' }
+  const test = { runner: 'node', file: 'src/x/x.test.mjs', name: '^x' }
+  const key = entryKey(join(ROOT, 'src', 'x', 'x.mutations.json'), entry)
+  assert.equal(key, 'src/x/x.mutations.json#a')
+  const fingerprint = entryFingerprint(entry, test, 'source', 'test source')
+  const keyed = { ...entry, key, fingerprint }
+  const manifest = { [key]: fingerprint }
+  assert.deepEqual(partitionCached([keyed], manifest), { cached: [keyed], pending: [] })
+  // The mutated source changed.
+  const changedSource = { ...keyed, fingerprint: entryFingerprint(entry, test, 'source changed', 'test source') }
+  assert.deepEqual(partitionCached([changedSource], manifest), { cached: [], pending: [changedSource] })
+  // The test that must notice changed.
+  const changedTest = { ...keyed, fingerprint: entryFingerprint(entry, { ...test, name: '^y' }, 'source', 'test source') }
+  assert.deepEqual(partitionCached([changedTest], manifest), { cached: [], pending: [changedTest] })
+  // The edit changed.
+  const changedEdit = { ...keyed, fingerprint: entryFingerprint({ ...entry, edits: [{ find: 'x', replace: 'z' }] }, test, 'source', 'test source') }
+  assert.deepEqual(partitionCached([changedEdit], manifest), { cached: [], pending: [changedEdit] })
+  // --all ignores the manifest.
+  assert.deepEqual(partitionCached([keyed], manifest, true), { cached: [], pending: [keyed] })
+})
+
+test('mutation-manifest: a killed entry is kept and a survivor or an error is dropped', () => {
+  const manifest = { a: '1', b: '2' }
+  assert.deepEqual(nextManifest(manifest, [
+    { key: 'a', fingerprint: '1', status: 'killed' },
+    { key: 'b', fingerprint: '2', status: 'SURVIVED' },
+    { key: 'c', fingerprint: '3', status: 'error: no test ran' },
+  ]), { a: '1' })
+  // A cached entry keeps its fingerprint.
+  assert.deepEqual(nextManifest(manifest, [{ key: 'b', fingerprint: '2', status: 'cached' }]), manifest)
+})
+
+test('mutation-manifest: a missing, unreadable or older manifest is empty, and a saved one round-trips', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'y2-manifest-'))
+  try {
+    const path = join(dir, 'nested', 'manifest.json')
+    assert.deepEqual(loadManifest(path), {})
+    saveManifest(path, { b: '2', a: '1' })
+    assert.deepEqual(loadManifest(path), { a: '1', b: '2' })
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(path, 'utf8')).entries), ['a', 'b'])
+    writeFileSync(path, '{"version": 0, "entries": {"a": "1"}}')
+    assert.deepEqual(loadManifest(path), {})
+    writeFileSync(path, 'not json')
+    assert.deepEqual(loadManifest(path), {})
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('mutation-pool: results keep the order of the tasks, whatever order they finish in', async () => {
+  const delays = [30, 5, 20, 1, 10, 2]
+  let active = 0
+  let peak = 0
+  const results = await runPool(delays, 2, async (delay, index) => {
+    active += 1
+    peak = Math.max(peak, active)
+    await new Promise(resolve => setTimeout(resolve, delay))
+    active -= 1
+    return index
+  })
+  assert.deepEqual(results, [0, 1, 2, 3, 4, 5])
+  assert.ok(peak <= 2, `the pool ran ${peak} tasks at once`)
+  // The default stays in its declared bounds.
+  assert.ok(defaultConcurrency() >= 1 && defaultConcurrency() <= 4)
+})
+
+test('mutation-pool: a failure starts no new task and waits for the running ones', async () => {
+  const finished = []
+  await assert.rejects(
+    () => runPool([1, 2, 3, 4], 2, async value => {
+      if (value === 2) throw new Error('boom')
+      await new Promise(resolve => setTimeout(resolve, 10))
+      finished.push(value)
+      return value
+    }),
+    /boom/,
+  )
+  // Task 1 ran beside the failed task 2 and finished; tasks 3 and 4 never started.
+  assert.deepEqual(finished, [1])
+})
+
+test('mutation-cache: a second run of an entry reports it cached, and it runs again after a change', () => {
+  // A Node test of the entry, so the probe needs no browser: slider's import-sets-global.
+  const dir = mkdtempSync(join(tmpdir(), 'y2-manifest-'))
+  try {
+    const manifest = join(dir, 'manifest.json')
+    const runOnce = () => spawnSync(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'slider', '--only', 'import-sets-global', '--manifest', manifest], { cwd: ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv })
+    const first = runOnce()
+    assert.equal(first.status, 0, first.stderr)
+    assert.match(first.stdout, /import-sets-global\s+Nothing runs on import\s+killed/)
+    const second = runOnce()
+    assert.equal(second.status, 0, second.stderr)
+    assert.match(second.stdout, /import-sets-global\s+Nothing runs on import\s+cached/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('mutation-survivor: a no-op edit is classified SURVIVED, the command exits non-zero and no manifest is written', () => {
   // A pure Node test, so the probe needs no browser: the entry test of src/index.test.mjs.
   const path = join(ROOT, 'src', 'slider', 'slider.mutations.json')
   const original = readFileSync(path, 'utf8')
+  const dir = mkdtempSync(join(tmpdir(), 'y2-manifest-'))
+  const manifest = join(dir, 'manifest.json')
   const probe = `    {
       "id": "survivor-probe",
       "criterion": "probe",
@@ -444,11 +557,14 @@ test('mutation-survivor: a no-op edit is classified SURVIVED and the command exi
   const index = original.lastIndexOf('\n  ]\n}')
   writeFileSync(path, original.slice(0, index) + ',\n' + probe + original.slice(index))
   try {
-    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'slider', '--only', 'survivor-probe'], { cwd: ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv })
+    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'slider', '--only', 'survivor-probe', '--manifest', manifest], { cwd: ROOT, encoding: 'utf8', timeout: 300_000, env: childEnv })
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stdout, /survivor-probe\s+probe\s+SURVIVED/, result.stderr)
+    // A red run writes no manifest: the survivor runs again next time.
+    assert.equal(existsSync(manifest), false, 'a survivor wrote the manifest')
   } finally {
     writeFileSync(path, original)
+    rmSync(dir, { recursive: true, force: true })
   }
 })
 

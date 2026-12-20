@@ -32,6 +32,6 @@ jobs:
           for folder in src/*/ examples/*/; do
             compgen -G "${folder}*.mutations.json" > /dev/null || continue
             echo "::group::${folder}"
-            npm run test:mutations -- "${folder%/}"
+            npm run test:mutations -- "${folder%/}" --all
             echo "::endgroup::"
           done

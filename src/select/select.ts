@@ -192,7 +192,6 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   let createdInput: HTMLInputElement | null = null
   // A press on the trigger closes an open listbox, and the click that follows the press must not
   // reopen it.
-  let swallowClick = false
   const addedExpanded = !trigger.hasAttribute('aria-expanded')
 
   const isOpen = () => popup.matches(':popover-open')
@@ -207,14 +206,12 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     // An outside press closes the listbox through this listener rather than the browser's light
     // dismissal alone: the controller closes first, and cancelling the press keeps its focus and
     // selection from moving off the trigger, which the legacy select returns to. The press's click
-    // still reaches the element outside. A press on the trigger closes it and swallows the click
-    // that follows, so that the trigger toggles instead of reopening.
+    // still reaches the element outside. A press on the trigger is left to the native popover
+    // relationship, which toggles the listbox on the click.
     document.addEventListener('pointerdown', event => {
       if (!isOpen()) return
       const target = event.target
-      if (!isNode(window, target) || popup.contains(target)) return
-      const fromTrigger = trigger.contains(target)
-      if (fromTrigger) swallowClick = true
+      if (!isNode(window, target) || popup.contains(target) || trigger.contains(target)) return
       event.preventDefault()
       close()
     }, { capture: true, signal: scope.signal })
@@ -230,12 +227,12 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   const open = () => {
     if (isOpen()) return
     if (isTriggerDisabled()) return
+    // The native algorithm: the toggle listener below applies the state, positioning and
+    // listeners, and the focus lands with the open state in this same task.
     popup.showPopover()
     trigger.setAttribute('aria-expanded', 'true')
     positioning ??= positionPopup(trigger, popup, { placement, sideOffset })
     openListeners ??= listenWhileOpen()
-    // Opening puts the focus on the selected option, or on the popup when nothing is selected, as
-    // the legacy markup does.
     const option = selectedOption()
     if (option) option.focus()
     else popup.focus()
@@ -341,13 +338,14 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     }
   }
 
+  // The click toggles the listbox synchronously: the invoker relationship's own activation is a
+  // later task, and the first-frame placement and the open focus must land with the open state
+  // (UI-062 evaluated it; the acceptance tests observe it). The relationship stays for the no-JS
+  // path; the controller no longer needs a press-swallowing workaround, because a trigger press
+  // is no longer closed by the outside-press listener. An aria-disabled trigger must not toggle.
   trigger.addEventListener('click', event => {
     event.preventDefault()
     if (isTriggerDisabled()) return
-    if (swallowClick) {
-      swallowClick = false
-      return
-    }
     if (isOpen()) close()
     else open()
   }, { signal: lifecycle.signal })

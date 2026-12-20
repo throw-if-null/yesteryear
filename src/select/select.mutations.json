@@ -433,8 +433,8 @@
       "id": "outside-not-closed",
       "criterion": "keyboard",
       "file": "src/select/select.ts",
-      "find": "      if (fromTrigger) swallowClick = true\n      event.preventDefault()\n      close()",
-      "replace": "      if (fromTrigger) swallowClick = true",
+      "find": "      event.preventDefault()\n      close()\n    }, { capture: true, signal: scope.signal })",
+      "replace": "      close()\n    }, { capture: true, signal: scope.signal })",
       "test": "node-dismiss-outside"
     },
     {
@@ -470,23 +470,11 @@
       "test": "node-trigger-state"
     },
     {
-      "id": "trigger-toggle-swallow-removed",
+      "id": "trigger-toggle-close-removed",
       "criterion": "the open trigger closes on a press, and a closed one opens",
       "file": "src/select/select.ts",
-      "edits": [
-        {
-          "find": "  let swallowClick = false\n",
-          "replace": ""
-        },
-        {
-          "find": "      const fromTrigger = trigger.contains(target)\n      if (fromTrigger) swallowClick = true\n",
-          "replace": ""
-        },
-        {
-          "find": "    if (swallowClick) {\n      swallowClick = false\n      return\n    }\n",
-          "replace": ""
-        }
-      ],
+      "find": "    if (isOpen()) close()\n    else open()",
+      "replace": "    open()",
       "test": "node-trigger-toggle"
     },
     {
@@ -533,8 +521,8 @@
       "id": "positioning-args-swapped",
       "criterion": "placement",
       "file": "src/select/select.ts",
-      "find": "    positioning ??= positionPopup(trigger, popup, { placement, sideOffset })\n    openListeners ??= listenWhileOpen()\n    // Opening puts",
-      "replace": "    positioning ??= positionPopup(popup, trigger, { placement, sideOffset })\n    openListeners ??= listenWhileOpen()\n    // Opening puts",
+      "find": "    positioning ??= positionPopup(trigger, popup, { placement, sideOffset })\n    openListeners ??= listenWhileOpen()\n    const option = selectedOption()",
+      "replace": "    positioning ??= positionPopup(popup, trigger, { placement, sideOffset })\n    openListeners ??= listenWhileOpen()\n    const option = selectedOption()",
       "test": "node-placement-default"
     },
     {

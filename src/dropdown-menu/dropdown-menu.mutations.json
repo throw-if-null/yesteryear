@@ -170,8 +170,8 @@
       "id": "dismiss-outside-not-closed",
       "criterion": "dismiss-returns-focus",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "      event.preventDefault()\n      close(!fromTrigger)",
-      "replace": "      close(!fromTrigger)",
+      "find": "      event.preventDefault()\n      close(true)\n    }, { capture: true, signal: scope.signal })",
+      "replace": "      close(true)\n    }, { capture: true, signal: scope.signal })",
       "test": "node-dismiss"
     },
     {
@@ -207,23 +207,11 @@
       "test": "node-trigger-state"
     },
     {
-      "id": "trigger-toggle-swallow-removed",
+      "id": "trigger-toggle-close-removed",
       "criterion": "the open trigger closes on a click, and a closed one opens",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "edits": [
-        {
-          "find": "  let swallowClick = false\n",
-          "replace": ""
-        },
-        {
-          "find": "      if (fromTrigger) swallowClick = true\n",
-          "replace": ""
-        },
-        {
-          "find": "    if (swallowClick) {\n      swallowClick = false\n      return\n    }\n",
-          "replace": ""
-        }
-      ],
+      "find": "    if (isOpen()) close(true)\n    else open('first')",
+      "replace": "    open('first')",
       "test": "node-trigger-toggle"
     },
     {

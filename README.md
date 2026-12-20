@@ -167,6 +167,7 @@ npm run test:visual               # screenshot comparison; skipped unless CI or 
 npm run verify                    # the steps of CI's check job, in this checkout (see "Verify locally")
 npm run test:mutations -- <component|fixture-folder>   # shows that each test fails when the behavior it checks breaks
 npm run test:scripts              # the tests of scripts/
+npm run arch-check                # the architecture rules ESLint cannot express: import layering, index entries and CSS token discipline
 npm run measure                   # the gzip -9 payload of the built package against the D-34 and D-35 budgets; run the build first
 npm run measure -- --check        # the same, failing when a scenario is over its budget (CI runs this)
 ```
@@ -178,9 +179,9 @@ npm run measure -- --check        # the same, failing when a scenario is over it
 ### Verify locally
 
 `npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
-your checkout: lint, typecheck, the tests of `scripts/`, build, the size budgets, the Playwright
-browser check, the native tests, the packed consumer tests, the story tests, the deploy tests and
-the Storybook build. It does not run `npm ci`, so
+your checkout: lint, typecheck, the tests of `scripts/`, the documentation check, the architecture
+check, build, the size budgets, the Playwright browser check, the native tests, the packed consumer
+tests, the story tests, the deploy tests and the Storybook build. It does not run `npm ci`, so
 install first. It stops at the first failing step and ends with one line per step: passed, failed or
 not run. Run it before you merge a branch. CI stays the gate on GitHub
 ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),

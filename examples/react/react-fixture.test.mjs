@@ -186,6 +186,79 @@ for (const engine of ENGINES) {
       }
     })
 
+    test('otel-bridge-example: a y2: transition is a span with its attributes, and a consumer reaction nests under it', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 800, height: 600 } })
+        const { page, errors } = await openFixture(context, harness)
+
+        await page.click('button.y2-toggle:not([value])')
+        await page.click('button[value="bold"]')
+        const spans = await page.evaluate(() => window.y2Spans())
+        const toggle = spans.find(span => span.name === 'y2.toggle.change')
+        const group = spans.find(span => span.name === 'y2.toggle-group.change')
+        const toast = spans.find(span => span.name === 'y2.toast.announce' && span.attributes['y2.trigger'] === 'favorites-toggle')
+        assert.ok(toggle, 'no span for y2:toggle-change')
+        assert.ok(group, 'no span for y2:toggle-group-change')
+        assert.deepEqual(
+          { component: toggle.attributes['y2.component'], transition: toggle.attributes['y2.transition'], pressed: toggle.attributes['y2.detail.pressed'] },
+          { component: 'toggle', transition: 'change', pressed: true },
+        )
+        assert.deepEqual(
+          { component: group.attributes['y2.component'], transition: group.attributes['y2.transition'], value: group.attributes['y2.detail.value'] },
+          { component: 'toggle-group', transition: 'change', value: '["bold"]' },
+        )
+        // The toast the consumer announced from its y2:toggle-change listener is the toggle's child.
+        assert.ok(toast, 'no toast span')
+        assert.equal(toast.parentSpanId, toggle.spanId)
+        assert.deepEqual(errors, [])
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('otel-error-observability: a caught YesteryearError records the exception and an error status with category and code', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 800, height: 600 } })
+        const { page, errors } = await openFixture(context, harness)
+
+        await page.click('#raise-error')
+        const spans = await page.evaluate(() => window.y2Spans())
+        const error = spans.find(span => span.name === 'y2.error')
+        assert.ok(error, 'no error span')
+        assert.equal(error.attributes['y2.component'], 'toggle')
+        assert.equal(error.attributes['y2.category'], 'invalid-markup')
+        assert.equal(error.attributes['y2.code'], 'toggle/not-a-button')
+        // SpanStatusCode.ERROR is 2, and the exception is an event of the span.
+        assert.equal(error.status, 2)
+        assert.ok(error.events.includes('exception'), 'the error was not recorded as an exception')
+        assert.deepEqual(errors, [])
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('otel-toast-correlation: a toast announcement names its trigger', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 800, height: 600 } })
+        const { page, errors } = await openFixture(context, harness)
+
+        await page.click('#announce')
+        const spans = await page.evaluate(() => window.y2Spans())
+        const toast = spans.find(span => span.name === 'y2.toast.announce' && span.attributes['y2.trigger'] === 'announce')
+        assert.ok(toast, 'no toast span for the announce button')
+        assert.equal(toast.attributes['y2.detail.title'], 'Item saved')
+        assert.deepEqual(errors, [])
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
     test('props-update-syncs-without-event: an app data change follows through setPressed and dispatches no event', async () => {
       const harness = await startServer()
       try {

@@ -16,7 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PAGES = join(ROOT, '.storybook-native')
 
 // The pages that are not component pages, so the component template does not apply to them.
-const NON_COMPONENT_PAGES = ['Tokens.mdx']
+const NON_COMPONENT_PAGES = ['Tokens.mdx', 'Observability.mdx']
 
 // The sections of the component page template that every component page has. Forms and
 // Controller are conditional in docs/native-contract.md and are checked where they apply.

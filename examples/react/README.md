@@ -24,6 +24,14 @@ DOM commits and destroy them on unmount, under `createRoot` and `StrictMode`:
   no React, React DOM or Base UI (`native-output-framework-free`), and `src/consumer/pack.test.mjs`
   asserts that the tarball packs exactly those modules. The manifest keeps the React peers of the
   legacy React API by design until cutover (D-03).
+- **Observability.** `src/otel.ts` is a consumer-owned OpenTelemetry bridge of the design system's
+  events (UI-089): one span per `y2:` transition with `y2.component`, `y2.transition` and one
+  `y2.detail.<field>` attribute per detail field, nested through the dispatch context, an error
+  span with `y2.category` and `y2.code` for a caught `YesteryearError`, and a toast span carrying
+  the `y2.trigger` that announced it. The package imports no OTel module and registers no provider;
+  `@opentelemetry/api` and `@opentelemetry/sdk-trace-base` are dev dependencies of the root, and the
+  fixture's in-memory exporter is how its test reads the spans. The published page is
+  `.storybook-native/Observability.mdx`, with the catalog generated from the declarations.
 
 ## How to run it
 

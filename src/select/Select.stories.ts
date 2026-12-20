@@ -128,8 +128,12 @@ export const NativeSelect: Story = {
       <option value="FI">Finland</option>
     </select>`,
   play: async ({ canvas }) => {
-    const select = canvas.getByRole('combobox', { name: 'Country' })
+    const select = canvas.getByRole('combobox', { name: 'Country' }) as HTMLSelectElement
     await expect(select).toHaveValue('SE')
+    // No controller: the element's value and its displayed label follow the choice natively.
+    await userEvent.selectOptions(select, 'GB')
+    await expect(select).toHaveValue('GB')
+    await expect(select.selectedOptions[0].textContent).toBe('United Kingdom')
   },
 }
 

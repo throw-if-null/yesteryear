@@ -9,10 +9,24 @@ A single-choice select for rich options: a combobox trigger that opens a listbox
 custom select has a controller, `createSelect`, which adds the trigger state, the roving focus of
 the options (D-13), the positioning, the keyboard behavior and the selection. The listbox popup is
 a popover: the browser shows it in the top layer and dismisses it on an outside press and on
-Escape. For plain text options, the styled native `<select class="y2-select">` (UI-035.2) is the
-simpler tier; this page is the custom tier.
+Escape. For plain text options, start with the styled native `<select class="y2-select">` (UI-035.2,
+see Native tier): it needs no JavaScript and participates in forms natively. The custom tier is for rich
+option content, or for a consumer that wants the `SelectHandle` and the `y2:select-change` event.
 
 ## Markup
+
+The native tier, for plain text options:
+
+```html
+<label for="country">Country</label>
+<select class="y2-select" id="country" name="country" required>
+  <option value="">Choose a country</option>
+  <option value="SE" selected>Sweden</option>
+  <option value="GB">United Kingdom</option>
+</select>
+```
+
+The custom tier, for rich options or the handle and event contract:
 
 ```html
 <div class="y2-select-root">
@@ -150,6 +164,22 @@ A styled native `<select class="y2-select">` for plain text options: CSS only, n
 reuses the trigger's box, border, background, focus and disabled styles, and its placeholder
 state is the selected option with an empty value. Use it when the options are plain text and form
 participation matters.
+
+The two tiers report their state differently:
+
+<table>
+  <thead>
+    <tr><th>What</th><th>Native tier</th><th>Custom tier</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>The value</td><td>`element.value` (and `selectedOptions`)</td><td>`handle.value`</td></tr>
+    <tr><td>The event</td><td>the native `input` and `change`, on the `<select>`</td><td>`y2:select-change` with `detail: { value }`</td></tr>
+    <tr><td>The handle</td><td>none</td><td>`createSelect` returns `SelectHandle` (`value`, `destroy`)</td></tr>
+    <tr><td>Form participation</td><td>the browser's, under the select's `name`</td><td>a hidden input the controller keeps in sync</td></tr>
+  </tbody>
+</table>
+
+A page that uses only the native tier requests no design-system JavaScript at all.
 
 ## Without JavaScript
 

@@ -8,35 +8,42 @@
 <body>
   <main>
     <h1>Select</h1>
-    <div class="y2-select-root">
-      <label id="country-label">Default country</label>
-      <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox"
-              aria-controls="country-list" aria-labelledby="country-label" popovertarget="country-popup" id="country-trigger">
-        <span class="y2-select-value">Sweden</span>
-        <span class="y2-select-icon" aria-hidden="true">
-          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
-        </span>
-      </button>
-      <div popover class="y2-chrome y2-select-popup" id="country-popup" role="presentation" tabindex="-1">
-        <div class="y2-select-list" role="listbox" id="country-list" aria-labelledby="country-label">
-          <div class="y2-select-item" role="option" aria-selected="true" data-y2-value="SE">
-            <span class="y2-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
-            <div class="y2-select-item-text">Sweden</div>
-          </div>
-          <div class="y2-select-item" role="option" aria-selected="false" data-y2-value="GB">
-            <span class="y2-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
-            <div class="y2-select-item-text">United Kingdom</div>
-          </div>
-        </div>
+    <p>Plain-text options use the native tier, <code>&lt;select class="y2-select"&gt;</code>, with no controller.</p>
+    <form id="shipping" style="display: grid; gap: 8px; width: 16rem">
+      <label class="y2-label" for="country">Country</label>
+      <select class="y2-select" id="country" name="country" required>
+        <option value="">Choose a country</option>
+        <option value="SE" selected>Sweden</option>
+        <option value="GB">United Kingdom</option>
+        <option value="FI">Finland</option>
+      </select>
+      <label class="y2-label" for="carrier">Carrier</label>
+      <select class="y2-select" id="carrier" name="carrier" disabled>
+        <option value="post">Post</option>
+        <option value="express">Express</option>
+      </select>
+      <div style="display: flex; gap: 8px">
+        <button class="y2-button" type="submit">Submit</button>
+        <button class="y2-button" type="reset">Reset</button>
       </div>
-    </div>
+      <output id="submitted"></output>
+    </form>
+    <label class="y2-label" for="sort">Sort order</label>
+    <select class="y2-select" id="sort" style="width: 16rem">
+      <option value="name">Name</option>
+      <option value="date">Date</option>
+    </select>
   </main>
-  <script type="module">
-    import { createSelect } from './select/select.js'
-    const trigger = document.getElementById('country-trigger')
-    const select = createSelect(trigger)
-    trigger.addEventListener('y2:select-change', event => { window.lastCountry = event.detail.value })
-    window.selectHandle = select
+  <script>
+    // The page's own behavior, no design system: the native select carries the value.
+    document.getElementById('shipping').addEventListener('submit', event => {
+      event.preventDefault()
+      const data = new FormData(event.target)
+      window.lastSubmission = { country: data.get('country'), carrier: data.get('carrier') }
+      document.getElementById('submitted').textContent = JSON.stringify(window.lastSubmission)
+    })
+    window.changes = []
+    document.getElementById('country').addEventListener('change', event => window.changes.push(event.target.value))
     window.selectReady = true
   </script>
 </body>

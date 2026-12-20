@@ -37,23 +37,23 @@
    carries its progress, and it owns the elapsed time and the pause. The manager adds
    data-y2-timed, with the duration, only to a shown toast with a finite timeout: a held toast has
    none, so its full timeout starts when it is shown, and timeout: 0 never has one. */
-@property --y2-toast-elapsed {
+@property --y2-__toast-elapsed {
   syntax: '<number>';
   inherits: false;
   initial-value: 0;
 }
 
-@keyframes y2-toast-timeout {
+@keyframes y2-__toast-timeout {
   from {
-    --y2-toast-elapsed: 0;
+    --y2-__toast-elapsed: 0;
   }
   to {
-    --y2-toast-elapsed: 1;
+    --y2-__toast-elapsed: 1;
   }
 }
 
 .y2-toast[data-y2-timed] {
-  animation: y2-toast-timeout var(--y2-toast-timeout) linear forwards;
+  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;
 }
 
 .y2-toast[data-y2-timed]:hover,

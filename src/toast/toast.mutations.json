@@ -529,7 +529,7 @@
       "id": "timeout-animation-unstyled",
       "criterion": "times-out: the CSS timeout animation closes the toast",
       "file": "src/toast/toast.css",
-      "find": ".y2-toast[data-y2-timed] {\n  animation: y2-toast-timeout var(--y2-toast-timeout) linear forwards;\n}",
+      "find": ".y2-toast[data-y2-timed] {\n  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;\n}",
       "replace": ".y2-toast[data-y2-timed] {\n}",
       "test": "times-out"
     }

@@ -42,7 +42,7 @@ export interface PopupPosition {
 }
 
 /** Viewport padding the popup never crosses, the one the PoC measured. */
-const PADDING = 8
+export const PADDING = 8
 
 /**
  * Positions one popup against one anchor and keeps it positioned while it is open. The popup flips
@@ -51,12 +51,17 @@ const PADDING = 8
  * derives `--transform-origin` from the final placement, and repositions on every scroll and window
  * resize.
  */
-// FALLBACK(anchor-positioning): Baseline 2026; this module places the popup at the D-02 floor.
 export function positionPopup(anchor: Element, popup: HTMLElement, options: PositionPopupOptions): PopupPosition {
-  const { placement, sideOffset } = options
   // The anchor's realm, so the viewport is the one the popup is laid out in and the listeners see
   // its scrolls and resizes, not those of the page that runs the module.
   const { document, window } = controllerRealm(anchor)
+  return positionWithMetrics(anchor, popup, options, document, window)
+}
+
+// FALLBACK(anchor-positioning): Baseline 2024; this path places the popup by measured geometry
+// in the engines without anchor positioning.
+function positionWithMetrics(anchor: Element, popup: HTMLElement, options: PositionPopupOptions, document: Document, window: Window): PopupPosition {
+  const { placement, sideOffset } = options
   const listeners = new AbortController()
 
   const apply = () => {

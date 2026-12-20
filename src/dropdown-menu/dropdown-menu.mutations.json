@@ -1,41 +1,185 @@
 {
   "tests": {
-    "open": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Open" },
-    "action": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Item Runs And Closes" },
-    "keyboard-open": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Keyboard Opens" },
-    "keyboard-nav": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Keyboard Navigates" },
-    "trigger-state": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Trigger State" },
-    "node-action": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^action-once-and-close" },
-    "node-keyboard-open": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^keyboard-open" },
-    "node-keyboard-nav": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^keyboard-navigate" },
-    "node-dismiss": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^dismiss-returns-focus" },
-    "node-trigger-state": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^trigger-state" },
-    "node-trigger-toggle": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^the open trigger closes" },
-    "node-placement-default": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu opens below" },
-    "node-placement-flip": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu flips above" },
-    "node-placement-flip-top": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: a top placement" },
-    "node-placement-shrink": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: a menu taller" },
-    "node-placement-shift": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu shifts" },
-    "node-placement-center": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: a centered" },
-    "node-placement-scroll": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu follows" },
-    "node-placement-resize": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu repositions" },
-    "node-lib-13": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: two menus" },
-    "node-duplicate": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: a second createDropdownMenu" },
-    "node-invalid-markup": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: wrong markup" },
-    "node-destroy": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: destroy\\(\\) removes" },
-    "node-hover": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^hover: hovering" },
-    "node-radio-select": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-selects-and-closes" },
-    "node-radio-keep-open": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-stays-open" },
-    "node-radio-groups": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-groups" },
-    "node-radio-destroyed": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^lifecycle: the value of a destroyed handle" },
-    "node-invalid-close-on-click": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: a non-boolean closeOnClick" },
-    "node-realm-iframe": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^realm-iframe" },
-    "node-realm-shadow": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^realm-shadow" },
-    "node-realm-unsupported": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^realm-unsupported" },
-    "node-mutation": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^mutation:" },
-    "radio": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Radio Item Selects And Closes" },
-    "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" }
+    "open": {
+      "runner": "story-native",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "name": "Open"
+    },
+    "action": {
+      "runner": "story-native",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "name": "Item Runs And Closes"
+    },
+    "keyboard-open": {
+      "runner": "story-native",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "name": "Keyboard Opens"
+    },
+    "keyboard-nav": {
+      "runner": "story-native",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "name": "Keyboard Navigates"
+    },
+    "trigger-state": {
+      "runner": "story-native",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "name": "Trigger State"
+    },
+    "node-action": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^action-once-and-close"
+    },
+    "node-keyboard-open": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^keyboard-open"
+    },
+    "node-keyboard-nav": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^keyboard-navigate"
+    },
+    "node-dismiss": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^dismiss-returns-focus"
+    },
+    "node-trigger-state": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^trigger-state"
+    },
+    "node-trigger-toggle": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^the open trigger closes"
+    },
+    "node-placement-default": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: the menu opens below"
+    },
+    "node-placement-flip": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: the menu flips above"
+    },
+    "node-placement-flip-top": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: a top placement"
+    },
+    "node-placement-shrink": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: a menu taller"
+    },
+    "node-placement-shift": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: the menu shifts"
+    },
+    "node-placement-center": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: a centered"
+    },
+    "node-placement-scroll": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: the menu follows"
+    },
+    "node-placement-resize": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^placement: the menu repositions"
+    },
+    "node-lib-13": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^controller: two menus"
+    },
+    "node-duplicate": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^controller: a second createDropdownMenu"
+    },
+    "node-invalid-markup": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^controller: wrong markup"
+    },
+    "node-destroy": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^controller: destroy\\(\\) removes"
+    },
+    "node-hover": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^hover: hovering"
+    },
+    "node-radio-select": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^radio-selects-and-closes"
+    },
+    "node-radio-keep-open": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^radio-stays-open"
+    },
+    "node-radio-groups": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^radio-groups"
+    },
+    "node-radio-destroyed": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^lifecycle: the value of a destroyed handle"
+    },
+    "node-invalid-close-on-click": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^controller: a non-boolean closeOnClick"
+    },
+    "node-realm-iframe": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^realm-iframe"
+    },
+    "node-realm-shadow": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^realm-shadow"
+    },
+    "node-realm-unsupported": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^realm-unsupported"
+    },
+    "node-mutation": {
+      "runner": "node",
+      "file": "src/dropdown-menu/dropdown-menu.test.mjs",
+      "name": "^mutation:"
+    },
+    "radio": {
+      "runner": "story-native",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "name": "Radio Item Selects And Closes"
+    },
+    "import-no-global-change": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^native-import-without-dom"
+    },
+    "import-no-handler": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^no-logging: importing the entry"
+    }
   },
   "mutations": [
     {
@@ -58,8 +202,8 @@
       "id": "action-item-not-a-button",
       "criterion": "action-once-and-close",
       "file": "src/dropdown-menu/DropdownMenu.stories.ts",
-      "find": "<button type=\"button\" class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</button>",
-      "replace": "<div class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</div>",
+      "find": "<button type=\"button\" class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country\u2026</button>",
+      "replace": "<div class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country\u2026</div>",
       "test": "action"
     },
     {
@@ -464,12 +608,8 @@
       "file": "src/positioning/positioning.ts",
       "edits": [
         {
-          "find": "  const { document, window } = controllerRealm(anchor)",
-          "replace": "  const { window } = controllerRealm(anchor)"
-        },
-        {
           "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
-          "replace": ""
+          "replace": "  void document\n"
         }
       ],
       "test": "node-placement-scroll"
@@ -736,12 +876,8 @@
       "file": "src/positioning/positioning.ts",
       "edits": [
         {
-          "find": "  const { document, window } = controllerRealm(anchor)",
-          "replace": "  const { window } = controllerRealm(anchor)"
-        },
-        {
-          "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })",
-          "replace": "  globalThis.document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })"
+          "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
+          "replace": "  globalThis.document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n  void document\n"
         }
       ],
       "test": "node-realm-iframe"

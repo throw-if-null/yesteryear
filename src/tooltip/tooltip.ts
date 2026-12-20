@@ -1,11 +1,17 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
 import { controllerRealm } from '../realm/realm.js'
 import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
+import { positionWithAnchor, supportsAnchorPositioning } from '../positioning/anchor-positioning.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement, PopupPosition } from '../positioning/positioning.js'
 
 /** The `placement` option of `createTooltip`, from the positioning crosscut's placements. */
 export type TooltipPlacement = PopupPlacement
+
+// The Tooltip's positioning: CSS anchor positioning where the engine supports it, the measured
+// path everywhere else (UI-061; both pass this suite).
+const anchorPositioning = (trigger: Element, tooltipElement: HTMLElement, options: { placement: PopupPlacement, sideOffset: number }): PopupPosition =>
+  supportsAnchorPositioning() ? positionWithAnchor(trigger, tooltipElement, options) : positionPopup(trigger, tooltipElement, options)
 
 export interface TooltipGroupOptions {
   /**
@@ -212,7 +218,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
     if (isOpen()) return
     tooltipElement.showPopover()
     openListeners ??= listenWhileOpen()
-    positioning ??= positionPopup(trigger, tooltipElement, { placement, sideOffset })
+    positioning ??= anchorPositioning(trigger, tooltipElement, { placement, sideOffset })
     if (groupRecord !== null) groupRecord[GROUP_CURRENT] = token
   }
 
@@ -276,7 +282,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   tooltipElement.addEventListener('toggle', event => {
     if (event.newState === 'open') {
       openListeners ??= listenWhileOpen()
-      positioning ??= positionPopup(trigger, tooltipElement, { placement, sideOffset })
+      positioning ??= anchorPositioning(trigger, tooltipElement, { placement, sideOffset })
       if (groupRecord !== null) groupRecord[GROUP_CURRENT] = token
     } else {
       openListeners?.abort()

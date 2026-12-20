@@ -89,6 +89,14 @@ async function openPage(browser, body) {
     return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 })
   })
   await installListeners(context)
+  // UI_ENGINES covers the engines; none of them lacks anchor positioning, so Y2_FORCE_FALLBACK
+  // fakes that lack to run the JavaScript fallback path of the Tooltip's positioning as well.
+  if (process.env.Y2_FORCE_FALLBACK) {
+    await context.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS)
+      CSS.supports = (...args) => (/anchor|position-try/.test(String(args[0])) ? false : supports(...args))
+    })
+  }
   const page = await context.newPage()
   await page.goto(`${ORIGIN}/`)
   await page.evaluate(() => document.fonts.ready)

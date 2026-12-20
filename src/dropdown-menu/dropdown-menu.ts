@@ -142,9 +142,6 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   // The listeners a controller holds only while its menu is open (D-08).
   let openListeners: AbortController | null = null
   let positioning: { destroy(): void } | null = null
-  // A press on the trigger closes an open menu, and the click that follows the press must not
-  // reopen it.
-  let swallowClick = false
   // Whether the close returns focus to the trigger: an outside press and Escape do, Tab and a
   // trigger press do not.
   let focusReturnOnClose = false
@@ -188,16 +185,14 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     // An outside press closes the menu through this listener rather than the browser's light
     // dismissal alone: the controller closes first, and cancelling the press keeps its focus and
     // selection from moving off the trigger, which the legacy menu returns to. The press's click
-    // still reaches the element outside. A press on the trigger closes it and swallows the click
-    // that follows, so that the trigger toggles instead of reopening.
+    // still reaches the element outside. A press on the trigger is left to the native popover
+    // relationship, which toggles the menu on the click.
     document.addEventListener('pointerdown', event => {
       if (!isOpen()) return
       const target = event.target
-      if (!isNode(window, target) || menu.contains(target)) return
-      const fromTrigger = trigger.contains(target)
-      if (fromTrigger) swallowClick = true
+      if (!isNode(window, target) || menu.contains(target) || trigger.contains(target)) return
       event.preventDefault()
-      close(!fromTrigger)
+      close(true)
     }, { capture: true, signal: scope.signal })
     // Hovering an item focuses it, so that the highlight the CSS styles with `:focus` follows the
     // pointer as it does in the legacy menu. A disabled item receives no item-targeted mouseover,
@@ -211,6 +206,8 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
 
   const open = (focus: 'first' | 'last') => {
     if (isOpen()) return
+    // The native algorithm: the toggle listener below applies the state, positioning and
+    // listeners, and the focus lands with the open state in this same task.
     menu.showPopover()
     trigger.setAttribute('aria-expanded', 'true')
     positioning ??= positionPopup(trigger, menu, { placement, sideOffset })
@@ -247,12 +244,13 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     if (menu.getAttribute('style') === '') menu.removeAttribute('style')
   })
 
+  // The click toggles the menu synchronously: the invoker relationship's own activation is a
+  // later task, and the first-frame placement and the open focus must land with the open state
+  // (UI-062 evaluated it; the acceptance tests observe it). The relationship stays for the no-JS
+  // path; the controller no longer needs a press-swallowing workaround, because a trigger press
+  // is no longer closed by the outside-press listener.
   trigger.addEventListener('click', event => {
     event.preventDefault()
-    if (swallowClick) {
-      swallowClick = false
-      return
-    }
     if (isOpen()) close(true)
     else open('first')
   }, { signal: lifecycle.signal })

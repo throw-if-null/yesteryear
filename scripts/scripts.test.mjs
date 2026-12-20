@@ -5,9 +5,10 @@ import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { checkArchitecture } from './architecture-check.mjs'
 import { applyEdit, classify, listFolder, parseList } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
 import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
@@ -241,6 +242,99 @@ test('docs-tokens: a semantic token must be named exactly or through a documente
   // Palette tokens are raw values and need no entry of their own.
   assert.deepEqual(missingTokens(css, '`--y2-color-bg` `--y2-font-size-*`'), [])
   assert.deepEqual(missingTokens(css, '`--y2-color-bg`'), ['--y2-font-size-md'])
+})
+
+// A source tree under a temporary root. The default entry and token file keep a fixture about one
+// rule: a test that provides its own index or tokens overrides them.
+function architectureFixture(files) {
+  const root = mkdtempSync(join(tmpdir(), 'y2-arch-'))
+  const tree = { 'src/index.ts': '', 'src/tokens/tokens.css': ':root { --y2-color-bg: red; }\n', ...files }
+  for (const [path, text] of Object.entries(tree)) {
+    mkdirSync(join(root, dirname(path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  return root
+}
+
+function architectureProblems(files) {
+  const root = architectureFixture(files)
+  try {
+    return checkArchitecture(root).problems
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+test('arch-import-graph: a family importing another family is reported with both modules', () => {
+  const problems = architectureProblems({
+    'src/toggle/toggle.ts': "import { createDialog } from '../dialog/dialog.js'\nexport const createToggle = () => createDialog()\n",
+    'src/dialog/dialog.ts': 'export const createDialog = () => {}\n',
+  })
+  assert.deepEqual(problems.map(({ rule, file, line }) => [rule, file, line]), [['import-graph', 'src/toggle/toggle.ts', 1]])
+  assert.match(problems[0].message, /family toggle/)
+  assert.match(problems[0].message, /family dialog/)
+})
+
+test('arch-crosscut-direction: a crosscut importing a family is reported', () => {
+  const problems = architectureProblems({
+    'src/realm/realm.ts': "import { createToggle } from '../toggle/toggle.js'\nexport const controllerRealm = createToggle\n",
+    'src/toggle/toggle.ts': 'export const createToggle = () => {}\n',
+  })
+  assert.deepEqual(problems.map(({ rule, file, line }) => [rule, file, line]), [['crosscut-direction', 'src/realm/realm.ts', 1]])
+  assert.match(problems[0].message, /crosscut realm/)
+  assert.match(problems[0].message, /family toggle/)
+})
+
+test('arch-index-entry: a deep internal export is reported; an entry and a public module are not', () => {
+  const problems = architectureProblems({
+    'src/index.ts': "export { isNode } from './realm/realm-dom.js'\nexport { controllerRealm } from './realm/realm.js'\nexport { retroPalettes } from './themes/retro.js'\n",
+    'src/realm/realm-dom.ts': 'export const isNode = () => true\n',
+    'src/realm/realm.ts': 'export const controllerRealm = () => {}\n',
+    'src/themes/retro.ts': 'export const retroPalettes = {}\n',
+  })
+  assert.deepEqual(problems.map(({ rule, file, line }) => [rule, file, line]), [['index-entry', 'src/index.ts', 1]])
+  assert.match(problems[0].message, /realm\/realm-dom\.ts/)
+})
+
+test('arch-import-cycle: a cycle between crosscuts is reported', () => {
+  const problems = architectureProblems({
+    'src/realm/realm.ts': "import { positionPopup } from '../positioning/positioning.js'\nexport const controllerRealm = positionPopup\n",
+    'src/positioning/positioning.ts': "import { controllerRealm } from '../realm/realm.js'\nexport const positionPopup = controllerRealm\n",
+  })
+  assert.deepEqual(problems.map(({ rule, file, line }) => [rule, file, line]), [['import-cycle', 'src/realm/realm.ts', 1]])
+  assert.match(problems[0].message, /src\/positioning\/positioning\.ts -> src\/realm\/realm\.ts -> src\/positioning\/positioning\.ts/)
+})
+
+test('arch-css-tokens: a palette read and an undeclared token are reported; declared, local and family hooks are not', () => {
+  const problems = architectureProblems({
+    'src/toggle/toggle.css': [
+      '.a { color: var(--y2-color-bg); }',
+      '.b { color: var(--y2-palette-primary); }',
+      '.c { color: var(--y2-color-missing); }',
+      '.d { --y2-toggle-fill: red; color: var(--y2-toggle-fill); }',
+      '.e { --y2-__local: red; color: var(--y2-__local); }',
+      '',
+    ].join('\n'),
+  })
+  assert.deepEqual(problems.map(({ rule, file, line }) => [rule, file, line]), [
+    ['css-tokens', 'src/toggle/toggle.css', 2],
+    ['css-tokens', 'src/toggle/toggle.css', 3],
+  ])
+  assert.match(problems[0].message, /palette token --y2-palette-primary/)
+  assert.match(problems[1].message, /--y2-color-missing/)
+})
+
+test('arch-pass: a conforming tree has no problems', () => {
+  const problems = architectureProblems({
+    'src/index.ts': "export { createToggle } from './toggle/toggle.js'\nexport { retroPalettes } from './themes/retro.js'\n",
+    'src/toggle/toggle.ts': "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\nimport { controllerRealm } from '../realm/realm.js'\nimport { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nexport const createToggle = () => [createControllerLifecycle, controllerRealm, YesteryearError]\n",
+    'src/toggle/toggle.css': '.a { --y2-toggle-fill: red; color: var(--y2-toggle-fill) var(--y2-color-bg); }\n',
+    'src/controller-lifecycle/controller-lifecycle.ts': "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nexport const createControllerLifecycle = () => YesteryearError\n",
+    'src/realm/realm.ts': "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nexport const controllerRealm = () => YesteryearError\n",
+    'src/yesteryear-error/yesteryear-error.ts': 'export class YesteryearError extends Error {}\n',
+    'src/themes/retro.ts': 'export const retroPalettes = {}\n',
+  })
+  assert.deepEqual(problems, [])
 })
 
 test('fallbacks-parse: a marked line yields its capability, line and reason', () => {

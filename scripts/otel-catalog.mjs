@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PAGE = join(ROOT, '.storybook-native', 'Observability.mdx')
 
-export const CATALOG_START = '<!-- otel-catalog:start -->'
-export const CATALOG_END = '<!-- otel-catalog:end -->'
+export const CATALOG_START = '{/* otel-catalog:start */}'
+export const CATALOG_END = '{/* otel-catalog:end */}'
 
 /** Every TypeScript source of the package, as `{ path, text }`. */
 export function packageSources(root = ROOT) {

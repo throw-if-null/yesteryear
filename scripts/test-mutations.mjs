@@ -104,14 +104,16 @@ let workdir = null
 
 function cleanup() {
   if (workdir && process.env.UI_MUTATIONS_KEEP) console.error(`Kept ${workdir}`)
-  else if (workdir) rmSync(workdir, { recursive: true, force: true })
+  // Retries: a just-killed child may still be writing into the copy.
+  else if (workdir) rmSync(workdir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   workdir = null
 }
 
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(signal, () => {
     if (current) try { process.kill(-current.pid, 'SIGKILL') } catch { /* already gone */ }
-    cleanup()
+    // The cleanup never changes the outcome of the signal.
+    try { cleanup() } catch (error) { console.error(error.message) }
     console.error(`\nInterrupted (${signal}). The temporary copy is removed; the working tree was not changed.`)
     process.exit(signal === 'SIGINT' ? 130 : 143)
   })

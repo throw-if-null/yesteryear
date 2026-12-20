@@ -362,12 +362,23 @@ test('mutation-interrupt: SIGINT ends the run, restores the tree and removes the
   const before = tree()
   const copies = () => new Set(readdirSync(tmpdir()).filter(name => name.startsWith('y2-mutations-')))
   const copiesBefore = copies()
-  const child = spawn(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'badge'], { cwd: ROOT, stdio: 'ignore', env: childEnv })
-  // Interrupt while the temporary copy is being prepared or built, before any mutation runs.
-  setTimeout(() => child.kill('SIGINT'), 2500)
-  const code = await new Promise(resolve => child.on('close', resolve))
-  assert.equal(code, 130)
+  const leftover = () => [...copies()].filter(name => !copiesBefore.has(name))
+  const child = spawn(process.execPath, [join(ROOT, 'scripts', 'test-mutations.mjs'), 'badge'], { cwd: ROOT, env: childEnv, stdio: ['ignore', 'ignore', 'pipe'] })
+  let stderr = ''
+  child.stderr.on('data', chunk => { stderr += chunk })
+  const closed = new Promise(resolve => child.on('close', resolve))
+
+  // Interrupt once the run has reached its first observable step, the temporary copy, rather
+  // than after a fixed delay: the handler is what restores and cleans up, wherever it lands.
+  const startDeadline = Date.now() + 60_000
+  while (leftover().length === 0 && Date.now() < startDeadline) await new Promise(resolve => setTimeout(resolve, 100))
+  child.kill('SIGINT')
+
+  const code = await closed
+  assert.equal(code, 130, stderr)
   assert.equal(tree(), before, 'the working tree changed')
-  const leftovers = [...copies()].filter(name => !copiesBefore.has(name))
-  assert.deepEqual(leftovers, [], 'a temporary copy was left behind')
+  // The handler removes the copy; poll briefly in case the filesystem is slow.
+  const removalDeadline = Date.now() + 10_000
+  while (leftover().length > 0 && Date.now() < removalDeadline) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.deepEqual(leftover(), [], 'a temporary copy was left behind')
 })

@@ -156,7 +156,7 @@
       "id": "lifecycle-pending-tooltip-timer",
       "criterion": "lifecycle-pending-tooltip: no old timer opens a later instance",
       "file": "src/tooltip/tooltip.ts",
-      "find": "    clearTimeout(showTimer)\n    clearTimeout(hideTimer)\n    showTimer = undefined\n",
+      "find": "    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n",
       "replace": "    showTimer = undefined\n",
       "test": "lifecycle-page"
     },

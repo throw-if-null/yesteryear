@@ -1,5 +1,6 @@
 {
   "tests": {
+    "pending": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Destroy Cancels Pending Show" },
     "shows": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Shows On Hover And Focus" },
     "escape": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Escape Hides" },
     "stays-hovered": { "runner": "story-native", "file": "src/tooltip/Tooltip.stories.ts", "name": "Stays While Hovered" },
@@ -40,7 +41,7 @@
       "id": "story-hover-never-shows",
       "criterion": "hover-shows-hides",
       "file": "src/tooltip/Tooltip.stories.ts",
-      "find": "enhance(trigger)\n    const tooltip = document.getElementById('pin-tip')!",
+      "find": "enhance(context.canvasElement, trigger)\n    const tooltip = document.getElementById('pin-tip')!",
       "replace": "void trigger\n    const tooltip = document.getElementById('pin-tip')!",
       "test": "shows"
     },
@@ -331,6 +332,22 @@
       "find": "      : (root as ParentNode).querySelector(`#${CSS.escape(id)}`)",
       "replace": "      : null",
       "test": "node-detached"
+    },
+    {
+      "id": "story-destroy-timer-survives",
+      "criterion": "unmount-destroys: a pending show timer is cancelled with the controller",
+      "file": "src/tooltip/tooltip.ts",
+      "find": "    // A timer the controller scheduled must not survive it.\n    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n    hideTimer = undefined\n    closeNow()",
+      "replace": "    closeNow()",
+      "test": "pending"
+    },
+    {
+      "id": "story-open-tooltip-survives",
+      "criterion": "unmount-destroys: an open tooltip is closed with the controller",
+      "file": "src/tooltip/Tooltip.stories.ts",
+      "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
+      "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
+      "test": "group-adjacent"
     }
   ]
 }

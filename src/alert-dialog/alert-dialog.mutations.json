@@ -1,5 +1,6 @@
 {
   "tests": {
+    "mounted-together": { "runner": "story-native", "file": "src/alert-dialog/AlertDialog.stories.ts", "name": "Mounted Together" },
     "open": {
       "runner": "story-native",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
@@ -376,6 +377,30 @@
       "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
       "replace": "add.call(signal, 'abort', () => {}, { once: true })",
       "test": "node-destroy"
+    },
+    {
+      "id": "story-shared-delete-counter",
+      "criterion": "docs-multi-mount: each mounted dialog counts its own deletions",
+      "file": "src/alert-dialog/AlertDialog.stories.ts",
+      "edits": [
+        {
+          "find": "  let confirmedDeletes = 0\n  const root = document.createElement('div')",
+          "replace": "  const root = document.createElement('div')"
+        },
+        {
+          "find": "const deleteDialog = (id: string) => `",
+          "replace": "let confirmedDeletes = 0\nconst deleteDialog = (id: string) => `"
+        }
+      ],
+      "test": "mounted-together"
+    },
+    {
+      "id": "story-shared-controller-owner",
+      "criterion": "docs-multi-mount: unmounting one mount leaves another mount's controller enhanced",
+      "file": "src/alert-dialog/AlertDialog.stories.ts",
+      "find": "const owned = new WeakMap<Element, { destroy(): void }[]>()",
+      "replace": "const shared: { destroy(): void }[] = []\nconst owned = { get: () => shared, set: (_mount: Element, handles: { destroy(): void }[]) => { shared.splice(0, shared.length, ...handles) }, delete: () => { shared.length = 0 } } as unknown as WeakMap<Element, { destroy(): void }[]>",
+      "test": "mounted-together"
     }
   ]
 }

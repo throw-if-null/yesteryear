@@ -3,6 +3,23 @@ import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { createDropdownMenu } from '../index.js'
 import type { DropdownMenuChangeDetail } from '../index.js'
 
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
+
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
+  return handle
+}
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
+}
+
 // The legacy story's menu as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-dropdownmenu.html without what Base UI adds. The items are
 // real buttons; Archive is disabled, which the keyboard navigation skips.
@@ -20,10 +37,10 @@ const menuMarkup = `
 
 // Renders the markup and creates the controller, as a consumer's script does. `open` shows the
 // popover in the next frame, once Storybook has put the root on the page.
-function renderMenu(open = false): HTMLElement {
+function renderMenu(mount: Element, open = false): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = menuMarkup
-  createDropdownMenu(root.querySelector<HTMLButtonElement>('button')!)
+  own(mount, createDropdownMenu(root.querySelector<HTMLButtonElement>('button')!))
   if (open) requestAnimationFrame(() => root.querySelector<HTMLDivElement>('#menu')?.showPopover())
   return root
 }
@@ -50,36 +67,48 @@ const radioMenuMarkup = `
   </div>`
 
 // Renders the markup and creates the controller, as a consumer's script does.
-function renderRadioMenu(): HTMLElement {
+function renderRadioMenu(mount: Element): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = radioMenuMarkup
-  createDropdownMenu(root.querySelector<HTMLButtonElement>('#radio-menu-trigger')!)
+  own(mount, createDropdownMenu(root.querySelector<HTMLButtonElement>('#radio-menu-trigger')!))
   return root
 }
 
 const meta = {
   title: 'Components/DropdownMenu',
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
 type Story = StoryObj
 
 export const Open: Story = {
-  render: () => renderMenu(true),
-  play: async ({ step }) => {
+  render: (_args, context) => renderMenu(context.canvasElement, true),
+  play: async ({ context, step }) => {
+    const trigger = document.querySelector<HTMLButtonElement>('button[popovertarget="menu"]')!
+    const menu = await screen.findByRole('menu', { name: 'Country' })
     await step('trigger-state: the open menu sits under its trigger with aria-expanded="true"', async () => {
-      const trigger = document.querySelector('button[popovertarget="menu"]')!
-      const menu = await screen.findByRole('menu', { name: 'Country' })
       await waitFor(() => expect(menu).toBeVisible())
       await expect(trigger).toHaveAttribute('aria-expanded', 'true')
       const box = trigger.getBoundingClientRect()
       await expect(menu.getBoundingClientRect().top).toBeCloseTo(box.bottom + 6, 0)
     })
+
+    await step('unmount-destroys: the cleanup closes the open menu and lets the trigger be enhanced again', async () => {
+      destroyOwned(context.canvasElement)
+      await expect(menu.matches(':popover-open')).toBe(false)
+      // destroy() removes the aria-expanded the controller added; the markup had none.
+      await expect(trigger).not.toHaveAttribute('aria-expanded')
+      // A second create on a marked element raises invalid-state, so this call is the proof that
+      // destroy removed the mark and the listeners.
+      const again = createDropdownMenu(trigger)
+      own(context.canvasElement, again)
+    })
   },
 }
 
 export const ItemRunsAndCloses: Story = {
-  render: () => renderMenu(),
+  render: (_args, context) => renderMenu(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Sweden' })
 
@@ -104,7 +133,7 @@ export const ItemRunsAndCloses: Story = {
 }
 
 export const RadioItemSelectsAndCloses: Story = {
-  render: () => renderRadioMenu(),
+  render: (_args, context) => renderRadioMenu(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Sweden' })
 
@@ -145,7 +174,7 @@ export const RadioItemSelectsAndCloses: Story = {
 }
 
 export const KeyboardOpens: Story = {
-  render: () => renderMenu(),
+  render: (_args, context) => renderMenu(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Sweden' })
     const menu = () => screen.queryByRole('menu', { name: 'Country' })
@@ -184,7 +213,7 @@ export const KeyboardOpens: Story = {
 }
 
 export const KeyboardNavigates: Story = {
-  render: () => renderMenu(),
+  render: (_args, context) => renderMenu(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Sweden' })
 
@@ -255,7 +284,7 @@ export const KeyboardNavigates: Story = {
 }
 
 export const DismissReturnsFocus: Story = {
-  render: () => renderMenu(),
+  render: (_args, context) => renderMenu(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Sweden' })
     // The Escape close is a close request the browser performs; the page sees the keydown after the
@@ -287,7 +316,7 @@ export const DismissReturnsFocus: Story = {
 }
 
 export const TriggerState: Story = {
-  render: () => renderMenu(),
+  render: (_args, context) => renderMenu(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('button', { name: 'Sweden' })
 

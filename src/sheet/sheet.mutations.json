@@ -300,6 +300,14 @@
       "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
       "replace": "add.call(signal, 'abort', () => {}, { once: true })",
       "test": "destroy"
+    },
+    {
+      "id": "story-unmount-no-destroy",
+      "criterion": "unmount-destroys: every controller of a mount is destroyed",
+      "file": "src/sheet/Sheet.stories.ts",
+      "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
+      "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
+      "test": "right"
     }
   ]
 }

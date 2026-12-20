@@ -283,8 +283,8 @@
       "file": "src/toast/toast.ts",
       "edits": [
         {
-          "find": "  const records = new Map<number, ToastRecord>()\n  const exitTimers = new Set<ReturnType<typeof setTimeout>>()\n  let nextId = 1\n",
-          "replace": "  const exitTimers = new Set<ReturnType<typeof setTimeout>>()\n"
+          "find": "  const records = new Map<number, ToastRecord>()\n  const exitTimers = new Set<number>()\n  let nextId = 1\n",
+          "replace": "  const exitTimers = new Set<number>()\n"
         },
         {
           "find": "const DEFAULT_LIMIT = 3\n",
@@ -449,8 +449,8 @@
       "id": "exit-instant",
       "criterion": "A closing toast gets hidden, fades out and is then removed",
       "file": "src/toast/toast.ts",
-      "find": "      const ms = record.element.getAnimations().length > 0 ? exitMs(record.element) : 0",
-      "replace": "      const ms = exitMs(record.element) * 0",
+      "find": "      const ms = record.element.getAnimations().length > 0 ? exitMs(window, record.element) : 0",
+      "replace": "      const ms = exitMs(window, record.element) * 0",
       "test": "exit"
     },
     {

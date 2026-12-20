@@ -10,22 +10,31 @@ const PENCIL = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="
   <path d="M4 20h4L19 9l-4-4L4 16v4z" />
 </svg>`
 
-const handles: (ToolbarHandle | ToggleHandle | TooltipHandle)[] = []
+// The controllers a story creates, owned by the mount that created them. A Docs page mounts
+// several stories at once, so the cleanup of one mount must not destroy another's: the handles
+// are keyed by the mount's canvas element, and the cleanup that beforeEach returns runs on unmount.
+const owned = new WeakMap<Element, { destroy(): void }[]>()
 
-function enhanceToolbar(root: HTMLElement): ToolbarHandle {
-  const handle = createToolbar(root)
-  handles.push(handle)
+function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
+  owned.set(mount, [...(owned.get(mount) ?? []), handle])
   return handle
 }
-function enhanceToggle(button: HTMLElement): ToggleHandle {
-  const handle = createToggle(button as HTMLButtonElement)
-  handles.push(handle)
-  return handle
+
+// Destroys every controller of one mount. beforeEach returns it as the story's cleanup, and a
+// play function can run it to check what unmount does.
+function destroyOwned(mount: Element): void {
+  for (const handle of owned.get(mount) ?? []) handle.destroy()
+  owned.delete(mount)
 }
-function enhanceTooltip(button: HTMLElement, options?: Parameters<typeof createTooltip>[1]): TooltipHandle {
-  const handle = createTooltip(button as HTMLButtonElement, options)
-  handles.push(handle)
-  return handle
+
+function enhanceToolbar(mount: Element, root: HTMLElement): ToolbarHandle {
+  return own(mount, createToolbar(root))
+}
+function enhanceToggle(mount: Element, button: HTMLElement): ToggleHandle {
+  return own(mount, createToggle(button as HTMLButtonElement))
+}
+function enhanceTooltip(mount: Element, button: HTMLElement, options?: Parameters<typeof createTooltip>[1]): TooltipHandle {
+  return own(mount, createTooltip(button as HTMLButtonElement, options))
 }
 
 function mapTools(orientation: 'horizontal' | 'vertical' = 'horizontal'): string {
@@ -65,9 +74,7 @@ function editTools(): string {
 
 const meta = {
   title: 'Components/Toolbar',
-  beforeEach: () => () => {
-    for (const handle of handles.splice(0)) handle.destroy()
-  },
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
 } satisfies Meta
 
 export default meta
@@ -79,11 +86,11 @@ export const Horizontal: Story = {
 
 export const Vertical: Story = {
   render: () => mapTools('vertical'),
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Map tools' })
     const pin = canvas.getByRole('button', { name: 'Place pin' })
     const draw = canvas.getByRole('button', { name: 'Draw area' })
-    enhanceToolbar(toolbar)
+    enhanceToolbar(context.canvasElement, toolbar)
     await step('vertical: ArrowDown and ArrowUp move focus', async () => {
       pin.focus()
       await userEvent.keyboard('{ArrowDown}')
@@ -96,12 +103,12 @@ export const Vertical: Story = {
 
 export const ArrowKeysTogglesAndTooltips: Story = {
   render: () => mapTools('horizontal'),
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Map tools' })
     const pin = canvas.getByRole('button', { name: 'Place pin' })
     const draw = canvas.getByRole('button', { name: 'Draw area' })
-    enhanceToolbar(toolbar)
-    for (const button of [pin, draw]) enhanceToggle(button)
+    enhanceToolbar(context.canvasElement, toolbar)
+    for (const button of [pin, draw]) enhanceToggle(context.canvasElement, button)
 
     await step('toolbar-named: a toolbar named "Map tools" with the documented orientation', async () => {
       await expect(toolbar).toHaveAttribute('aria-label', 'Map tools')
@@ -125,15 +132,15 @@ export const ArrowKeysTogglesAndTooltips: Story = {
 
 export const ComposedTooltip: Story = {
   render: () => mapTools('horizontal'),
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Map tools' })
     const pin = canvas.getByRole('button', { name: 'Place pin' })
     const draw = canvas.getByRole('button', { name: 'Draw area' })
-    enhanceToolbar(toolbar)
-    for (const button of [pin, draw]) enhanceToggle(button)
+    enhanceToolbar(context.canvasElement, toolbar)
+    for (const button of [pin, draw]) enhanceToggle(context.canvasElement, button)
     const group = createTooltipGroup({ delay: 0 })
-    enhanceTooltip(pin, { group })
-    enhanceTooltip(draw, { group })
+    enhanceTooltip(context.canvasElement, pin, { group })
+    enhanceTooltip(context.canvasElement, draw, { group })
 
     await step('composed-tooltip: hovering Draw area shows "Draw area (D)"', async () => {
       await userEvent.hover(draw)
@@ -147,11 +154,11 @@ export const ComposedTooltip: Story = {
 
 export const DisabledItem: Story = {
   render: () => zoomTools(),
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Zoom' })
     const zoomIn = canvas.getByRole('button', { name: 'Zoom in' })
     const zoomOut = canvas.getByRole('button', { name: 'Zoom out' })
-    enhanceToolbar(toolbar)
+    enhanceToolbar(context.canvasElement, toolbar)
 
     // Count clicks on the disabled item.
     const counter = document.getElementById('zoom-count')!
@@ -170,12 +177,12 @@ export const DisabledItem: Story = {
 
 export const NativeDisabledItem: Story = {
   render: () => editTools(),
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, context, step }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Edit' })
     const paste = canvas.getByRole('button', { name: 'Paste' })
     const cut = canvas.getByRole('button', { name: 'Cut' })
     const clear = canvas.getByRole('button', { name: 'Clear' })
-    enhanceToolbar(toolbar)
+    enhanceToolbar(context.canvasElement, toolbar)
 
     await step('native-disabled-navigation: the roving focus skips the native disabled item', async () => {
       // The tab stop is the first item the native disabled attribute does not bar.

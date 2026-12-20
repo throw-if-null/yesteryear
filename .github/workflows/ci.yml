@@ -49,14 +49,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The engine matrix, one shard per job: `node --test --test-shard` splits the test files. Each
-  # shard is its own check run, and one failing shard fails the workflow, as the unsharded run did.
-  # `fail-fast: false` lets every shard report its own result before the run is judged.
+  # The engine matrix, one engine and shard per job: a job runs one engine, and
+  # `node --test --test-shard` splits that engine's test files. Each file runs every engine in
+  # turn, so splitting by file alone left each shard waiting on the same heavy files; one engine per
+  # job splits the long pole. Each job is its own check run, and one failing job fails the
+  # workflow, as the unsharded run did. `fail-fast: false` lets every job report its own result.
   native:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        engine: [chromium, firefox, webkit]
+        shard: [1, 2]
     runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
     timeout-minutes: 30
     steps:
@@ -66,11 +69,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build
-      - run: npm run test:native -- --test-shard=${{ matrix.shard }}/4
-        env:
-          UI_ENGINES: chromium,firefox,webkit
+      - run: UI_ENGINES=${{ matrix.engine }} npm run test:native -- --test-shard=${{ matrix.shard }}/2
 
   # The story suite, one shard per job: Vitest `--shard`.
   stories:

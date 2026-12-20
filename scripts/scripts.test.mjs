@@ -51,7 +51,7 @@ test('verify-matches-ci: a step added to, removed from or changed in ci.yml is r
   assert.deepEqual(ciJobCommands(syntheticCi({ extra: 'npm run extra' }), 'checks').slice(-1), ['npm run extra'])
   assert.throws(() => assertStepsMatchCi(syntheticCi({ extra: 'npm run extra' })), /differ/)
   assert.throws(() => assertStepsMatchCi(syntheticCi({ replace: ['npm run lint', 'npm run lint --fix'] })), /differ/)
-  assert.throws(() => assertStepsMatchCi(syntheticCi({ replace: ['npm run test:native -- --test-shard=${{ matrix.shard }}/4', 'npm run test:native'] })), /differ/)
+  assert.throws(() => assertStepsMatchCi(syntheticCi({ replace: ['UI_ENGINES=${{ matrix.engine }} npm run test:native -- --test-shard=${{ matrix.shard }}/2', 'npm run test:native'] })), /differ/)
   // A job that loses its setup, here the build before the native tests, is reported too.
   assert.throws(() => assertStepsMatchCi(syntheticCi({ drop: { job: 'native', command: 'npm run build' } })), /no longer runs/)
 })

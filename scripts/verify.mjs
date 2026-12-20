@@ -31,7 +31,7 @@ export const JOBS = ['checks', 'native', 'stories']
 // are not steps. Every one must still be present, so a job that loses its build fails here too.
 export const SETUP = {
   checks: ['npm ci'],
-  native: ['npm ci', 'npx playwright install --with-deps chromium firefox webkit', 'npm run build'],
+  native: ['npm ci', 'npx playwright install --with-deps ${{ matrix.engine }}', 'npm run build'],
   stories: ['npm ci', 'npx playwright install --with-deps chromium'],
 }
 
@@ -68,7 +68,7 @@ export const STEPS = [
   { job: 'checks', name: 'packed consumer tests', ci: 'npm run test:pack', run: () => command('npm run test:pack') },
   { job: 'checks', name: 'deploy tests', ci: 'npm run test:deploy', run: () => command('npm run test:deploy') },
   { job: 'checks', name: 'build storybook', ci: 'npm run build-storybook', run: () => command('npm run build-storybook') },
-  { job: 'native', name: 'native tests', ci: 'npm run test:native -- --test-shard=${{ matrix.shard }}/4', run: nativeTests },
+  { job: 'native', name: 'native tests', ci: 'UI_ENGINES=${{ matrix.engine }} npm run test:native -- --test-shard=${{ matrix.shard }}/2', run: nativeTests },
   { job: 'stories', name: 'story tests', ci: 'npm test -- --shard=${{ matrix.shard }}/2', run: () => command('npm test') },
 ]
 

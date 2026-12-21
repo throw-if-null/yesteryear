@@ -139,8 +139,13 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'm', { timeout: 300 }), null)
       assert.equal((await add(page, 'm', { title: 'Item saved', description: 'The item is now a top pick.' })).id, 1)
       assert.equal(await toastCount(page), 1)
-      await sleep(700)
-      assert.equal(await toastCount(page), 0, 'the toast stayed after its timeout and exit transition')
+      // Both bounds, measured rather than slept: closed within a bounded window, and not before
+      // the timeout. A loaded engine delays the delivery of the animation end, and a fixed sleep
+      // is as imprecise as the delay, so the elapsed time is checked around a poll.
+      const started = Date.now()
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0, 3000), true,
+        'the toast stayed after its timeout and exit transition')
+      assert.ok(Date.now() - started >= 250, `the toast closed after ${Date.now() - started} ms, before its 300 ms timeout`)
       await page.context().close()
     })
 

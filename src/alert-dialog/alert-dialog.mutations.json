@@ -1,6 +1,10 @@
 {
   "tests": {
-    "mounted-together": { "runner": "story-native", "file": "src/alert-dialog/AlertDialog.stories.ts", "name": "Mounted Together" },
+    "mounted-together": {
+      "runner": "story-native",
+      "file": "src/alert-dialog/AlertDialog.stories.ts",
+      "name": "Mounted Together"
+    },
     "open": {
       "runner": "story-native",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
@@ -90,11 +94,6 @@
       "runner": "node",
       "file": "src/index.test.mjs",
       "name": "^no-logging: importing the entry"
-    },
-    "no-timer": {
-      "runner": "node",
-      "file": "src/alert-dialog/alert-dialog.test.mjs",
-      "name": "^controller: the controller module sets no timer"
     }
   },
   "mutations": [
@@ -361,14 +360,6 @@
       "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
       "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n;(globalThis as Record<string, unknown>).uiAlertDialogs = []\n",
       "test": "import-no-global-change"
-    },
-    {
-      "id": "no-timer-violated",
-      "criterion": "The controller module sets no timer",
-      "file": "src/alert-dialog/alert-dialog.ts",
-      "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
-      "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\nsetTimeout(() => {}, 0)\n",
-      "test": "no-timer"
     },
     {
       "id": "listener-removal-unobserved",

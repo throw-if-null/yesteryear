@@ -67,8 +67,16 @@ export const Defaults: Story = {
       <button type="button" class="y2-button" data-y2-variant="secondary" data-y2-size="md">Enter</button>
     </div>`,
   play: async ({ canvas }) => {
+    // The properties that define the default variant, not every enumerable one: a font or an
+    // engine-specific property would make the comparison brittle without saying anything about
+    // the defaults.
+    const defined = [
+      'height', 'padding-top', 'padding-left', 'background-color', 'color',
+      'border-top-width', 'border-top-style', 'border-radius', 'box-shadow',
+      'font-family', 'font-size', 'font-weight', 'cursor',
+    ]
     const [bare, explicit] = canvas.getAllByRole('button', { name: 'Enter' }).map(button => getComputedStyle(button))
-    const differences = [...explicit].filter(property => bare.getPropertyValue(property) !== explicit.getPropertyValue(property))
+    const differences = defined.filter(property => bare.getPropertyValue(property) !== explicit.getPropertyValue(property))
     await expect(differences).toEqual([])
   },
 }
@@ -141,8 +149,12 @@ export const LabelAsButtonDisabled: Story = {
       await expect(activations).not.toHaveBeenCalled()
     })
 
-    await step('label-as-button-keyboard: Tab skips it', async () => {
+    await step('label-as-button-keyboard: Tab starts on the body and returns to it', async () => {
+      // The starting focus, then the exact destination: the disabled file input is the only
+      // control in the story, so a skipped one leaves the focus on the body, not on the input.
+      await expect(document.body).toHaveFocus()
       await userEvent.tab()
+      await expect(document.body).toHaveFocus()
       await expect(input).not.toHaveFocus()
     })
   },

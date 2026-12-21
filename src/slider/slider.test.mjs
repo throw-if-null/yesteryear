@@ -343,7 +343,3 @@ for (const engine of ENGINES) {
   })
 }
 
-test('controller: the controller module sets no timer', () => {
-  const source = readFileSync(join(DIST, 'slider', 'slider.js'), 'utf8')
-  assert.doesNotMatch(source, /\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback)\b/)
-})

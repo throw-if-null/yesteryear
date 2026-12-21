@@ -119,7 +119,12 @@ export const Right: Story = {
 }
 
 export const ClosesWithButtonAndEscape: Story = {
-  render: () => layout('left', '<button type="button" class="y2-button">Inside</button>', closeButton),
+  render: () => {
+    const root = document.createElement('div')
+    root.innerHTML = layout('left', '<button type="button" class="y2-button">Inside</button>', closeButton)
+    createDockedPanel(root.querySelector('section')!)
+    return root
+  },
   play: async ({ canvas, step }) => {
     const title = canvas.getByText('Item 2')
     const close = canvas.getByRole('button', { name: 'Close' })
@@ -129,12 +134,21 @@ export const ClosesWithButtonAndEscape: Story = {
     })
 
     // The close action is the consumer's: a click listener, as any consumer script adds one.
-    // The Escape half of the name and the nested-overlay Escape are UI-034's.
     const onClose = fn()
     close.addEventListener('click', onClose)
     await step('close-click-once: a click runs the close listener once', async () => {
       await userEvent.click(close)
       await expect(onClose).toHaveBeenCalledOnce()
+    })
+
+    // The Escape half of the story's name: the controller reports a close request for it, and
+    // the consumer's listener is what closes.
+    const requests = fn()
+    canvas.getByRole('region', { name: 'Item 2' }).addEventListener('y2:docked-panel-close-request', requests)
+    await step('escape-requests-close: Escape inside the panel emits one close request', async () => {
+      close.focus()
+      await userEvent.keyboard('{Escape}')
+      await expect(requests).toHaveBeenCalledOnce()
     })
   },
 }

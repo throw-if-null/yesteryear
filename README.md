@@ -159,7 +159,8 @@ npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/
 npm run test:native               # the native tests of the built package; run the build first
-npm run test:pack                 # the packed package: a clean fixture installs the npm pack tarball; run the build first
+npm run test:pack                 # the packed package: a clean fixture installs the npm pack tarball and drives it
+                                  # in a browser, probes every subpath and builds React in production; run the build first
 UI_ENGINES=chromium,firefox,webkit npm run test:native   # the browser tests in three engines, as CI runs them;
                                   # needs npx playwright install firefox webkit
 npm run test:native -- --test-shard=1/4   # one shard of the native suite, as a CI matrix job runs it
@@ -203,6 +204,9 @@ failing step and ends with one line per step: passed, failed or not run. Run it 
 the gate on GitHub ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
 [D-22](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md)). `scripts/verify.mjs` lists
 the steps. `verify` itself and `npm run test:scripts`, which CI runs, fail if the list differs from `ci.yml`.
+
+CI also runs the `node` matrix job: the packed import and declaration probes on Node 22 and 24, the supported
+lines (D-44). `verify` runs them once, on the Node of your checkout, and does not reproduce the matrix.
 
 What differs from CI:
 

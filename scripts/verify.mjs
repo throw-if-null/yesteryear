@@ -30,7 +30,7 @@ export const JOBS = ['checks', 'native', 'stories']
 // The commands of a job that set it up rather than verify: they may repeat across jobs, and they
 // are not steps. Every one must still be present, so a job that loses its build fails here too.
 export const SETUP = {
-  checks: ['npm ci'],
+  checks: ['npm ci', 'npx playwright install --with-deps chromium'],
   native: ['npm ci', 'npx playwright install --with-deps ${{ matrix.engine }}', 'npm run build'],
   stories: ['npm ci', 'npx playwright install --with-deps chromium'],
 }

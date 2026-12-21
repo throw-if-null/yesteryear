@@ -30,6 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:scripts
@@ -48,6 +49,27 @@ jobs:
           path: storybook-static
           if-no-files-found: error
           retention-days: 7
+
+  # The supported Node lines, 22 and 24 (D-44). Only the packed import and declaration probes run
+  # here, without a browser: the browser drive needs one engine, and it runs in `checks`. A line
+  # that fails here narrows `engines` deliberately or is fixed; it is not dropped from the matrix
+  # silently.
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: UI_PACK=1 node --test --test-name-pattern="packed-every-subpath" src/consumer/pack.test.mjs
 
   # The engine matrix, one engine and shard per job: a job runs one engine, and
   # `node --test --test-shard` splits that engine's test files. Each file runs every engine in
@@ -94,16 +116,16 @@ jobs:
   # The required check (D-37). It passes only when every job above passed: a failing shard leaves
   # this red, so a shard blocks a merge exactly as the unsharded check did.
   check:
-    needs: [checks, native, stories]
+    needs: [checks, node, native, stories]
     if: always()
     runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
     steps:
       - name: Every job passed
         env:
-          RESULTS: ${{ needs.checks.result }} ${{ needs.native.result }} ${{ needs.stories.result }}
+          RESULTS: ${{ needs.checks.result }} ${{ needs.node.result }} ${{ needs.native.result }} ${{ needs.stories.result }}
         run: |
-          echo "checks native stories: $RESULTS"
-          [[ "$RESULTS" == "success success success" ]]
+          echo "checks node native stories: $RESULTS"
+          [[ "$RESULTS" == "success success success success" ]]
 
   # A pull request that changes the Storybook image or its inputs builds the image and runs its
   # tests here: the image no longer builds for the first time only on main. It uses no production

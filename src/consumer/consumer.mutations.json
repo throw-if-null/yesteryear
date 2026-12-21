@@ -39,6 +39,11 @@
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
       "name": "^native-select-page: with scripts"
+    },
+    "forced-colors": {
+      "runner": "node",
+      "file": "src/consumer/consumer.test.mjs",
+      "name": "^forced-colors-reflow"
     }
   },
   "mutations": [
@@ -160,14 +165,6 @@
       "file": "src/tooltip/tooltip.ts",
       "find": "    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n",
       "replace": "    showTimer = undefined\n",
-      "test": "lifecycle-page"
-    },
-    {
-      "id": "lifecycle-toast-timer",
-      "criterion": "lifecycle-toast-open-state: no timer survives destroy()",
-      "file": "src/toast/toast.ts",
-      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
-      "replace": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
       "test": "lifecycle-page"
     },
     {

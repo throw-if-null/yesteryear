@@ -128,7 +128,9 @@ for (const engine of ENGINES) {
 
       await page.keyboard.press('End')
       assert.equal(await value(page), '100')
-      assert.equal((await fill(page)).includes('100%'), true, 'the fill did not follow the value to 100')
+      // The synchronized property itself, not the gradient text: the gradient's last stop is a
+      // literal 100%, which would make an includes() check pass for any value.
+      assert.equal(await page.evaluate(() => document.querySelector('.y2-slider').style.getPropertyValue('--y2-slider-sync')), '100%', 'the fill did not follow the value to 100')
       await page.context().close()
     })
 
@@ -302,6 +304,28 @@ for (const engine of ENGINES) {
       await page.locator('.y2-slider').focus()
       await page.keyboard.press('ArrowRight')
       assert.equal((await fill(page)).includes('61%'), true, 'the re-created controller did not follow the value')
+      await page.context().close()
+    })
+
+    test('rtl: the inherited direction puts the fill and the thumb at the same end', async () => {
+      // A range in a right-to-left scope: the browser puts the thumb of a low value at the right,
+      // and the stylesheet runs the fill from the right too. The shipped selector is the
+      // :lang(...) form the CSS build derives from :dir(rtl), so the scope declares the language.
+      const page = await openPage(browser, '<div dir="rtl" lang="ar" style="width: 320px"><input class="y2-slider" type="range" id="rtl-range" min="0" max="100" value="25" aria-label="Opacity"></div>')
+      assert.equal(await create(page, '#rtl-range'), null)
+      const state = await page.evaluate(() => {
+        const input = document.getElementById('rtl-range')
+        return {
+          direction: getComputedStyle(input).direction,
+          sync: input.style.getPropertyValue('--y2-slider-sync').trim(),
+          image: getComputedStyle(input).backgroundImage,
+        }
+      })
+      assert.equal(state.direction, 'rtl')
+      // The controller reports the value's share, and the gradient runs to the left, from the
+      // minimum's end, as the thumb does.
+      assert.equal(state.sync, '25%')
+      assert.match(state.image, /to left/)
       await page.context().close()
     })
 

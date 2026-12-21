@@ -96,7 +96,8 @@
     "test:visual": "vitest run --config vitest.native-visual.config.ts",
     "test:docs": "node scripts/docs-check.mjs && node scripts/otel-catalog.mjs",
     "arch-check": "node scripts/architecture-check.mjs",
-    "fallbacks": "node scripts/fallbacks.mjs"
+    "fallbacks": "node scripts/fallbacks.mjs",
+    "test:floor": "node scripts/browser-floor.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

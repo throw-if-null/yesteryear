@@ -15,6 +15,7 @@ import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from '
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
 import { checkGate } from './gate.mjs'
+import { FLOOR, formatReport } from './browser-floor.mjs'
 import { catalogGaps, errorCatalog, eventCatalog } from './otel-catalog.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -640,4 +641,15 @@ test('otel-catalog: the page check names a missing event or code', () => {
   const complete = ['y2:x-change', 'invalid-markup', 'x/nope', 'y2.component', 'y2.transition', 'y2.detail.', 'y2.category', 'y2.code', 'y2.trigger'].join(' ')
   assert.deepEqual(catalogGaps(complete, events, errors), [])
   assert.deepEqual(catalogGaps('invalid-markup x/nope y2.component y2.transition y2.detail. y2.category y2.code y2.trigger', events, errors), ['y2:x-change'])
+})
+
+test('floor-report: the table names each engine, its floor build, version, features and failure', () => {
+  const report = formatReport([
+    { engine: 'chromium', standsFor: 'Chrome/Edge 130', version: '130.0.6723.31', features: { 'anchor positioning': true }, pages: { 'dialog: opens': true }, ok: true },
+    { engine: 'webkit', standsFor: 'Safari 18.2', ok: false, error: 'did not launch' },
+  ])
+  assert.match(report, /\| chromium \| Chrome\/Edge 130 \| 130\.0\.6723\.31 \| anchor positioning: SUPPORTED \| ✓ dialog: opens \| pass \|/)
+  assert.match(report, /\| webkit \| Safari 18\.2 \| did not launch \|/)
+  assert.match(report, /\*\*fail\*\*: did not launch/)
+  assert.equal(FLOOR.chromium.standsFor, 'Chrome/Edge 130')
 })

@@ -128,7 +128,9 @@ for (const engine of ENGINES) {
 
       await page.keyboard.press('End')
       assert.equal(await value(page), '100')
-      assert.equal((await fill(page)).includes('100%'), true, 'the fill did not follow the value to 100')
+      // The synchronized property itself, not the gradient text: the gradient's last stop is a
+      // literal 100%, which would make an includes() check pass for any value.
+      assert.equal(await page.evaluate(() => document.querySelector('.y2-slider').style.getPropertyValue('--y2-slider-sync')), '100%', 'the fill did not follow the value to 100')
       await page.context().close()
     })
 

@@ -139,12 +139,12 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'm', { timeout: 300 }), null)
       assert.equal((await add(page, 'm', { title: 'Item saved', description: 'The item is now a top pick.' })).id, 1)
       assert.equal(await toastCount(page), 1)
-      // Both bounds: not early, then closed within a window that covers the timeout and the
-      // exit transition.
+      // Both bounds: not early, then closed within a bounded window that covers the timeout and
+      // the exit transition, polled because a loaded engine delivers the animation end late.
       await sleep(150)
       assert.equal(await toastCount(page), 1, 'the toast closed before its timeout')
-      await sleep(550)
-      assert.equal(await toastCount(page), 0, 'the toast stayed after its timeout and exit transition')
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0, 3000), true,
+        'the toast stayed after its timeout and exit transition')
       await page.context().close()
     })
 

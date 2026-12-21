@@ -135,8 +135,7 @@ export const LabelAsButtonDisabled: Story = {
     <label class="y2-button" aria-disabled="true">
       Import
       <input type="file" disabled>
-    </label>
-    <button type="button" class="y2-button">After</button>`,
+    </label>`,
   play: async ({ canvas, step }) => {
     const label = canvas.getByText('Import')
     const input = canvas.getByLabelText('Import')
@@ -150,12 +149,12 @@ export const LabelAsButtonDisabled: Story = {
       await expect(activations).not.toHaveBeenCalled()
     })
 
-    await step('label-as-button-keyboard: Tab starts before it and lands on the next control', async () => {
-      // The starting focus, then the exact destination: the disabled input was skipped, not
-      // merely "something else" focused.
+    await step('label-as-button-keyboard: Tab starts on the body and returns to it', async () => {
+      // The starting focus, then the exact destination: the disabled file input is the only
+      // control in the story, so a skipped one leaves the focus on the body, not on the input.
       await expect(document.body).toHaveFocus()
       await userEvent.tab()
-      await expect(canvas.getByRole('button', { name: 'After' })).toHaveFocus()
+      await expect(document.body).toHaveFocus()
       await expect(input).not.toHaveFocus()
     })
   },

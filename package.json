@@ -1,6 +1,6 @@
 {
   "name": "@throw-if-null/yesteryear",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Design system: design tokens, themes and framework-free HTML components.",
   "license": "UNLICENSED",
   "type": "module",

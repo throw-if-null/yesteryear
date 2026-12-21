@@ -1,24 +1,105 @@
 {
   "tests": {
-    "keyboard-step": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Keyboard Step" },
-    "node-keyboard-step": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^keyboard-step" },
-    "bounds-and-step": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^bounds-and-step" },
-    "node-disabled": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^disabled" },
-    "story-disabled": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Disabled" },
-    "fill-shown": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Fill Shown" },
-    "form-value": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Form Value" },
-    "node-fill-keyboard": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-follows-keyboard" },
-    "node-fill-bounds": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-follows-bounds" },
-    "node-fill-pointer": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-follows-pointer" },
-    "node-fill-cross-engine": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-cross-engine" },
-    "node-fill-explicit": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-explicit-style" },
-    "node-without-controller": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^without-controller" },
-    "node-duplicate": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: a second createSlider" },
-    "node-invalid": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: wrong markup" },
-    "node-destroy": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: destroy" },
-    "node-import-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
-    "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
-    "class-contract": { "runner": "node", "file": "src/index.test.mjs", "name": "^class-contract" }
+    "keyboard-step": {
+      "runner": "story-native",
+      "file": "src/slider/Slider.stories.ts",
+      "name": "Keyboard Step"
+    },
+    "node-keyboard-step": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^keyboard-step"
+    },
+    "bounds-and-step": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^bounds-and-step"
+    },
+    "node-disabled": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^disabled"
+    },
+    "story-disabled": {
+      "runner": "story-native",
+      "file": "src/slider/Slider.stories.ts",
+      "name": "Disabled"
+    },
+    "fill-shown": {
+      "runner": "story-native",
+      "file": "src/slider/Slider.stories.ts",
+      "name": "Fill Shown"
+    },
+    "form-value": {
+      "runner": "story-native",
+      "file": "src/slider/Slider.stories.ts",
+      "name": "Form Value"
+    },
+    "node-fill-keyboard": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^fill-follows-keyboard"
+    },
+    "node-fill-bounds": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^fill-follows-bounds"
+    },
+    "node-fill-pointer": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^fill-follows-pointer"
+    },
+    "node-fill-cross-engine": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^fill-cross-engine"
+    },
+    "node-fill-explicit": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^fill-explicit-style"
+    },
+    "node-without-controller": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^without-controller"
+    },
+    "node-duplicate": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^controller: a second createSlider"
+    },
+    "node-invalid": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^controller: wrong markup"
+    },
+    "node-destroy": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^controller: destroy"
+    },
+    "node-import-handler": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^no-logging: importing the entry"
+    },
+    "node-import-global": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^native-import-without-dom"
+    },
+    "class-contract": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^class-contract"
+    },
+    "node-rtl": {
+      "runner": "node",
+      "file": "src/slider/slider.test.mjs",
+      "name": "^rtl:"
+    }
   },
   "mutations": [
     {
@@ -200,6 +281,14 @@
       "find": "<tr><td>`y2-slider`</td>",
       "replace": "<tr><td>`y2-__slider`</td>",
       "test": "class-contract"
+    },
+    {
+      "id": "rtl-fill-direction-ignored",
+      "criterion": "rtl: the fill runs from the right in a right-to-left scope",
+      "file": "src/slider/slider.css",
+      "find": "    to left,\n",
+      "replace": "    to right,\n",
+      "test": "node-rtl"
     }
   ]
 }

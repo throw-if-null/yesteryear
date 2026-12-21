@@ -74,7 +74,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "build": "vite build && vite build --config vite.styles.config.ts && tsc -p tsconfig.build.json",

@@ -116,6 +116,18 @@ export const ListboxOpen: Story = {
   },
 }
 
+// Holds the listbox open with focus inside it through a play function, so the accessibility
+// check evaluates the complete trigger/listbox/option state rather than only the closed render
+// (UI-078). Nothing closes it before the check.
+export const ListboxOpenChecked: Story = {
+  render: (_args, context) => renderSelect(context.canvasElement, countryMarkup),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Default country' })
+    await userEvent.click(trigger)
+    await waitFor(() => expect(screen.getByRole('listbox', { name: 'Default country' })).toBeVisible())
+  },
+}
+
 // A trigger whose content shows the value itself, such as a color swatch, has no chevron.
 // Native tier: a plain <select class="y2-select"> needs no JavaScript and renders with the trigger
 // styles. The theme toolbar switches themes; no controller is created here.

@@ -154,6 +154,11 @@
       "runner": "story-native",
       "file": "src/select/Select.stories.ts",
       "name": "Native Select"
+    },
+    "story-listbox-open": {
+      "runner": "story-native",
+      "file": "src/select/Select.stories.ts",
+      "name": "Listbox Open Checked"
     }
   },
   "mutations": [
@@ -900,6 +905,14 @@
       "find": "      <option value=\"GB\">United Kingdom</option>\n      <option value=\"FI\">Finland</option>\n    </select>",
       "replace": "      <option value=\"GB2\">United Kingdom</option>\n      <option value=\"FI\">Finland</option>\n    </select>",
       "test": "story-native-select"
+    },
+    {
+      "id": "listbox-open-never-opens",
+      "criterion": "a11y-open-select: the open listbox state is evaluated",
+      "file": "src/select/Select.stories.ts",
+      "find": "    await userEvent.click(trigger)\n    await waitFor(() => expect(screen.getByRole('listbox'",
+      "replace": "    await waitFor(() => expect(screen.getByRole('listbox'",
+      "test": "story-listbox-open"
     }
   ]
 }

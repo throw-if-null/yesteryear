@@ -502,6 +502,42 @@ for (const engine of ENGINES) {
       })
     }
 
+    test('forced-colors-reflow: at 320x256 with forced colors, focus stays visible and no page overflows horizontally', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 320, height: 256 } })
+        const page = await context.newPage()
+        await page.emulateMedia({ forcedColors: 'active' })
+        for (const path of ['css-only.html', 'dropdown-menu.html', 'dialog.html', 'select.html']) {
+          await page.goto(`${harness.origin}${MOUNT}${path}`)
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+          assert.ok(overflow <= 0, `${path} overflows horizontally by ${overflow}px at 320x256`)
+        }
+
+        // Keyboard focus keeps a visible indicator under forced colors.
+        await page.goto(`${harness.origin}${MOUNT}dropdown-menu.html`)
+        await page.waitForFunction(() => window.dropdownMenuReady === true)
+        await page.keyboard.press('Tab')
+        const focus = await page.evaluate(() => {
+          const style = getComputedStyle(document.activeElement)
+          return { id: document.activeElement.id, outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth }
+        })
+        assert.equal(focus.id, 'country-trigger')
+        // The stylesheet's own ring, not the user agent's: forced colors may change its color, not
+        // its style or width.
+        assert.equal(focus.outlineStyle, 'solid', `${focus.id} shows no solid focus outline under forced colors`)
+        assert.equal(focus.outlineWidth, '2px', `${focus.id} shows a ${focus.outlineWidth} focus outline under forced colors`)
+
+        // The open popup under forced colors does not overflow either.
+        await page.click('#country-trigger')
+        await page.waitForSelector('#country-menu', { state: 'visible' })
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the open menu overflows horizontally')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
     test('native-select-page: a plain-text select is the native tier, with native form, events and no controller', async () => {
       const harness = await startServer()
       try {

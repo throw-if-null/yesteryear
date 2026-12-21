@@ -3,19 +3,30 @@
 //   npm run build
 //   npm run measure
 //   npm run measure -- --check
+//   npm run measure -- --update
 //
 // It reports the raw and the `gzip -9` size (D-04: no new dependency, so zlib at level 9) of
-// dist/styles.css, of the selective module graph of each implemented controller in dist
-// (its entry module plus every module its relative imports reach), of the two graphs combined
-// with their shared modules counted once, and of the shipped fonts. The budgets are D-34 and D-35,
-// which revise D-10 and D-26; `--check` exits non-zero when a scenario is over its budget, and CI
-// runs it. The command is repeatable without `--check`.
+// dist/styles.css, of the selective module graph of every controller the package exports (its
+// entry module plus every module its relative imports reach), of all those graphs combined with
+// their shared modules counted once, and of the shipped fonts.
+//
+// The numbers are a conservative sum of separately gzipped modules, not a network payload: each
+// module is compressed alone and the sizes are added, so the figure overstates what a consumer
+// downloads (one HTTP response gzips the whole concatenation better), and the combined figure
+// counts each shared module once. A tier budget is D-43's (simple 2 KB, composite or popup 5 KB),
+// the combined ceiling is D-36's (20 KB) and the stylesheet's is D-35's (6.5 KB); `--check` exits
+// non-zero when a scenario is over its budget, and CI runs it.
+//
+// Beside the hard ceiling, D-10's regression warning compares each row with the approved baseline
+// in scripts/measure-baseline.json and reports growth over both 5% and 0.5 KB, without failing.
+// `--update` records the current numbers as the approved baseline.
 import { gzipSync } from 'node:zlib'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const BASELINE = join(ROOT, 'scripts', 'measure-baseline.json')
 
 /** The length of the `gzip -9` form of `data`, in bytes. */
 export function gzipSize(data) {
@@ -45,8 +56,7 @@ export function moduleGraph(entry) {
 
 /**
  * The gzip budget of each kind of scenario, in bytes: D-43 for the controllers (a simple one
- * 2 KB, a composite or popup one 5 KB, which supersedes D-34's 1.5 KB and 4.5 KB) and D-36 for the
- * combined set (20 KB, which supersedes D-34's 16 KB for that one ceiling) and D-35 for the
+ * 2 KB, a composite or popup one 5 KB), D-36 for the combined set (20 KB) and D-35 for the
  * stylesheet (6.5 KB).
  */
 export const BUDGETS = {
@@ -56,56 +66,72 @@ export const BUDGETS = {
   combined: 20 * 1024,
 }
 
+/** The family names of the exports map's `./components/*` subpaths: the controller set. */
+export function controllerSubpaths(exports) {
+  return Object.keys(exports)
+    .filter(subpath => subpath.startsWith('./components/'))
+    .map(subpath => subpath.slice('./components/'.length))
+    .sort()
+}
+
+/**
+ * The tier of each controller graph. It is a judgment (D-31), not something the build derives: a
+ * simple controller owns one element's state, a composite or popup one owns several, builds DOM
+ * or carries a shared crosscut. A new controller must declare its tier here, and measurement
+ * fails loudly until it does.
+ */
+export const TIERS = {
+  'alert-dialog': 'simple',
+  'dialog': 'simple',
+  'docked-panel': 'simple',
+  'dropdown-menu': 'composite',
+  'select': 'composite',
+  'sheet': 'simple',
+  'slider': 'simple',
+  'toast': 'composite',
+  'toggle': 'simple',
+  'toggle-group': 'composite',
+  'toolbar': 'composite',
+  'tooltip': 'composite',
+}
+
+/** `dropdown-menu` as `DropdownMenu`: the display name of a family. */
+const displayName = family => family.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')
+
+/** The label of one graph: its entry module first, then the modules it reaches. */
+const graphLabel = (entry, graph) => [basename(entry), ...graph.filter(file => file !== entry).map(file => basename(file))].join(', ')
+
+/** The package's exports map, read from package.json. */
+function packageExports() {
+  return JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).exports
+}
+
 /**
  * The payload report of a built package: one row per scenario, and the font payload. Each row
- * carries the raw and the gzip size of the scenario's files, minified builds, in bytes, and its
- * gzip budget.
+ * carries an `id`, the raw and the gzip size of the scenario's files, minified builds, in bytes,
+ * and its gzip budget. Every `./components/*` export of `exports` is one scenario, plus the
+ * stylesheet and the combined set.
  */
-export function measure(dist) {
-  const stylesheetSize = sizes([join(dist, 'styles.css')])
-  const toggleGraph = moduleGraph(join(dist, 'toggle', 'toggle.js'))
-  const dialogGraph = moduleGraph(join(dist, 'dialog', 'dialog.js'))
-  const alertDialogGraph = moduleGraph(join(dist, 'alert-dialog', 'alert-dialog.js'))
-  const toggleGroupGraph = moduleGraph(join(dist, 'toggle-group', 'toggle-group.js'))
-  const toastGraph = moduleGraph(join(dist, 'toast', 'toast.js'))
-  const menuGraph = moduleGraph(join(dist, 'dropdown-menu', 'dropdown-menu.js'))
-  const selectGraph = moduleGraph(join(dist, 'select', 'select.js'))
-  const sheetGraph = moduleGraph(join(dist, 'sheet', 'sheet.js'))
-  const sliderGraph = moduleGraph(join(dist, 'slider', 'slider.js'))
-  const tooltipGraph = moduleGraph(join(dist, 'tooltip', 'tooltip.js'))
-  const toolbarGraph = moduleGraph(join(dist, 'toolbar', 'toolbar.js'))
-  const dockedPanelGraph = moduleGraph(join(dist, 'docked-panel', 'docked-panel.js'))
-  const toggle = sizes(toggleGraph)
-  const dialog = sizes(dialogGraph)
-  const alertDialog = sizes(alertDialogGraph)
-  const toggleGroup = sizes(toggleGroupGraph)
-  const toast = sizes(toastGraph)
-  const menu = sizes(menuGraph)
-  const select = sizes(selectGraph)
-  const sheet = sizes(sheetGraph)
-  const slider = sizes(sliderGraph)
-  const tooltip = sizes(tooltipGraph)
-  const toolbar = sizes(toolbarGraph)
-  const dockedPanel = sizes(dockedPanelGraph)
-  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...sliderGraph, ...tooltipGraph, ...toolbarGraph, ...dockedPanelGraph])])
+export function measure(dist, exports = packageExports()) {
+  const subpaths = controllerSubpaths(exports)
+  const untiered = subpaths.filter(family => TIERS[family] === undefined)
+  if (untiered.length > 0) {
+    throw new Error(`no tier declared for ${untiered.join(', ')}: add it to TIERS (simple or composite, D-31, D-43)`)
+  }
+  const graphs = subpaths.map(family => moduleGraph(join(dist, family, `${family}.js`)))
+  const combined = sizes([...new Set(graphs.flat())])
   const fonts = fontSizes(join(dist, 'fonts'))
-  const row = (kind, scenario, size) => ({ scenario, ...size, budget: BUDGETS[kind] })
+  const row = (kind, id, scenario, size) => ({ id, scenario, ...size, budget: BUDGETS[kind] })
   return {
     rows: [
-      row('stylesheet', 'dist/styles.css (tokens, both themes, all components)', stylesheetSize),
-      row('simple', 'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)', toggle),
-      row('simple', 'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)', dialog),
-      row('simple', 'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)', alertDialog),
-      row('composite', 'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)', toggleGroup),
-      row('composite', 'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)', toast),
-      row('composite', 'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)', menu),
-      row('composite', 'Select graph (select.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)', select),
-      row('simple', 'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)', sheet),
-      row('simple', 'Slider graph (slider.js, controller-lifecycle.js, yesteryear-error.js)', slider),
-      row('composite', 'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)', tooltip),
-      row('composite', 'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)', toolbar),
-      row('simple', 'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)', dockedPanel),
-      row('combined', 'All twelve controllers, shared modules once', combined),
+      row('stylesheet', 'stylesheet', 'dist/styles.css (tokens, all palettes, all components)', sizes([join(dist, 'styles.css')])),
+      ...subpaths.map((family, index) => row(
+        TIERS[family],
+        family,
+        `${displayName(family)} graph (${graphLabel(join(dist, family, `${family}.js`), graphs[index])})`,
+        sizes(graphs[index]),
+      )),
+      row('combined', 'combined', `All ${subpaths.length} controllers, shared modules once`, combined),
     ],
     fonts,
   }
@@ -116,6 +142,24 @@ export function overBudget(report) {
   return report.rows
     .filter(row => row.gzip > row.budget)
     .map(({ scenario, gzip, budget }) => ({ scenario, gzip, budget }))
+}
+
+/**
+ * The D-10 regression warnings of `report` against `baseline`, the approved gzip size of each
+ * row's id: a row that grew by more than both 5 % and 0.5 KB of its baseline, with old and new
+ * sizes. A warning never fails the command.
+ */
+export function regressionWarnings(report, baseline) {
+  const warnings = []
+  for (const row of report.rows) {
+    const was = baseline.rows?.[row.id]
+    if (typeof was !== 'number') continue
+    const growth = row.gzip - was
+    if (growth > was * 0.05 && growth > 0.5 * 1024) {
+      warnings.push({ id: row.id, scenario: row.scenario, was, now: row.gzip })
+    }
+  }
+  return warnings
 }
 
 function sizes(files) {
@@ -145,13 +189,27 @@ function main() {
   missing(join(ROOT, 'dist', 'index.js'), 'npm run build')
   const report = measure(join(ROOT, 'dist'))
   const width = Math.max(...report.rows.map(row => row.scenario.length))
-  console.log('Payload of the built package, minified, gzip -9:\n')
+  console.log('Payload of the built package, minified, gzip -9 per module and summed:\n')
   for (const row of report.rows) {
     const over = row.gzip > row.budget ? '  OVER BUDGET' : ''
     console.log(`${row.scenario.padEnd(width)}  raw ${formatKib(row.raw).padStart(8)}  gzip ${formatKib(row.gzip).padStart(8)}  budget ${formatKib(row.budget).padStart(8)}${over}`)
   }
   console.log(`\nFonts, shipped woff2: ${formatKib(report.fonts.all.raw)} in ${report.fonts.all.files.length} files.`)
   console.log(`Fonts a Latin retro page downloads: ${formatKib(report.fonts.latin.raw)} in ${report.fonts.latin.files.length} files.`)
+
+  if (process.argv.includes('--update')) {
+    const baseline = { note: 'Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.', rows: Object.fromEntries(report.rows.map(row => [row.id, row.gzip])) }
+    writeFileSync(BASELINE, JSON.stringify(baseline, null, 2) + '\n')
+    console.log(`\nRecorded the baseline in ${relative(ROOT, BASELINE)}.`)
+    return
+  }
+
+  // D-10's regression warning: reported, never failing.
+  const warnings = regressionWarnings(report, JSON.parse(readFileSync(BASELINE, 'utf8')))
+  for (const warning of warnings) {
+    console.warn(`\nwarning: ${warning.scenario} grew from ${warning.was} B to ${warning.now} B (D-10: over 5 % and 0.5 KB). Review it, then record it with --update if it is intended.`)
+  }
+
   if (!process.argv.includes('--check')) return
   const over = overBudget(report)
   if (over.length === 0) {

@@ -61,3 +61,4 @@ D-01 to D-10 decide the native migration planned in
 | D-41 | [Retain the Baseline 2024 floor and mark every fallback](docs/decisions/D-41-retain-baseline-2024-and-mark-fallbacks.md) | 2026-12-19 |  |
 | D-42 | [Controller realm and dynamic DOM mutation contract](docs/decisions/D-42-controller-realm-and-dom-mutation-contract.md) | 2026-12-19 |  |
 | D-43 | [Simple tier at 2 KB, composite tier at 5 KB](docs/decisions/D-43-simple-tier-at-2-kb-and-composite-tier-at-5-kb.md) | 2026-12-19 |  |
+| D-44 | [Node 22.12 is the minimum](docs/decisions/D-44-node-22-12-is-the-minimum.md) | 2026-12-21 |  |

@@ -58,6 +58,7 @@ const storySyntax = {
 }
 
 const realmMessage = "Resolve the element's realm with controllerRealm and use its document or window (D-42)."
+const timerMessage = 'A controller uses no timer (D-08): the exceptions are declared in eslint.config.js.'
 
 export default defineConfig([
   globalIgnores(['dist', 'storybook-static', 'storybook-native-static']),
@@ -93,6 +94,24 @@ export default defineConfig([
   {
     files: ['src/**/*.ts'],
     ignores: ['src/**/*.stories.ts', 'src/realm/**'],
+    rules: {
+      'no-restricted-globals': ['error',
+        { name: 'document', message: realmMessage },
+        { name: 'window', message: realmMessage },
+        // Replaces the per-family scans of the emitted modules (UI-083): a controller owns no
+        // timer except where it needs one (the exceptions below).
+        { name: 'setTimeout', message: timerMessage },
+        { name: 'setInterval', message: timerMessage },
+        { name: 'requestAnimationFrame', message: timerMessage },
+        { name: 'requestIdleCallback', message: timerMessage },
+      ],
+    },
+  },
+  {
+    // The two controllers that own a timer: Toast's exit transitions, Tooltip's show and hide
+    // delays. Their tests cover the behavior.
+    files: ['src/toast/**/*.ts', 'src/tooltip/**/*.ts'],
+    ignores: ['src/**/*.stories.ts'],
     rules: {
       'no-restricted-globals': ['error',
         { name: 'document', message: realmMessage },

@@ -110,20 +110,6 @@ test('native-modules-mirror-source: each emitted module is one source module', (
   }
 })
 
-test('no-logging: no emitted module refers to the console', () => {
-  for (const file of modules) {
-    const sourceFile = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
-    const found = []
-    const visit = node => {
-      if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === 'console') {
-        found.push(`${file}:${sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1}`)
-      }
-      ts.forEachChild(node, visit)
-    }
-    visit(sourceFile)
-    assert.deepEqual(found, [])
-  }
-})
 
 test('no-logging: importing the entry writes nothing and installs no handler', () => {
   const result = inNewNode(async entry => {

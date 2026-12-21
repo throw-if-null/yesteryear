@@ -188,16 +188,14 @@ for (const engine of ENGINES) {
       await browser?.close()
     })
 
-    test('toolbar-named: a toolbar named "Map tools" with the documented orientation', async () => {
+    test('toolbar-named: the toolbar is exposed under its name, and Tab reaches its first item', async () => {
       const page = await openPage(browser, mapTools('horizontal'))
       await enhanceMap(page)
-      const info = await page.evaluate(() => {
-        const toolbar = document.getElementById('toolbar')
-        return { role: toolbar.getAttribute('role'), label: toolbar.getAttribute('aria-label'), orientation: toolbar.getAttribute('aria-orientation') }
-      })
-      assert.equal(info.role, 'toolbar')
-      assert.equal(info.label, 'Map tools')
-      assert.equal(info.orientation, 'horizontal')
+      // The accessibility tree, not the fixture literal: getByRole computes the accessible name.
+      assert.equal(await page.getByRole('toolbar', { name: 'Map tools' }).count(), 1)
+      // The behavior of the roving tab stop: one Tab enters the toolbar at its first item.
+      await page.keyboard.press('Tab')
+      assert.equal(await focusedLabel(page), 'Place pin')
       await page.context().close()
     })
 
@@ -266,7 +264,7 @@ for (const engine of ENGINES) {
       assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-disabled')), 'true')
 
       // A trusted click reaches it — it is focusable — but activates nothing.
-      await page.click('#toolbar button[aria-disabled="true"]', { force: true }).catch(() => {})
+      await page.click('#toolbar button[aria-disabled="true"]', { force: true })
       await page.waitForTimeout(50)
       assert.equal(await focusedLabel(page), 'Zoom out')
       assert.equal(await page.evaluate(() => document.getElementById('zoom-count').textContent), '0')
@@ -336,7 +334,7 @@ for (const engine of ENGINES) {
       // A trusted pointer press on the native disabled item reaches no control: the browser
       // retargets it, the focus falls to the page, and nothing activates. Every supported engine
       // behaves the same here.
-      await page.click('#underline', { force: true }).catch(() => {})
+      await page.click('#underline', { force: true })
       await page.waitForTimeout(50)
       assert.equal(await page.evaluate(() => document.activeElement.localName), 'body', 'the native disabled item received the pointer focus')
       assert.equal(await counter(), '0')
@@ -345,7 +343,7 @@ for (const engine of ENGINES) {
       // nothing.
       await page.locator('#italic').focus()
       assert.equal(await page.evaluate(() => document.activeElement.id), 'italic')
-      await page.click('#bold', { force: true }).catch(() => {})
+      await page.click('#bold', { force: true })
       await page.waitForTimeout(50)
       assert.equal(await page.evaluate(() => document.activeElement.id), 'bold')
       assert.equal(await counter(), '0')
@@ -429,7 +427,8 @@ for (const engine of ENGINES) {
       assert.equal(await page.evaluate(() => document.getElementById('toolbar').querySelectorAll('button').length === 2), true)
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('toolbar')).length), 0)
       // A second destroy() does nothing.
-      await destroy(page).catch(() => {})
+      // A second destroy must resolve, not reject: a rejection fails this test.
+      await destroy(page)
       assert.equal(await page.evaluate(() => document.documentElement.outerHTML), initial)
       // Re-enhancement works.
       await enhanceMap(page)

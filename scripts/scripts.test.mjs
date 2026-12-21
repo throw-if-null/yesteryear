@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { checkArchitecture } from './architecture-check.mjs'
 import { applyEdit, classify, defaultConcurrency, entryFingerprint, entryKey, listFolder, loadManifest, nextManifest, parseList, partitionCached, runPool, saveManifest } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciJobCommands, JOBS, SETUP, STEPS } from './verify.mjs'
-import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
+import { BUDGETS, controllerSubpaths, formatKib, gzipSize, measure, moduleGraph, overBudget, regressionWarnings } from './measure.mjs'
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
 import { checkGate } from './gate.mjs'
@@ -167,27 +167,27 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
     assert.deepEqual(measure(dist).rows.map(row => row.scenario), [
-      'dist/styles.css (tokens, both themes, all components)',
-      'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)',
+      'dist/styles.css (tokens, all palettes, all components)',
+      'AlertDialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)',
       'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)',
-      'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)',
-      'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Select graph (select.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)',
+      'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
+      'DropdownMenu graph (dropdown-menu.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
+      'Select graph (select.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
       'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)',
       'Slider graph (slider.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)',
+      'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
-      'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
-      'All twelve controllers, shared modules once',
+      'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
+      'All 12 controllers, shared modules once',
     ])
     const { fonts } = measure(dist)
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
     // The combined row counts every shared module once: twelve graphs whose union is fifteen
-    // modules (twelve controller entries, the lifecycle, yesteryear-error, and the three popups' shared
-    // positioning).
+    // modules (twelve controller entries, the lifecycle, ui-error, and the menu and select's
+    // shared positioning).
     assert.equal(measure(dist).rows[13].files.length, 15)
   } finally {
     rmSync(dist, { recursive: true, force: true })
@@ -652,4 +652,46 @@ test('floor-report: the table names each engine, its floor build, version, featu
   assert.match(report, /\| webkit \| Safari 18\.2 \| did not launch \|/)
   assert.match(report, /\*\*fail\*\*: did not launch/)
   assert.equal(FLOOR.chromium.standsFor, 'Chrome/Edge 130')
+})
+
+test('measure-discovery: the controller set is exactly the exports map\'s component subpaths', () => {
+  assert.deepEqual(
+    controllerSubpaths({ '.': {}, './styles.css': '', './package.json': '', './components/beta': {}, './components/alpha': {} }),
+    ['alpha', 'beta'],
+  )
+  assert.deepEqual(controllerSubpaths({ '.': {} }), [])
+})
+
+test('measure-tier-required: a discovered controller without a declared tier fails loudly', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
+  try {
+    // The check runs before any graph is read, so the empty dist is enough.
+    assert.throws(() => measure(dist, { './components/never-seen': {} }), /no tier declared for never-seen/)
+  } finally {
+    rmSync(dist, { recursive: true, force: true })
+  }
+})
+
+test('measure-warning: a row warns only when it grew by more than both 5 % and 0.5 KB', () => {
+  const row = gzip => ({ id: 'x', scenario: 'X', gzip })
+  const baseline = was => ({ rows: { x: was } })
+  // 4 %: under the share.
+  assert.deepEqual(regressionWarnings({ rows: [row(1040)] }, baseline(1000)), [])
+  // 6 % but 60 B: under the absolute floor.
+  assert.deepEqual(regressionWarnings({ rows: [row(1060)] }, baseline(1000)), [])
+  // 58 % and 600 B: over both.
+  assert.deepEqual(regressionWarnings({ rows: [row(1624)] }, baseline(1024)), [{ id: 'x', scenario: 'X', was: 1024, now: 1624 }])
+  // No baseline entry: silent.
+  assert.deepEqual(regressionWarnings({ rows: [row(9999)] }, { rows: {} }), [])
+})
+
+test('measure-ceiling: an over-budget row is reported for the non-zero exit, a warning is not', () => {
+  const report = {
+    rows: [
+      { id: 'warned', scenario: 'Warned', gzip: 4800, budget: 5120 },
+      { id: 'over', scenario: 'Over', gzip: 6000, budget: 5120 },
+    ],
+  }
+  assert.deepEqual(overBudget(report), [{ scenario: 'Over', gzip: 6000, budget: 5120 }])
+  assert.equal(regressionWarnings(report, { rows: { warned: 1000 } }).length, 1)
 })

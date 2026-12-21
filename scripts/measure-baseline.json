@@ -1,0 +1,19 @@
+{
+  "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
+  "rows": {
+    "stylesheet": 5634,
+    "alert-dialog": 1523,
+    "dialog": 1730,
+    "docked-panel": 1746,
+    "dropdown-menu": 4167,
+    "select": 4877,
+    "sheet": 1731,
+    "slider": 1536,
+    "toast": 3258,
+    "toggle": 1563,
+    "toggle-group": 2256,
+    "toolbar": 1989,
+    "tooltip": 4857,
+    "combined": 18854
+  }
+}

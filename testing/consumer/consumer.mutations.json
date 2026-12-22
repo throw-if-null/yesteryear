@@ -1,0 +1,195 @@
+{
+  "tests": {
+    "css-only-page": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^css-only-page:",
+      "matches": 2
+    },
+    "controller-page": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^controller-page",
+      "matches": 10
+    },
+    "no-js": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^no-js",
+      "matches": 10
+    },
+    "lifecycle-page": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^lifecycle-page:",
+      "matches": 1
+    },
+    "nested-overlays": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^nested-overlays:",
+      "matches": 1
+    },
+    "native-select-page": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^native-select-page: a plain-text"
+    },
+    "native-select-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^native-select-page: with scripts"
+    },
+    "forced-colors": {
+      "runner": "node",
+      "file": "testing/consumer/consumer.test.mjs",
+      "name": "^forced-colors-reflow"
+    }
+  },
+  "mutations": [
+    {
+      "id": "css-only-font-import",
+      "criterion": "css-only-page",
+      "file": "src/themes/retro.css",
+      "edits": [
+        {
+          "find": "@import \"@fontsource/space-mono/400.css\";\n",
+          "replace": ""
+        },
+        {
+          "find": "@import \"@fontsource/space-mono/700.css\";\n",
+          "replace": ""
+        }
+      ],
+      "test": "css-only-page"
+    },
+    {
+      "id": "retro-font-import-removed",
+      "criterion": "css-only-page",
+      "file": "src/themes/retro.css",
+      "edits": [
+        {
+          "find": "@import \"@fontsource/ibm-plex-sans/400.css\";\n",
+          "replace": ""
+        },
+        {
+          "find": "@import \"@fontsource/ibm-plex-sans/600.css\";\n",
+          "replace": ""
+        }
+      ],
+      "test": "css-only-page"
+    },
+    {
+      "id": "css-only-family",
+      "criterion": "css-only-page",
+      "file": "testing/consumer/css-only.html",
+      "find": "        <span class=\"y2-badge\">Status</span>\n        <span class=\"y2-badge\" data-y2-variant=\"accent\">New</span>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "controller-relative-url",
+      "criterion": "controller-page",
+      "file": "testing/consumer/toggle.html",
+      "find": "from './components/toggle/toggle.js'",
+      "replace": "from '/components/toggle/toggle.js'",
+      "test": "controller-page"
+    },
+    {
+      "id": "toolbar-relative-url",
+      "criterion": "controller-page",
+      "file": "testing/consumer/toolbar.html",
+      "find": "from './components/toolbar/toolbar.js'",
+      "replace": "from '/components/toolbar/toolbar.js'",
+      "test": "controller-page"
+    },
+    {
+      "id": "controller-selective-graph",
+      "criterion": "controller-page",
+      "file": "src/components/toggle/toggle.ts",
+      "edits": [
+        {
+          "find": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\n",
+          "replace": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\nimport { createSelect } from '../select/select.js'\n"
+        },
+        {
+          "find": "'createToggle needs a <button> element.'",
+          "replace": "`createToggle needs a <button> element. (${typeof createSelect})`"
+        }
+      ],
+      "test": "controller-page"
+    },
+    {
+      "id": "no-js-toggle-state",
+      "criterion": "no-js",
+      "file": "testing/consumer/toggle.html",
+      "find": "aria-pressed=\"false\"",
+      "replace": "aria-pressed=\"true\"",
+      "test": "no-js"
+    },
+    {
+      "id": "no-js-toolbar-state",
+      "criterion": "no-js",
+      "file": "testing/consumer/toolbar.html",
+      "find": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
+      "replace": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
+      "test": "no-js"
+    },
+    {
+      "id": "lifecycle-listener-cleanup",
+      "criterion": "lifecycle-page",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      listeners.abort()\n",
+      "replace": "      void listeners.signal\n",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "nested-sheet-trigger",
+      "criterion": "nested-overlays",
+      "file": "testing/consumer/nested.html",
+      "find": "commandfor=\"sheet\" command=\"show-modal\"",
+      "replace": "commandfor=\"missing\" command=\"show-modal\"",
+      "test": "nested-overlays"
+    },
+    {
+      "id": "lifecycle-open-popup-positioning",
+      "criterion": "lifecycle-open-close-cycles: positioning writes return to baseline",
+      "file": "src/components/select/select.ts",
+      "find": "    for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {\n      popup.style.removeProperty(property)\n    }",
+      "replace": "    for (const property of []) {\n      popup.style.removeProperty(property)\n    }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-pending-tooltip-timer",
+      "criterion": "lifecycle-pending-tooltip: no old timer opens a later instance",
+      "file": "src/components/tooltip/tooltip.ts",
+      "find": "    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n",
+      "replace": "    showTimer = undefined\n",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "native-select-required-removed",
+      "criterion": "native-select-page: required blocks an empty value",
+      "file": "testing/consumer/select.html",
+      "find": " name=\"country\" required>",
+      "replace": " name=\"country\">",
+      "test": "native-select-page"
+    },
+    {
+      "id": "native-select-disabled-removed",
+      "criterion": "native-select-page: a disabled select submits nothing",
+      "file": "testing/consumer/select.html",
+      "find": " id=\"carrier\" name=\"carrier\" disabled>",
+      "replace": " id=\"carrier\" name=\"carrier\">",
+      "test": "native-select-page"
+    },
+    {
+      "id": "native-select-controller-imported",
+      "criterion": "native-select-page: no controller module is requested",
+      "file": "testing/consumer/select.html",
+      "find": "  <script>\n    // The page's own behavior",
+      "replace": "  <script type=\"module\">import { createSelect } from './select/select.js'</script>\n  <script>\n    // The page's own behavior",
+      "test": "native-select-page"
+    }
+  ]
+}

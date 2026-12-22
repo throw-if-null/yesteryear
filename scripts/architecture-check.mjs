@@ -102,7 +102,8 @@ export function importGraph(files) {
 export function moduleRole(root, path) {
   const parts = relative(join(root, 'src'), path).split(sep)
   if (parts.length === 1) return { role: 'root', folder: null }
-  const folder = parts[0]
+  // A component family lives under src/components/; a crosscut and a foundation at the root.
+  const folder = parts[0] === 'components' ? parts[1] : parts[0]
   if (path.endsWith('.stories.ts')) return { role: 'story', folder }
   return { role: CROSSCUTS.has(folder) ? 'crosscut' : 'family', folder }
 }
@@ -209,7 +210,8 @@ export function indexProblems(root, modules) {
     }
     const name = display(join(root, 'src'), reference.target)
     const { folder } = moduleRole(root, reference.target)
-    if ((folder && name === `${folder}/${folder}.ts`) || PUBLIC_MODULES.has(name)) continue
+    // The entry module of a family is <folder>/<folder>.ts, wherever the family sits.
+    if ((folder && name.endsWith(`${folder}/${folder}.ts`)) || PUBLIC_MODULES.has(name)) continue
     problems.push(problem('index-entry', root, path, reference.line,
       `exports ${name}, which is not the entry module of its folder; src/index.ts exports only family entry modules, never deep internals`))
   }
@@ -235,7 +237,7 @@ export function cssProblems(root) {
   const problems = []
   for (const path of cssFiles(root)) {
     const parts = relative(join(root, 'src'), path).split(sep)
-    const family = parts.length > 1 ? parts[0] : null
+    const family = parts.length > 1 ? (parts[0] === 'components' ? parts[1] : parts[0]) : null
     const stylesheet = postcss.parse(readFileSync(path, 'utf8'), { from: path })
     const local = new Set()
     stylesheet.walkDecls(declaration => {

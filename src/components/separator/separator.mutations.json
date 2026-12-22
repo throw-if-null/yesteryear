@@ -1,0 +1,64 @@
+{
+  "tests": {
+    "horizontal": {
+      "runner": "story-native",
+      "file": "src/components/separator/Separator.stories.ts",
+      "name": "Horizontal"
+    },
+    "vertical": {
+      "runner": "story-native",
+      "file": "src/components/separator/Separator.stories.ts",
+      "name": "Vertical"
+    }
+  },
+  "mutations": [
+    {
+      "id": "horizontal-height",
+      "criterion": "separator-horizontal",
+      "file": "src/components/separator/separator.css",
+      "find": "  height: 1px;",
+      "replace": "  height: 2px;",
+      "test": "horizontal"
+    },
+    {
+      "id": "horizontal-divider-color",
+      "criterion": "separator-horizontal",
+      "file": "src/components/separator/separator.css",
+      "find": "  background-color: var(--y2-color-divider);",
+      "replace": "  background-color: var(--y2-color-border);",
+      "test": "horizontal"
+    },
+    {
+      "id": "horizontal-margin-kept",
+      "criterion": "separator-horizontal",
+      "file": "src/components/separator/separator.css",
+      "find": "  margin: 0;",
+      "replace": "  margin: 0.5em auto;",
+      "test": "horizontal"
+    },
+    {
+      "id": "vertical-width",
+      "criterion": "separator-vertical",
+      "file": "src/components/separator/separator.css",
+      "find": "  width: 1px;",
+      "replace": "  width: 2px;",
+      "test": "vertical"
+    },
+    {
+      "id": "vertical-divider-color",
+      "criterion": "separator-vertical",
+      "file": "src/components/separator/separator.css",
+      "find": "  background-color: var(--y2-color-divider);",
+      "replace": "  background-color: var(--y2-color-border);",
+      "test": "vertical"
+    },
+    {
+      "id": "vertical-orientation-removed",
+      "criterion": "separator-vertical",
+      "file": "src/components/separator/Separator.stories.ts",
+      "find": "<hr class=\"y2-separator\" aria-orientation=\"vertical\">",
+      "replace": "<hr class=\"y2-separator\">",
+      "test": "vertical"
+    }
+  ]
+}

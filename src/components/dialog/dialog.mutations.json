@@ -1,0 +1,24 @@
+{
+  "tests": {
+    "open": { "runner": "story-native", "file": "src/components/dialog/Dialog.stories.ts", "name": "Open" },
+    "listeners-engine-neutral": { "runner": "node", "file": "src/components/dialog/dialog.test.mjs", "name": "^listeners-engine-neutral" }
+  },
+  "mutations": [
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-engine-neutral: every controller-added listener is observed and removed",
+      "file": "testing/listeners.test-support.mjs",
+      "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
+      "replace": "add.call(signal, 'abort', () => {}, { once: true })",
+      "test": "listeners-engine-neutral"
+    },
+    {
+      "id": "story-unmount-no-destroy",
+      "criterion": "unmount-destroys: every controller of a mount is destroyed",
+      "file": "src/components/dialog/Dialog.stories.ts",
+      "find": "  for (const handle of owned.get(mount) ?? []) handle.destroy()",
+      "replace": "  for (const handle of owned.get(mount) ?? []) void handle",
+      "test": "open"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
-// Runs a mutation list: a component's `src/<component>/<name>.mutations.json`, or a fixture
-// folder's `*.mutations.json`, such as `examples/htmx/htmx.mutations.json`. For each entry it
+// Runs a mutation list: a component's `src/components/<component>/<name>.mutations.json`, or a
+// fixture folder's `*.mutations.json`, such as `examples/htmx/htmx.mutations.json` or
+// `testing/consumer/consumer.mutations.json`. For each entry it
 // changes one place in the source, runs the one test that must notice, and expects that test to
 // fail. A test that still passes does not check the behavior its criterion names (D-22).
 //
@@ -113,9 +114,10 @@ export function parseList(path) {
 }
 
 /** Returns the folder whose `*.mutations.json` files an argument runs: a component folder under
- *  src/, or a path with a separator, such as examples/htmx, from the repository root. */
+ *  src/components/, or a path with a separator, such as examples/htmx or testing/consumer, from
+ *  the repository root. */
 export function listFolder(name) {
-  return join(ROOT, name.includes('/') ? name : join('src', name))
+  return join(ROOT, name.includes('/') ? name : join('src', 'components', name))
 }
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

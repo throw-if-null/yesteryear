@@ -230,7 +230,7 @@ What differs from CI:
 
 `npm run test:mutations -- <component|fixture-folder>` shows that a component's or fixture's tests fail
 when the behavior they check breaks. Run it after you add or change an assertion, and before you merge a
-branch that changes them. It reads the named component's `src/<component>/<name>.mutations.json`, or, for
+branch that changes them. It reads the named component's `src/components/<component>/<name>.mutations.json`, or, for
 a fixture folder under `examples/`, the folder's `*.mutations.json`. Each entry changes one place in the source
 (CSS or TypeScript), runs the one test that must notice, and expects it to fail. The command prints a
 table with one row per entry, `killed` (the test failed) or `SURVIVED` (it passed, so the test does not
@@ -249,14 +249,14 @@ order whatever order the entries finish in.
 ```json
 {
   "tests": {
-    "ghost": { "runner": "story-native", "file": "src/toggle/Toggle.stories.ts", "name": "Ghost" },
-    "event": { "runner": "node", "file": "src/toggle/toggle.test.mjs", "name": "^event: a click writes" }
+    "ghost": { "runner": "story-native", "file": "src/components/toggle/Toggle.stories.ts", "name": "Ghost" },
+    "event": { "runner": "node", "file": "src/components/toggle/toggle.test.mjs", "name": "^event: a click writes" }
   },
   "mutations": [
     {
       "id": "press-event-twice",
       "criterion": "toggle-press",
-      "file": "src/toggle/toggle.ts",
+      "file": "src/components/toggle/toggle.ts",
       "find": "text that occurs once in the file",
       "replace": "its replacement",
       "test": "ghost"
@@ -276,10 +276,10 @@ order whatever order the entries finish in.
   never written, and an interrupted run leaves nothing in it. The runner removes the copies when it
   ends, and on SIGINT, SIGTERM or SIGHUP. Each distinct test also runs once without a change: a test
   that fails or runs no test there cannot show that a change kills it. The Toggle list,
-  `src/toggle/toggle.mutations.json`, is an example.
+  `src/components/toggle/toggle.mutations.json`, is an example.
 - The argument names a component folder under `src/` or a fixture folder under `examples/`;
   `npm run test:mutations -- examples/htmx` runs `examples/htmx/htmx.mutations.json`.
-- The pack list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
+- The pack list of `testing/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
   `UI_PACK=1 npm run test:mutations -- consumer`.
 
 ### Stories and documentation

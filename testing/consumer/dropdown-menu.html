@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DropdownMenu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>DropdownMenu</h1>
+    <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="country-menu" aria-haspopup="menu" id="country-trigger">Sweden</button>
+
+    <div popover class="y2-chrome y2-menu" id="country-menu" role="menu" tabindex="-1" aria-label="Country">
+      <button type="button" class="y2-menu-item" role="menuitem">Add country…</button>
+      <button type="button" class="y2-menu-item" role="menuitem" disabled>Archive</button>
+      <div class="y2-menu-separator" role="separator"></div>
+      <button type="button" class="y2-menu-item" role="menuitem">Delete</button>
+      <div role="group" aria-label="Country">
+        <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="true" value="Sweden">
+          <span class="y2-menu-radio-mark" aria-hidden="true"><span class="y2-menu-radio-dot"></span></span>
+          Sweden
+        </button>
+        <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom">
+          <span class="y2-menu-radio-mark" aria-hidden="true"><span class="y2-menu-radio-dot"></span></span>
+          United Kingdom
+        </button>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
+    const trigger = document.getElementById('country-trigger')
+    const menu = createDropdownMenu(trigger)
+    document.getElementById('country-menu').addEventListener('y2:dropdown-menu-change', event => {
+      window.lastCountry = event.detail.value
+    })
+    window.dropdownMenuHandle = menu
+    window.dropdownMenuReady = true
+  </script>
+</body>
+</html>

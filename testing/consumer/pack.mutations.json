@@ -1,0 +1,134 @@
+{
+  "tests": {
+    "packed-install": {
+      "runner": "node",
+      "file": "testing/consumer/pack.test.mjs",
+      "name": "^packed-install:",
+      "env": {
+        "UI_PACK": "1"
+      }
+    },
+    "packed-every-subpath": {
+      "runner": "node",
+      "file": "testing/consumer/pack.test.mjs",
+      "name": "^packed-every-subpath:",
+      "env": {
+        "UI_PACK": "1"
+      }
+    },
+    "packed-browser-consumer": {
+      "runner": "node",
+      "file": "testing/consumer/pack.test.mjs",
+      "name": "^packed-browser-consumer:",
+      "env": {
+        "UI_PACK": "1"
+      }
+    },
+    "packed-selective-graph": {
+      "runner": "node",
+      "file": "testing/consumer/pack.test.mjs",
+      "name": "^packed-selective-graph:",
+      "env": {
+        "UI_PACK": "1"
+      }
+    },
+    "packed-react-production": {
+      "runner": "node",
+      "file": "testing/consumer/pack.test.mjs",
+      "name": "^packed-react-production:",
+      "env": {
+        "UI_PACK": "1"
+      }
+    }
+  },
+  "mutations": [
+    {
+      "id": "packed-files-native",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/index.js\"\n  ],",
+      "test": "packed-install"
+    },
+    {
+      "id": "packed-files-fonts",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/fonts\"\n  ],",
+      "test": "packed-install"
+    },
+    {
+      "id": "packed-files-stylesheet",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/styles.css\"\n  ],",
+      "test": "packed-install"
+    },
+    {
+      "id": "packed-files-source",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"src\"\n  ],",
+      "test": "packed-install"
+    },
+    {
+      "id": "packed-subpath-runtime",
+      "criterion": "packed-every-subpath",
+      "file": "package.json",
+      "find": "\"import\": \"./dist/components/slider/slider.js\"",
+      "replace": "\"import\": \"./dist/components/toggle/toggle.js\"",
+      "test": "packed-every-subpath"
+    },
+    {
+      "id": "packed-subpath-types",
+      "criterion": "packed-every-subpath",
+      "file": "package.json",
+      "find": "\"types\": \"./dist/components/slider/slider.d.ts\"",
+      "replace": "\"types\": \"./dist/components/toggle/toggle.d.ts\"",
+      "test": "packed-every-subpath"
+    },
+    {
+      "id": "packed-subpath-missing",
+      "criterion": "packed-every-subpath",
+      "file": "package.json",
+      "find": "\"./components/toolbar\": {",
+      "replace": "\"./components/toolbar-renamed\": {",
+      "test": "packed-every-subpath"
+    },
+    {
+      "id": "packed-browser-event-detail",
+      "criterion": "packed-browser-consumer",
+      "file": "src/components/toggle/toggle.ts",
+      "find": "detail: { pressed } }))",
+      "replace": "detail: { pressed: !pressed } }))",
+      "test": "packed-browser-consumer"
+    },
+    {
+      "id": "packed-selective-cross-family-import",
+      "criterion": "packed-selective-graph",
+      "file": "src/components/toggle/toggle.ts",
+      "edits": [
+        {
+          "find": "import { createControllerLifecycle } from '../../controller-lifecycle/controller-lifecycle.js'",
+          "replace": "import { createControllerLifecycle } from '../../controller-lifecycle/controller-lifecycle.js'\nimport { createTooltip } from '../tooltip/tooltip.js'"
+        },
+        {
+          "find": "  const lifecycle = createControllerLifecycle(root, 'toggle')",
+          "replace": "  if (root.hasAttribute('data-y2-probe')) createTooltip(root as HTMLButtonElement, { delay: 0 })\n  const lifecycle = createControllerLifecycle(root, 'toggle')"
+        }
+      ],
+      "test": "packed-selective-graph"
+    },
+    {
+      "id": "packed-react-set-pressed",
+      "criterion": "packed-react-production",
+      "file": "src/components/toggle/toggle.ts",
+      "find": "      write(pressed)\n    },",
+      "replace": "      write(!pressed)\n    },",
+      "test": "packed-react-production"
+    }
+  ]
+}

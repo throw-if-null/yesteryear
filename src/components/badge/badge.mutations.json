@@ -1,0 +1,51 @@
+{
+  "tests": {
+    "variants": {
+      "runner": "story-native",
+      "file": "src/components/badge/Badge.stories.ts",
+      "name": "Variants"
+    }
+  },
+  "mutations": [
+    {
+      "id": "variants-neutral-background",
+      "criterion": "badge-variants",
+      "file": "src/components/badge/badge.css",
+      "find": "  background-color: var(--y2-color-surface-raised);",
+      "replace": "  background-color: transparent;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-neutral-color",
+      "criterion": "badge-variants",
+      "file": "src/components/badge/badge.css",
+      "find": "  color: var(--y2-color-text);",
+      "replace": "  color: var(--y2-color-text-muted);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-accent-background",
+      "criterion": "badge-variants",
+      "file": "src/components/badge/badge.css",
+      "find": "  background-color: var(--y2-color-accent);",
+      "replace": "  background-color: transparent;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-accent-color",
+      "criterion": "badge-variants",
+      "file": "src/components/badge/badge.css",
+      "find": "  color: var(--y2-color-accent-text);\n",
+      "replace": "",
+      "test": "variants"
+    },
+    {
+      "id": "variants-role-added",
+      "criterion": "badge-variants",
+      "file": "src/components/badge/Badge.stories.ts",
+      "find": "<span class=\"y2-badge\">Status</span>",
+      "replace": "<span class=\"y2-badge\" role=\"status\">Status</span>",
+      "test": "variants"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "tests": {
+    "node-toolbar-named": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^toolbar-named" },
+    "node-arrow-focus": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^arrow-focus" },
+    "node-composed-state": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^composed-state" },
+    "node-composed-tooltip": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^composed-tooltip" },
+    "node-disabled": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^aria-disabled-navigation" },
+    "node-native-disabled": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^native-disabled-navigation" },
+    "node-real-input": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^disabled-real-input" },
+    "story-native-disabled": { "runner": "story-native", "file": "src/components/toolbar/Toolbar.stories.ts", "name": "Native Disabled Item" },
+    "node-vertical": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^vertical" },
+    "node-duplicate": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^controller: a second createToolbar" },
+    "node-invalid": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^controller: wrong markup" },
+    "node-destroy": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^controller: destroy" },
+    "node-import-neutral": { "runner": "node", "file": "src/components/toolbar/toolbar.test.mjs", "name": "^controller: importing the entry enhances nothing" },
+    "node-import-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
+    "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" }
+  },
+  "mutations": [
+    {
+      "id": "duplicate-undetected",
+      "criterion": "a second createToolbar raises invalid-state",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "createControllerLifecycle(root, 'toolbar', () => {",
+      "replace": "createControllerLifecycle(root, 'toolbar-other', () => {",
+      "test": "node-duplicate"
+    },
+    {
+      "id": "markup-check-removed",
+      "criterion": "wrong markup raises invalid-markup and changes nothing",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  if ((root as Element | null | undefined)?.getAttribute?.('role') !== 'toolbar') {",
+      "replace": "  if (false) {",
+      "test": "node-invalid"
+    },
+    {
+      "id": "items-check-removed",
+      "criterion": "wrong markup raises invalid-markup and changes nothing",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  if (items.length === 0) {",
+      "replace": "  if (false) {",
+      "test": "node-invalid"
+    },
+    {
+      "id": "destroy-tabindex-survives",
+      "criterion": "destroy() removes listeners and tabindex",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "    for (const item of items) item.removeAttribute('tabindex')",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "arrow-forward-backward-swapped",
+      "criterion": "ArrowRight then ArrowLeft move focus",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "    const forward = isVertical() ? 'ArrowDown' : 'ArrowRight'",
+      "replace": "    const forward = isVertical() ? 'ArrowDown' : 'ArrowLeft'",
+      "test": "node-arrow-focus"
+    },
+    {
+      "id": "disabled-activation-not-cancelled",
+      "criterion": "activating a disabled item does nothing",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "    item.addEventListener('click', event => {\n      event.preventDefault()\n      event.stopPropagation()\n    }, { capture: true, signal: lifecycle.signal })",
+      "replace": "",
+      "test": "node-disabled"
+    },
+    {
+      "id": "native-disabled-not-skipped",
+      "criterion": "native-disabled-navigation",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "    if (event.key === forward) next = step(index, 1)",
+      "replace": "    if (event.key === forward) next = items[(index + 1) % items.length]",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "native-disabled-tab-stop",
+      "criterion": "native-disabled-navigation",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item))",
+      "replace": "  const firstFocusable = items.findIndex(() => false)",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "home-includes-disabled",
+      "criterion": "native-disabled-navigation",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  const firstNavigable = items.find(item => !isNativeDisabled(item)) ?? items[0]",
+      "replace": "  const firstNavigable = items[0] ?? items[0]",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "end-includes-disabled",
+      "criterion": "native-disabled-navigation",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  const lastNavigable = items.findLast(item => !isNativeDisabled(item)) ?? items[items.length - 1]",
+      "replace": "  const lastNavigable = items[items.length - 1] ?? items[0]",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "first-stop-skips-aria",
+      "criterion": "disabled-real-input",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item))",
+      "replace": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item) && !isAriaDisabled(item))",
+      "test": "node-real-input"
+    },
+    {
+      "id": "step-returns-disabled",
+      "criterion": "disabled-real-input",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "      if (!isNativeDisabled(candidate)) return candidate",
+      "replace": "      return candidate",
+      "test": "node-real-input"
+    },
+    {
+      "id": "story-tab-stop-disabled",
+      "criterion": "native-disabled-navigation",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item))",
+      "replace": "  const firstFocusable = items.findIndex(() => false)",
+      "test": "story-native-disabled"
+    },
+    {
+      "id": "vertical-orientation-ignored",
+      "criterion": "ArrowDown and ArrowUp move focus in vertical orientation",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "  const isVertical = () => root.getAttribute('aria-orientation') === 'vertical' || root.getAttribute('data-orientation') === 'vertical'",
+      "replace": "  const isVertical = () => root.getAttribute('aria-orientation') === 'horizontal' || root.getAttribute('data-orientation') === 'horizontal'",
+      "test": "node-vertical"
+    },
+    {
+      "id": "import-sets-global",
+      "criterion": "Nothing runs on import",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiToolbars = []\n",
+      "test": "node-import-global"
+    },
+    {
+      "id": "import-logs",
+      "criterion": "Importing the entry writes nothing",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\nconsole.log('toolbar')\n",
+      "test": "node-import-handler"
+    },
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-import-neutral: importing the entry adds no listener",
+      "file": "src/components/toolbar/toolbar.ts",
+      "find": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../../yesteryear-error/yesteryear-error.js'\ndocument.querySelector('[role=\"toolbar\"]')?.addEventListener('y2:import-probe', () => {})\n",
+      "test": "node-import-neutral"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "tests": {
+    "left": { "runner": "story-native", "file": "src/components/docked-panel/DockedPanel.stories.ts", "name": "Left" },
+    "right": { "runner": "story-native", "file": "src/components/docked-panel/DockedPanel.stories.ts", "name": "Right" },
+    "close": { "runner": "story-native", "file": "src/components/docked-panel/DockedPanel.stories.ts", "name": "Closes With Button And Escape" },
+    "escape": { "runner": "story-native", "file": "src/components/docked-panel/DockedPanel.stories.ts", "name": "Escape Requests Close" },
+    "escape-popup": { "runner": "story-native", "file": "src/components/docked-panel/DockedPanel.stories.ts", "name": "Escape In Popup Closes Popup Only" },
+    "reduced-motion": { "runner": "node", "file": "src/components/docked-panel/docked-panel.test.mjs", "name": "^sides: reduced motion" },
+    "class-contract": { "runner": "node", "file": "src/index.test.mjs", "name": "^class-contract" }
+  },
+  "mutations": [
+    {
+      "id": "region-not-named",
+      "criterion": "panel-named",
+      "file": "src/components/docked-panel/DockedPanel.stories.ts",
+      "find": "aria-labelledby=\"item-2-title\"",
+      "replace": "",
+      "test": "left"
+    },
+    {
+      "id": "panel-height-zero",
+      "criterion": "fills-parent",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": ".y2-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 100%;",
+      "replace": ".y2-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 0;",
+      "test": "left"
+    },
+    {
+      "id": "content-short",
+      "criterion": "fills-parent",
+      "file": "src/components/docked-panel/DockedPanel.stories.ts",
+      "find": "layout('left', log(30))",
+      "replace": "layout('left', log(2))",
+      "test": "left"
+    },
+    {
+      "id": "body-not-flexible",
+      "criterion": "fills-parent",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": ".y2-docked-panel-body {\n  flex: 1;\n}",
+      "replace": ".y2-docked-panel-body {\n  flex: 0 0 auto;\n}",
+      "test": "left"
+    },
+    {
+      "id": "inner-edge-left-flipped",
+      "criterion": "sides",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": "border-width: 0 var(--y2-border-width) 0 0;",
+      "replace": "border-width: 0 0 0 var(--y2-border-width);",
+      "test": "left"
+    },
+    {
+      "id": "inner-edge-right-flipped",
+      "criterion": "sides",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": "border-width: 0 0 0 var(--y2-border-width);",
+      "replace": "border-width: 0 var(--y2-border-width) 0 0;",
+      "test": "right"
+    },
+    {
+      "id": "slide-in-left-off",
+      "criterion": "sides",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": "animation: y2-__docked-panel-in-left calc(2 * var(--y2-duration)) ease-out;",
+      "replace": "animation: none;",
+      "test": "left"
+    },
+    {
+      "id": "slide-in-right-off",
+      "criterion": "sides",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": "animation: y2-__docked-panel-in-right calc(2 * var(--y2-duration)) ease-out;",
+      "replace": "animation: none;",
+      "test": "right"
+    },
+    {
+      "id": "reduced-motion-off",
+      "criterion": "sides",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-docked-panel[data-y2-side] {\n    animation: none;\n  }\n}\n\n",
+      "replace": "",
+      "test": "reduced-motion"
+    },
+    {
+      "id": "docked-panel-class-internalized",
+      "criterion": "class-contract: every documented class is styled",
+      "file": "src/components/docked-panel/docked-panel.css",
+      "find": ".y2-docked-panel-body {",
+      "replace": ".y2-__docked-panel-body {",
+      "test": "class-contract"
+    },
+    {
+      "id": "close-ghost-color",
+      "criterion": "header-colors",
+      "file": "src/components/button/button.css",
+      "find": ".y2-button:where([data-y2-variant=\"ghost\"]) {\n  color: inherit;\n}",
+      "replace": ".y2-button:where([data-y2-variant=\"ghost\"]) {\n  color: var(--y2-color-text-muted);\n}",
+      "test": "close"
+    },
+    {
+      "id": "close-disabled",
+      "criterion": "close-click-once",
+      "file": "src/components/docked-panel/DockedPanel.stories.ts",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" data-y2-size=\"icon-sm\" aria-label=\"Close\">",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" data-y2-size=\"icon-sm\" aria-label=\"Close\" disabled>",
+      "test": "close"
+    },
+    {
+      "id": "escape-listener-removed",
+      "criterion": "escape-requests-close",
+      "file": "src/components/docked-panel/docked-panel.ts",
+      "find": "  panel.addEventListener('keydown', onKeyDown as EventListener, { signal })",
+      "replace": "  // panel.addEventListener('keydown', onKeyDown as EventListener, { signal })",
+      "test": "escape"
+    },
+    {
+      "id": "nested-escape-not-ignored",
+      "criterion": "escape-in-popup-closes-popup-only",
+      "file": "src/components/docked-panel/docked-panel.ts",
+      "find": "    if (event.defaultPrevented) return",
+      "replace": "    // if (event.defaultPrevented) return",
+      "test": "escape-popup"
+    }
+  ]
+}

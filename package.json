@@ -17,52 +17,52 @@
       "import": "./dist/index.js"
     },
     "./components/alert-dialog": {
-      "types": "./dist/alert-dialog/alert-dialog.d.ts",
-      "import": "./dist/alert-dialog/alert-dialog.js"
+      "types": "./dist/components/alert-dialog/alert-dialog.d.ts",
+      "import": "./dist/components/alert-dialog/alert-dialog.js"
     },
     "./components/dialog": {
-      "types": "./dist/dialog/dialog.d.ts",
-      "import": "./dist/dialog/dialog.js"
+      "types": "./dist/components/dialog/dialog.d.ts",
+      "import": "./dist/components/dialog/dialog.js"
     },
     "./components/docked-panel": {
-      "types": "./dist/docked-panel/docked-panel.d.ts",
-      "import": "./dist/docked-panel/docked-panel.js"
+      "types": "./dist/components/docked-panel/docked-panel.d.ts",
+      "import": "./dist/components/docked-panel/docked-panel.js"
     },
     "./components/dropdown-menu": {
-      "types": "./dist/dropdown-menu/dropdown-menu.d.ts",
-      "import": "./dist/dropdown-menu/dropdown-menu.js"
+      "types": "./dist/components/dropdown-menu/dropdown-menu.d.ts",
+      "import": "./dist/components/dropdown-menu/dropdown-menu.js"
     },
     "./components/select": {
-      "types": "./dist/select/select.d.ts",
-      "import": "./dist/select/select.js"
+      "types": "./dist/components/select/select.d.ts",
+      "import": "./dist/components/select/select.js"
     },
     "./components/sheet": {
-      "types": "./dist/sheet/sheet.d.ts",
-      "import": "./dist/sheet/sheet.js"
+      "types": "./dist/components/sheet/sheet.d.ts",
+      "import": "./dist/components/sheet/sheet.js"
     },
     "./components/slider": {
-      "types": "./dist/slider/slider.d.ts",
-      "import": "./dist/slider/slider.js"
+      "types": "./dist/components/slider/slider.d.ts",
+      "import": "./dist/components/slider/slider.js"
     },
     "./components/toast": {
-      "types": "./dist/toast/toast.d.ts",
-      "import": "./dist/toast/toast.js"
+      "types": "./dist/components/toast/toast.d.ts",
+      "import": "./dist/components/toast/toast.js"
     },
     "./components/toggle": {
-      "types": "./dist/toggle/toggle.d.ts",
-      "import": "./dist/toggle/toggle.js"
+      "types": "./dist/components/toggle/toggle.d.ts",
+      "import": "./dist/components/toggle/toggle.js"
     },
     "./components/toggle-group": {
-      "types": "./dist/toggle-group/toggle-group.d.ts",
-      "import": "./dist/toggle-group/toggle-group.js"
+      "types": "./dist/components/toggle-group/toggle-group.d.ts",
+      "import": "./dist/components/toggle-group/toggle-group.js"
     },
     "./components/toolbar": {
-      "types": "./dist/toolbar/toolbar.d.ts",
-      "import": "./dist/toolbar/toolbar.js"
+      "types": "./dist/components/toolbar/toolbar.d.ts",
+      "import": "./dist/components/toolbar/toolbar.js"
     },
     "./components/tooltip": {
-      "types": "./dist/tooltip/tooltip.d.ts",
-      "import": "./dist/tooltip/tooltip.js"
+      "types": "./dist/components/tooltip/tooltip.d.ts",
+      "import": "./dist/components/tooltip/tooltip.js"
     },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
@@ -91,8 +91,8 @@
     "measure": "node scripts/measure.mjs",
     "test:mutations": "node scripts/test-mutations.mjs",
     "verify": "node scripts/verify.mjs",
-    "test:native": "node --test \"src/**/*.test.mjs\" \"examples/**/*.test.mjs\"",
-    "test:pack": "UI_PACK=1 node --test src/consumer/pack.test.mjs",
+    "test:native": "node --test \"src/components/**/*.test.mjs\" \"testing/**/*.test.mjs\" \"examples/**/*.test.mjs\"",
+    "test:pack": "UI_PACK=1 node --test testing/consumer/pack.test.mjs",
     "test:visual": "vitest run --config vitest.native-visual.config.ts",
     "test:docs": "node scripts/docs-check.mjs && node scripts/otel-catalog.mjs",
     "arch-check": "node scripts/architecture-check.mjs",

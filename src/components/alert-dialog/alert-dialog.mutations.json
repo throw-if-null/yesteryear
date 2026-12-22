@@ -1,0 +1,397 @@
+{
+  "tests": {
+    "mounted-together": {
+      "runner": "story-native",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "name": "Mounted Together"
+    },
+    "open": {
+      "runner": "story-native",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "name": "Open"
+    },
+    "cancel-and-confirm": {
+      "runner": "story-native",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "name": "Cancel And Confirm"
+    },
+    "node-named": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^alertdialog-named"
+    },
+    "node-initial-focus": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^safe-initial-focus"
+    },
+    "node-cancel": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^cancel-no-action"
+    },
+    "node-confirm": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^confirm-once"
+    },
+    "node-escape": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^escape-closes-no-action"
+    },
+    "node-backdrop": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^no-backdrop-dismiss"
+    },
+    "node-two": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: two alert dialogs"
+    },
+    "node-duplicate": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: a second createAlertDialog"
+    },
+    "node-markup": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: wrong markup"
+    },
+    "node-destroy": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: destroy\\(\\) removes"
+    },
+    "node-shadow": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: it finds the triggers"
+    },
+    "node-trigger-scope": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: only a show-modal"
+    },
+    "node-invoker": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^invoker commands"
+    },
+    "node-import": {
+      "runner": "node",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: importing the entry"
+    },
+    "import-no-global-change": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^native-import-without-dom"
+    },
+    "import-no-handler": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^no-logging: importing the entry"
+    }
+  },
+  "mutations": [
+    {
+      "id": "story-role-removed",
+      "criterion": "alertdialog-named",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "<dialog role=\"alertdialog\" class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
+      "replace": "<dialog class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
+      "test": "open"
+    },
+    {
+      "id": "node-role-removed",
+      "criterion": "alertdialog-named",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "<dialog role=\"alertdialog\" class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
+      "replace": "<dialog class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
+      "test": "node-named"
+    },
+    {
+      "id": "story-labels-removed",
+      "criterion": "alertdialog-named",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "aria-labelledby=\"${id}-title\" aria-describedby=\"${id}-description\"",
+      "replace": "aria-labelledby=\"${id}-title\"",
+      "test": "open"
+    },
+    {
+      "id": "node-labels-removed",
+      "criterion": "alertdialog-named",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "aria-labelledby=\"${id}-title\" aria-describedby=\"${id}-description\"",
+      "replace": "aria-labelledby=\"${id}-title\"",
+      "test": "node-named"
+    },
+    {
+      "id": "story-autofocus-delete",
+      "criterion": "safe-initial-focus",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete item</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\" autofocus>Delete item</button>",
+      "test": "open"
+    },
+    {
+      "id": "node-autofocus-delete",
+      "criterion": "safe-initial-focus",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\" autofocus>Delete</button>",
+      "test": "node-initial-focus"
+    },
+    {
+      "id": "story-cancel-value-confirm",
+      "criterion": "cancel-no-action",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"cancel\">Cancel</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"confirm\">Cancel</button>",
+      "test": "cancel-and-confirm"
+    },
+    {
+      "id": "node-cancel-value-confirm",
+      "criterion": "cancel-no-action",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"cancel\">Cancel</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"confirm\">Cancel</button>",
+      "test": "node-cancel"
+    },
+    {
+      "id": "story-trigger-disabled",
+      "criterion": "focus-returns",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open delete dialog</button>",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open delete dialog</button>",
+      "test": "cancel-and-confirm"
+    },
+    {
+      "id": "node-trigger-disabled",
+      "criterion": "cancel-no-action: focus returns to the trigger",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open ${id}</button>",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open ${id}</button>",
+      "test": "node-cancel"
+    },
+    {
+      "id": "story-confirm-value-cancel",
+      "criterion": "confirm-once",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete item</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"cancel\">Delete item</button>",
+      "test": "cancel-and-confirm"
+    },
+    {
+      "id": "node-confirm-value-cancel",
+      "criterion": "confirm-once",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"cancel\">Delete</button>",
+      "test": "node-confirm"
+    },
+    {
+      "id": "story-confirm-listener-removed",
+      "criterion": "confirm-once: a close listener acting on confirm runs once",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "    counted.addEventListener('close', () => {\n      if (counted.returnValue === 'confirm') confirmedDeletes += 1\n      const result = root.querySelector('[data-result]')\n      if (result) result.textContent = `Last result: ${counted.returnValue || 'dismissed'} (${confirmedDeletes} deleted)`\n    })\n",
+      "replace": "    void counted\n",
+      "test": "cancel-and-confirm"
+    },
+    {
+      "id": "story-backdrop-dismiss-added",
+      "criterion": "no-backdrop-dismiss",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  return {\n    destroy: lifecycle.destroy,\n  }",
+      "replace": "  dialog.addEventListener('click', event => {\n    if (event.target === dialog) dialog.close()\n  }, { signal })\n  return {\n    destroy: lifecycle.destroy,\n  }",
+      "test": "cancel-and-confirm"
+    },
+    {
+      "id": "node-backdrop-dismiss-added",
+      "criterion": "no-backdrop-dismiss",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  return {\n    destroy: lifecycle.destroy,\n  }",
+      "replace": "  dialog.addEventListener('click', event => {\n    if (event.target === dialog) dialog.close()\n  }, { signal })\n  return {\n    destroy: lifecycle.destroy,\n  }",
+      "test": "node-backdrop"
+    },
+    {
+      "id": "node-confirm-listener-flip",
+      "criterion": "escape-closes-no-action: Escape runs no deletion",
+      "file": "src/components/alert-dialog/alert-dialog.test.mjs",
+      "find": "      if (event.target.returnValue === 'confirm') window.confirms++",
+      "replace": "      if (event.target.returnValue !== 'confirm') window.confirms++",
+      "test": "node-escape"
+    },
+    {
+      "id": "duplicate-check-removed",
+      "criterion": "Duplicate enhancement raises invalid-state",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "  if (Object.hasOwn(root, mark)) {",
+      "replace": "  if (false) {",
+      "test": "node-duplicate"
+    },
+    {
+      "id": "not-a-dialog-check-removed",
+      "criterion": "Invalid markup raises invalid-markup",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  if (Object.prototype.toString.call(dialog) !== '[object HTMLDialogElement]') {",
+      "replace": "  if (false) {",
+      "test": "node-markup"
+    },
+    {
+      "id": "role-check-removed",
+      "criterion": "Invalid markup raises invalid-markup",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  if (dialog.getAttribute('role') !== 'alertdialog') {",
+      "replace": "  if (false) {",
+      "test": "node-markup"
+    },
+    {
+      "id": "invalid-markup-attribute-first",
+      "criterion": "Invalid markup leaves the dialog unchanged",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  if (dialog.getAttribute('role') !== 'alertdialog') {",
+      "replace": "  dialog.setAttribute('data-y2-preview', 'true')\n  if (dialog.getAttribute('role') !== 'alertdialog') {",
+      "test": "node-markup"
+    },
+    {
+      "id": "controller-adds-attribute",
+      "criterion": "The controller adds no attribute",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  const { signal } = lifecycle",
+      "replace": "  const { signal } = lifecycle\n  dialog.setAttribute('data-y2-enhanced', '')",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-no-abort",
+      "criterion": "After destroy() no listener remains",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      listeners.abort()\n",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-mark-kept",
+      "criterion": "After destroy() no mark remains",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      Reflect.deleteProperty(root, mark)\n",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-not-idempotent",
+      "criterion": "A destroyed handle's destroy() leaves the new controller as it is",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "    if (destroyed) return\n",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "two-instances-shared-destroyed",
+      "criterion": "Two instances with different configuration [LIB-13]",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "edits": [
+        {
+          "find": "  let destroyed = false\n",
+          "replace": ""
+        },
+        {
+          "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+          "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nlet destroyed = false\n"
+        }
+      ],
+      "test": "node-two"
+    },
+    {
+      "id": "triggers-wiring-removed",
+      "criterion": "alertdialog-named: the controller opens the dialog",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "      if (!dialog.open) dialog.showModal()",
+      "replace": "",
+      "test": "node-named"
+    },
+    {
+      "id": "open-guard-inverted",
+      "criterion": "invoker commands: with the controller nothing fails",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "      if (!dialog.open) dialog.showModal()",
+      "replace": "      if (!dialog.open) dialog.showModal()\n      throw new Error('the controller failed with the browser opening the dialog')",
+      "test": "node-invoker"
+    },
+    {
+      "id": "triggers-document-only",
+      "criterion": "The controller finds the triggers in the dialog's shadow root",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "  const root = dialog.getRootNode() as ParentNode",
+      "replace": "  const root = dialog.ownerDocument as ParentNode",
+      "test": "node-shadow"
+    },
+    {
+      "id": "command-case-sensitive",
+      "criterion": "The command keyword is matched without regard to case",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "button.getAttribute('commandfor') === dialog.id && button.getAttribute('command')?.toLowerCase() === 'show-modal')",
+      "replace": "button.getAttribute('commandfor') === dialog.id && button.getAttribute('command') === 'show-modal')",
+      "test": "node-trigger-scope"
+    },
+    {
+      "id": "command-filter-removed",
+      "criterion": "Only a show-modal button for the dialog opens it",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "button.getAttribute('commandfor') === dialog.id && button.getAttribute('command')?.toLowerCase() === 'show-modal')",
+      "replace": "button.getAttribute('commandfor') === dialog.id)",
+      "test": "node-trigger-scope"
+    },
+    {
+      "id": "import-touches-document",
+      "criterion": "Nothing runs on import",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "import { createControllerLifecycle } from '../../controller-lifecycle/controller-lifecycle.js'\n",
+      "replace": "import { createControllerLifecycle } from '../../controller-lifecycle/controller-lifecycle.js'\nglobalThis.document?.addEventListener('x', () => {})\n",
+      "test": "import-no-handler"
+    },
+    {
+      "id": "import-sets-global",
+      "criterion": "Nothing runs on import",
+      "file": "src/components/alert-dialog/alert-dialog.ts",
+      "find": "import { createControllerLifecycle } from '../../controller-lifecycle/controller-lifecycle.js'\n",
+      "replace": "import { createControllerLifecycle } from '../../controller-lifecycle/controller-lifecycle.js'\n;(globalThis as Record<string, unknown>).uiAlertDialogs = []\n",
+      "test": "import-no-global-change"
+    },
+    {
+      "id": "listener-removal-unobserved",
+      "criterion": "listeners-engine-neutral: every controller-added listener is observed and removed",
+      "file": "testing/listeners.test-support.mjs",
+      "find": "add.call(signal, 'abort', () => { entry.active = false }, { once: true })",
+      "replace": "add.call(signal, 'abort', () => {}, { once: true })",
+      "test": "node-destroy"
+    },
+    {
+      "id": "story-shared-delete-counter",
+      "criterion": "docs-multi-mount: each mounted dialog counts its own deletions",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "edits": [
+        {
+          "find": "  let confirmedDeletes = 0\n  const root = document.createElement('div')",
+          "replace": "  const root = document.createElement('div')"
+        },
+        {
+          "find": "const deleteDialog = (id: string) => `",
+          "replace": "let confirmedDeletes = 0\nconst deleteDialog = (id: string) => `"
+        }
+      ],
+      "test": "mounted-together"
+    },
+    {
+      "id": "story-shared-controller-owner",
+      "criterion": "docs-multi-mount: unmounting one mount leaves another mount's controller enhanced",
+      "file": "src/components/alert-dialog/AlertDialog.stories.ts",
+      "find": "const owned = new WeakMap<Element, { destroy(): void }[]>()",
+      "replace": "const shared: { destroy(): void }[] = []\nconst owned = { get: () => shared, set: (_mount: Element, handles: { destroy(): void }[]) => { shared.splice(0, shared.length, ...handles) }, delete: () => { shared.length = 0 } } as unknown as WeakMap<Element, { destroy(): void }[]>",
+      "test": "mounted-together"
+    }
+  ]
+}

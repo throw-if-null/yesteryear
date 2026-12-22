@@ -899,7 +899,7 @@ for (const engine of ENGINES) {
 }
 
 test('controller: the controller and positioning modules set no timer', () => {
-  for (const file of ['select/select.js', 'positioning/positioning.js']) {
+  for (const file of ['components/select/select.js', 'positioning/positioning.js']) {
     const source = readFileSync(join(DIST, file), 'utf8')
     assert.doesNotMatch(source, /\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback)\b/)
   }

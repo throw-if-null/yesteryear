@@ -142,16 +142,28 @@ export function missingTokens(tokensCss, tokensPage) {
 }
 
 function readPages() {
-  return readdirSync(PAGES)
-    .filter(name => name.endsWith('.mdx'))
-    .map(page => ({ page, text: readFileSync(join(PAGES, page), 'utf8') }))
+  const componentPages = []
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else if (entry.name.endsWith('.mdx')) componentPages.push({ page: entry.name, text: readFileSync(path, 'utf8'), path })
+    }
+  }
+  walk(join(ROOT, 'src', 'components'))
+  return [
+    ...readdirSync(PAGES)
+      .filter(name => name.endsWith('.mdx'))
+      .map(page => ({ page, text: readFileSync(join(PAGES, page), 'utf8'), path: join(PAGES, page) })),
+    ...componentPages,
+  ]
 }
 
 const relative = path => path.slice(ROOT.length + 1)
 
 function main() {
   const pages = readPages()
-  const documented = pages.map(({ page, text }) => ({ path: join('.storybook-native', page), text }))
+  const documented = pages.map(({ path, text }) => ({ path: relative(path), text }))
   const markdown = [
     ...documented,
     { path: 'README.md', text: readFileSync(join(ROOT, 'README.md'), 'utf8') },

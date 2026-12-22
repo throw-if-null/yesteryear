@@ -1,0 +1,161 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SliderStories from './Slider.stories'
+
+<Meta of={SliderStories} />
+
+# Slider
+
+The `y2-slider` class styles a single-thumb `<input type="range">`, which the browser lets the user
+drag and step with the keyboard. The `createSlider` controller keeps the filled part of the track at
+the range's live value in the engines that have no live filled-track pseudo-element.
+
+## Markup
+
+```html
+<input class="y2-slider" type="range" value="60" aria-label="Opacity">
+```
+
+With bounds, a step and a size:
+
+```html
+<input class="y2-slider" type="range" min="10" max="100" step="5" value="60" aria-label="Opacity" style="width: 240px">
+```
+
+- Write `value`. Without it the browser picks the midpoint, and the filled part of the track shows
+  50 % of the range.
+- The slider fills its container's width. The example narrows it with an inline width; a layout
+  width from the consumer's CSS works too.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-slider`</td><td>`<input type="range">`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`min`</td><td>`<input>`</td><td>number</td><td>`0`</td><td>consumer</td></tr>
+    <tr><td>`max`</td><td>`<input>`</td><td>number</td><td>`100`</td><td>consumer</td></tr>
+    <tr><td>`step`</td><td>`<input>`</td><td>number</td><td>`1`</td><td>consumer</td></tr>
+    <tr><td>`value`</td><td>`<input>`</td><td>number</td><td></td><td>consumer</td></tr>
+    <tr><td>`name`</td><td>`<input>`</td><td>text</td><td></td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`<input>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`--y2-slider-fill`</td><td>`<input>`</td><td>`<percentage>`</td><td>unset; the fill follows the live value</td><td>consumer; an explicit value takes the fill over</td></tr>
+    <tr><td>`--y2-slider-sync`</td><td>`<input>`</td><td>`<percentage>`</td><td>written by the controller from the live value</td><td>controller</td></tr>
+  </tbody>
+</table>
+
+- Name the input with a `<label for>`, `aria-label` or `aria-labelledby`, as the examples do with
+  `aria-label`.
+- A disabled slider renders at 50 % opacity.
+- Set `--y2-slider-fill` to take the fill over: the stylesheet paints your percentage on every
+  engine, the controller's synchronization does not override it, and Firefox's native progress
+  fill stands down. A slider without one shows the fill the controller synchronizes, or, without
+  any script, Firefox's live native fill.
+
+## Accessible name and keyboard
+
+The input has the `slider` role. The focus ring is a 2px outline in `--y2-color-focus`, shown on
+`:focus-visible`. A disabled slider is out of the Tab order and cannot be focused.
+
+The browser handles every key:
+
+<table>
+  <thead>
+    <tr><th>Key</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Arrow Up, Arrow Down, Arrow Left, Arrow Right</td><td>step by `step`</td></tr>
+    <tr><td>Page Up, Page Down</td><td>step by a tenth of the range, snapped to `step`</td></tr>
+    <tr><td>Home, End</td><td>jump to `min` and `max`</td></tr>
+  </tbody>
+</table>
+
+
+Dragging the thumb sets the value, snapped to `min`, `max` and `step`, as the browser does for every
+range input.
+
+## Forms
+
+The slider submits its `value` under its `name`, and a form reset restores the `value` attribute. A
+reset fires no event on the input, so a controller showing the reset value needs a `sync()` call
+after it. A disabled slider submits nothing. `min`, `max` and `step` use the browser's constraint
+validation; `required` excludes nothing, because a range input always has a value.
+
+## Without JavaScript
+
+The slider itself works without JavaScript: the keyboard, the pointer, the form and the disabled
+state are the browser's. Of the filled part of the track, Firefox paints its live native fill
+through `::-moz-range-progress`; Chromium and WebKit have no live filled-track pseudo-element, so
+there the fill shows only when the consumer sets `--y2-slider-fill`.
+
+## Controller
+
+```js
+import { createSlider } from '@throw-if-null/yesteryear'
+
+createSlider(document.querySelector('input.y2-slider'))
+```
+
+- Import: `createSlider` is exported by the native entry, `src/index.ts`, which `npm run build`
+  writes to `dist/index.js`, and by the `./components/slider` subpath.
+- `createSlider(root)` takes the `<input type="range">` and returns a handle. It is optional: the
+  range works without it, and Firefox's native fill needs no script at all.
+- The controller writes the fill as the inline `--y2-slider-sync` custom property, read from the
+  range's live `value`, `min` and `max`. A CSSOM write of a custom property is allowed under a
+  strict CSP. It changes no attribute of the range and adds one listener, on the input itself.
+- The handle has two methods:
+  - `handle.sync()`: reads the live value and writes the fill. The controller runs it on every
+    `input` event, which user input fires; a value changed in script or by a form reset fires no
+    event, so call it after those.
+  - `handle.destroy()`: removes the listener, the synchronized fill and the mark. A second call
+    does nothing.
+- The controller dispatches no `y2:` event (D-24): the fill is presentation of the value, which the
+  native `input` and `change` events already report.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Mistake</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`slider/not-a-range`</td><td>`invalid-markup`</td><td>The root is not an `<input type="range">`.</td></tr>
+    <tr><td>`slider/already-enhanced`</td><td>`invalid-state`</td><td>The range already has a slider controller.</td></tr>
+    <tr><td>`slider/destroyed`</td><td>`invalid-state`</td><td>`sync` is used after `destroy()`.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- The filled part of the track follows the range's live value. Firefox paints it through
+  `::-moz-range-progress`, which needs no script. Chromium and WebKit have no live filled-track
+  pseudo-element; there `createSlider` synchronizes the fill (UI-060). Every engine at the support
+  floor (D-02: Chrome 130, Firefox 132, Safari 18.2) paints one of the two paths.
+- An explicit `--y2-slider-fill` overrides both: the gradient paints it, the controller's
+  synchronization stands down and Firefox's native progress turns transparent.
+- In right-to-left writing the minimum sits at the right end, and the browser puts the thumb there;
+  the fill runs from the right, through `:dir(rtl)`, which follows the inherited `direction`;
+  Firefox mirrors its progress pseudo-element itself.
+
+## Migrating from 0.7
+
+```tsx
+<Slider thumbLabel="Opacity" defaultValue={[60]} style={{ width: 240 }} />
+<Slider thumbLabel="Opacity" min={10} max={100} step={5} value={[opacity]} onValueChange={setOpacity} />
+```
+
+```html
+<input class="y2-slider" type="range" value="60" aria-label="Opacity" style="width: 240px">
+<input class="y2-slider" type="range" min="10" max="100" step="5" value="60" aria-label="Opacity" style="width: 240px">
+```
+
+- `thumbLabel` becomes the name: `aria-label`, a `<label for>` or `aria-labelledby`.
+- The value is one number, not an array: `value={[opacity]}` becomes `value="60"`. The multi-thumb
+  slider has no native markup in this slice; D-05 defers it to UI-036.
+- `onValueChange` becomes an `input` or `change` listener. The consumer keeps the value where they
+  render it; `createSlider` keeps the fill tracking it, and a usage that changes the value in script
+  calls `handle.sync()` after each change.
+- `min`, `max`, `step` and `disabled` carry over unchanged.
+- A vertical orientation and Base UI's prop surface (`render`, function `className`, event details)
+  have no native equivalent.

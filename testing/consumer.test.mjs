@@ -1,0 +1,220 @@
+// Feature: the cross-family consumer proofs. Boundary: the static HTML pages served from the
+// non-root path /ui/ of a real HTTP server over the build output in dist/, in a real browser. A
+// family's page and its own consumer test sit in src/components/<family>/; this file holds what
+// spans families: the CSS-only page, the lifecycle stress, the nested overlays and the forced
+// colors reflow. Run `npm run build` first; the browsers are Playwright's.
+//
+// UI_ENGINES=chromium,firefox,webkit runs the tests in each listed engine, as CI does.
+import assert from 'node:assert/strict'
+import { after, before, describe, test } from 'node:test'
+import * as playwright from 'playwright'
+import { installListeners } from './listeners.test-support.mjs'
+import { ENGINES, MOUNT, requestedUrls, startServer, stopServer } from './consumer-support.mjs'
+
+// The CSS-only page holds one root of every family that has no controller, so a family that
+// disappears from the page fails the test.
+const CSS_ONLY_ROOTS = [
+  '.y2-badge',
+  '.y2-button',
+  '.y2-input',
+  '.y2-input-group',
+  '.y2-label',
+  '.y2-scroll-area',
+  '.y2-separator',
+  '.y2-slider',
+  '.y2-text',
+  '.y2-textarea',
+  '.y2-window',
+]
+for (const engine of ENGINES) {
+  describe(engine, () => {
+    let browser
+    before(async () => {
+      browser = await playwright[engine].launch()
+    })
+    after(async () => {
+      await browser?.close()
+    })
+
+    test('css-only-page: the page served from a non-root path renders every CSS-only family with fonts and requests no design-system JS', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 800, height: 600 } })
+        const page = await context.newPage()
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        // A face of each family the retro theme uses is loaded, whatever weight the page renders it at.
+        await page.waitForFunction(
+          () => {
+            const loaded = family => [...document.fonts].some(face => face.family === family && face.status === 'loaded')
+            return document.fonts.status === 'loaded' && loaded('Space Mono') && loaded('IBM Plex Sans')
+          },
+          null,
+          { timeout: 5000 },
+        )
+        for (const root of CSS_ONLY_ROOTS) {
+          assert.equal(await page.locator(root).first().isVisible(), true, `${root} is not visible`)
+        }
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        const served = harness.requests.filter(request => request.status === 200)
+        assert.ok(served.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.ok(
+          served.some(request => request.path.startsWith(`${MOUNT}fonts/`) && request.path.endsWith('.woff2')),
+          'no font file was served',
+        )
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS',
+        )
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('css-only-page: with scripts disabled, every CSS-only family still renders from the prebuilt stylesheet', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ javaScriptEnabled: false })
+        const page = await context.newPage()
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        for (const root of CSS_ONLY_ROOTS) {
+          assert.equal(await page.locator(root).first().isVisible(), true, `${root} is not visible without scripts`)
+        }
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS',
+        )
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+    test('lifecycle-page: every controller survives 100 open-state cycles without a leaked listener, node, timer or positioning write, a duplicate event or a lost behavior', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        // The listener registry, installed before any page script (UI-073's support module).
+        await installListeners(context)
+        const page = await context.newPage()
+        await page.goto(`${harness.origin}${MOUNT}lifecycle.html`)
+        // Not waitForFunction: it injects Playwright's own page listeners, which the registry
+        // would count. An evaluate-based wait adds none.
+        await page.evaluate(() => new Promise(resolve => {
+          const check = () => (window.lifecycleReady ? resolve() : setTimeout(check, 50))
+          check()
+        }))
+        const noLeaks = { cycles: 100, listenerLeaks: 0, nodeLeaks: 0, positioningLeaks: 0, firstFailure: null }
+        assert.deepEqual(await page.evaluate(() => window.lifecycleReport), {
+          toggle: { nodesStable: true, changes: 1, pressed: 'true' },
+          toggleGroup: { nodesStable: true, changes: 1, value: ['b'] },
+          dropdownMenu: { nodesStable: true, changes: 1, value: 'b', openCycles: noLeaks },
+          select: { nodesStable: true, changes: 1, value: 'GB', openCycles: noLeaks },
+          tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false, openCycles: noLeaks, pendingOpened: false },
+          toast: {
+            nodesStable: true,
+            viewports: 0,
+            shown: 1,
+            afterDestroy: 0,
+            openStates: { cycles: 100, nodeLeaks: 0, regionLeaks: 0, timerLeaks: 0 },
+            afterWait: 0,
+          },
+          toolbar: { nodesStable: true, focusEvents: 1, active: 'tool-b' },
+          dockedPanel: { nodesStable: true, requests: 1 },
+          dialog: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
+          alertDialog: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
+          sheet: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
+        })
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+    test('nested-overlays: a menu in a sheet, a select in a docked panel, a tooltip in a dialog and a dialog in a dialog close in order', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        const page = await context.newPage()
+        await page.goto(`${harness.origin}${MOUNT}nested.html`)
+        await page.waitForFunction(() => window.nestedReady === true, null, { timeout: 5000 })
+
+        await page.click('#open-sheet')
+        await page.click('#sheet-menu-trigger')
+        await page.waitForSelector('#sheet-menu', { state: 'visible' })
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#sheet-menu', { state: 'hidden' })
+        assert.equal(await page.locator('#sheet').isVisible(), true, 'Escape closed the sheet with the menu')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#sheet', { state: 'hidden' })
+
+        await page.click('#panel-select-trigger')
+        await page.waitForSelector('#panel-select-popup', { state: 'visible' })
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#panel-select-popup', { state: 'hidden' })
+        assert.deepEqual(await page.evaluate(() => window.panelCloseRequests ?? []), [], 'Escape in the select also requested a panel close')
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(() => window.panelCloseRequests?.length === 1)
+
+        await page.click('#open-tip-dialog')
+        await page.hover('#dialog-tip-trigger')
+        await page.waitForFunction(() => document.getElementById('dialog-tip').matches(':popover-open'))
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(() => !document.getElementById('dialog-tip').matches(':popover-open'))
+        assert.equal(await page.locator('#tip-dialog').isVisible(), true, 'Escape closed the dialog with the tooltip')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#tip-dialog', { state: 'hidden' })
+
+        await page.click('#open-outer')
+        await page.click('#open-inner')
+        await page.waitForSelector('#inner', { state: 'visible' })
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#inner', { state: 'hidden' })
+        assert.equal(await page.locator('#outer').isVisible(), true, 'Escape closed both dialogs')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#outer', { state: 'hidden' })
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+    test('forced-colors-reflow: at 320x256 with forced colors, focus stays visible and no page overflows horizontally', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext({ viewport: { width: 320, height: 256 } })
+        const page = await context.newPage()
+        await page.emulateMedia({ forcedColors: 'active' })
+        for (const path of ['css-only.html', 'dropdown-menu.html', 'dialog.html', 'select.html']) {
+          await page.goto(`${harness.origin}${MOUNT}${path}`)
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+          assert.ok(overflow <= 0, `${path} overflows horizontally by ${overflow}px at 320x256`)
+        }
+
+        // Keyboard focus keeps a visible indicator under forced colors.
+        await page.goto(`${harness.origin}${MOUNT}dropdown-menu.html`)
+        await page.waitForFunction(() => window.dropdownMenuReady === true)
+        await page.keyboard.press('Tab')
+        const focus = await page.evaluate(() => {
+          const style = getComputedStyle(document.activeElement)
+          return { id: document.activeElement.id, outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth }
+        })
+        assert.equal(focus.id, 'country-trigger')
+        // The stylesheet's own ring, not the user agent's: forced colors may change its color, not
+        // its style or width.
+        assert.equal(focus.outlineStyle, 'solid', `${focus.id} shows no solid focus outline under forced colors`)
+        assert.equal(focus.outlineWidth, '2px', `${focus.id} shows a ${focus.outlineWidth} focus outline under forced colors`)
+
+        // The open popup under forced colors does not overflow either.
+        await page.click('#country-trigger')
+        await page.waitForSelector('#country-menu', { state: 'visible' })
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the open menu overflows horizontally')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+  })
+}

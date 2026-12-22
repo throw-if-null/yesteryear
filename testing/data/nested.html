@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Nested overlays</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Nested overlays</h1>
+
+    <h2>Menu in sheet</h2>
+    <button type="button" class="y2-button" commandfor="sheet" command="show-modal" id="open-sheet">Open sheet</button>
+    <dialog class="y2-chrome y2-sheet" data-y2-side="right" id="sheet" aria-labelledby="sheet-title">
+      <div class="y2-chrome-titlebar y2-sheet-header">
+        <h2 class="y2-chrome-title" id="sheet-title">Sheet</h2>
+      </div>
+      <button type="button" class="y2-button" popovertarget="sheet-menu" aria-haspopup="menu" id="sheet-menu-trigger">Country</button>
+      <div popover class="y2-chrome y2-menu" id="sheet-menu" role="menu" tabindex="-1" aria-label="Country">
+        <button type="button" class="y2-menu-item" role="menuitem">Sweden</button>
+        <button type="button" class="y2-menu-item" role="menuitem">Norway</button>
+      </div>
+      <form method="dialog"><button class="y2-button">Close</button></form>
+    </dialog>
+
+    <h2>Select in docked panel</h2>
+    <div style="display: flex; height: 320px">
+      <section class="y2-chrome y2-docked-panel" id="panel" data-y2-side="left" aria-labelledby="panel-title" style="width: 280px">
+        <div class="y2-docked-panel-header">
+          <span class="y2-chrome-title" id="panel-title">Panel</span>
+        </div>
+        <div class="y2-scroll-area y2-docked-panel-body" tabindex="0">
+          <div class="y2-docked-panel-content">
+            <div class="y2-select-root">
+              <label id="panel-select-label">Country</label>
+              <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox"
+                      aria-controls="panel-select-list" aria-labelledby="panel-select-label"
+                      popovertarget="panel-select-popup" id="panel-select-trigger">
+                <span class="y2-select-value">Sweden</span>
+              </button>
+              <div popover class="y2-chrome y2-select-popup" id="panel-select-popup" role="presentation" tabindex="-1">
+                <div class="y2-select-list" role="listbox" id="panel-select-list" aria-labelledby="panel-select-label">
+                  <div class="y2-select-item" role="option" aria-selected="true" data-y2-value="SE">
+                    <span class="y2-select-indicator" aria-hidden="true"></span>
+                    <div class="y2-select-item-text">Sweden</div>
+                  </div>
+                  <div class="y2-select-item" role="option" aria-selected="false" data-y2-value="GB">
+                    <span class="y2-select-indicator" aria-hidden="true"></span>
+                    <div class="y2-select-item-text">United Kingdom</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div style="flex: 1; padding: 16px">Map</div>
+    </div>
+
+    <h2>Tooltip in dialog</h2>
+    <button type="button" class="y2-button" commandfor="tip-dialog" command="show-modal" id="open-tip-dialog">Open dialog</button>
+    <dialog class="y2-chrome y2-dialog" id="tip-dialog" aria-labelledby="tip-dialog-title">
+      <div class="y2-chrome-titlebar y2-dialog-header">
+        <h2 class="y2-chrome-title" id="tip-dialog-title">Dialog</h2>
+      </div>
+      <button type="button" class="y2-button" aria-describedby="dialog-tip" id="dialog-tip-trigger">Place pin</button>
+      <div id="dialog-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
+      <form method="dialog"><button class="y2-button">Close</button></form>
+    </dialog>
+
+    <h2>Dialog in dialog</h2>
+    <button type="button" class="y2-button" commandfor="outer" command="show-modal" id="open-outer">Open outer</button>
+    <dialog class="y2-chrome y2-dialog" id="outer" aria-labelledby="outer-title">
+      <div class="y2-chrome-titlebar y2-dialog-header">
+        <h2 class="y2-chrome-title" id="outer-title">Outer</h2>
+      </div>
+      <button type="button" class="y2-button" commandfor="inner" command="show-modal" id="open-inner">Open inner</button>
+      <dialog class="y2-chrome y2-dialog" id="inner" aria-labelledby="inner-title">
+        <div class="y2-chrome-titlebar y2-dialog-header">
+          <h2 class="y2-chrome-title" id="inner-title">Inner</h2>
+        </div>
+        <form method="dialog"><button class="y2-button">Close inner</button></form>
+      </dialog>
+      <form method="dialog"><button class="y2-button">Close outer</button></form>
+    </dialog>
+  </main>
+  <script type="module">
+    import { createDialog } from './components/dialog/dialog.js'
+    import { createDockedPanel } from './components/docked-panel/docked-panel.js'
+    import { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
+    import { createSelect } from './components/select/select.js'
+    import { createSheet } from './components/sheet/sheet.js'
+    import { createTooltip } from './components/tooltip/tooltip.js'
+
+    createSheet(document.getElementById('sheet'))
+    createDropdownMenu(document.getElementById('sheet-menu-trigger'))
+
+    const panel = document.getElementById('panel')
+    createDockedPanel(panel)
+    panel.addEventListener('y2:docked-panel-close-request', event => {
+      (window.panelCloseRequests ??= []).push(event.detail)
+    })
+    createSelect(document.getElementById('panel-select-trigger'))
+
+    createDialog(document.getElementById('tip-dialog'))
+    createTooltip(document.getElementById('dialog-tip-trigger'), { delay: 0 })
+
+    createDialog(document.getElementById('outer'))
+    createDialog(document.getElementById('inner'))
+
+    window.nestedReady = true
+  </script>
+</body>
+</html>

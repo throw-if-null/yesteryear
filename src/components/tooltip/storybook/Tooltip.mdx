@@ -1,0 +1,199 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as TooltipStories from './Tooltip.stories'
+
+<Meta of={TooltipStories} />
+
+# Tooltip
+
+An accessible description of a trigger, shown while the pointer hovers or the keyboard focus rests
+on it. The trigger is already named; the tooltip is a supplementary description that takes no focus.
+Tooltip has a controller, `createTooltip`, which adds the hover and focus timing, the Escape
+dismiss, the persistence while the pointer is over the tooltip (WCAG 1.4.13) and the positioning.
+The tooltip itself is a manual popover, so the browser carries it in the top layer and hides it
+while it is closed.
+
+Because the tooltip is a description of something the trigger already offers, never put essential
+content in it only: the trigger's name and the page it belongs to must carry the task. A tooltip
+holds no interactive content.
+
+## Markup
+
+```html
+<button type="button" class="y2-button" data-y2-size="icon" aria-label="Place pin" aria-describedby="pin-tip">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M8 15s5-4.5 5-8.5a5 5 0 0 0-10 0C3 10.5 8 15 8 15z"></path>
+  </svg>
+</button>
+
+<div id="pin-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
+```
+
+```js
+createTooltip(document.getElementById('pin-trigger', ...)) // the trigger <button>
+```
+
+- The trigger and the tooltip are siblings, in either order. The trigger's `aria-describedby`
+  references the tooltip by its `id`; that reference is what makes the tooltip the trigger's
+  accessible description while it is shown, and what the controller resolves.
+- The tooltip is a `<div popover="manual" role="tooltip">`. The controller shows and hides it with
+  the Popover API; `manual` keeps it open while the pointer moves onto it, which `auto`'s light
+  dismissal would not.
+- The tooltip is positioned by the controller while it is open; the markup sets no position.
+- A caller whose tooltips share one delay creates the tooltips in a group (below).
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-button`, `data-y2-size`</td><td>the trigger `<button>`</td><td>the Button values</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label` or content</td><td>the trigger `<button>`</td><td>the trigger's name</td><td></td><td>consumer; the trigger must be named without the tooltip</td></tr>
+    <tr><td>`aria-describedby`</td><td>the trigger `<button>`</td><td>the `id` of the tooltip, alone or first among the ids</td><td></td><td>consumer; the controller refuses a trigger without it and never writes it (D-01)</td></tr>
+    <tr><td>`popover`</td><td>the tooltip `<div>`</td><td>`manual`</td><td></td><td>consumer; the controller refuses a tooltip without a `popover` attribute</td></tr>
+    <tr><td>`y2-tooltip`</td><td>the tooltip `<div popover>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`role`</td><td>the tooltip `<div popover>`</td><td>`tooltip`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-side`, `data-align`</td><td>the tooltip `<div popover>`</td><td>`bottom`/`top`, `start`/`center`/`end`</td><td>written by the positioning while the tooltip is open</td><td>controller</td></tr>
+    <tr><td>`--available-height`, `--anchor-width`, `--transform-origin`</td><td>the tooltip `<div popover>`</td><td></td><td>written by the positioning while the tooltip is open</td><td>controller</td></tr>
+  </tbody>
+</table>
+
+- The tooltip keeps the coordinates of its last position after it closes, so that the exit
+  transition renders in place; `destroy()` removes them.
+
+## Accessible name and keyboard
+
+The trigger is a button named by its `aria-label` or content; the tooltip is its accessible
+description through `aria-describedby`, announced by assistive technology while it is shown. The
+tooltip has the role `tooltip`, holds nothing focusable and takes no focus.
+
+<table>
+  <thead>
+    <tr><th>Trigger</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>the pointer enters the trigger</td><td>the controller opens the tooltip after the delay; the controller handles it</td></tr>
+    <tr><td>the pointer leaves the trigger and the tooltip</td><td>the controller closes it after the close delay</td></tr>
+    <tr><td>the pointer moves onto the tooltip</td><td>the tooltip stays shown (WCAG 1.4.13) until the pointer leaves it or the trigger</td></tr>
+    <tr><td>Tab to the trigger</td><td>the controller opens the tooltip without the delay</td></tr>
+    <tr><td>the focus leaves the trigger</td><td>the controller closes it, unless the pointer rests on the trigger or the tooltip</td></tr>
+    <tr><td>Escape</td><td>the controller closes the tooltip and cancels the `keydown`, so a dialog behind it does not close on the same press; the focus does not move</td></tr>
+  </tbody>
+</table>
+
+Touch taps the trigger instead of hovering it: a touch pointer schedules no show and no close. A
+trigger tapped by touch takes the focus on the platforms where a tap focuses a button, and the
+focus shows the tooltip.
+
+## Without JavaScript
+
+The stylesheet renders the trigger and the tooltip's look, and the Popover API keeps the tooltip
+hidden until it is shown. Nothing shows a tooltip without the controller: hover, focus, Escape and
+the positioning are the controller's.
+
+## Controller
+
+- Import: `import { createTooltip, createTooltipGroup } from '@throw-if-null/yesteryear'` (or the `./components/tooltip` subpath). The package is published since 1.0.0 (D-03).
+- `createTooltipGroup(options?)` creates one timing scope that tooltips join. It returns a plain
+  object with no methods: it holds no listeners and no DOM, needs no `destroy()`, and a caller that
+  keeps no reference to it collects it.
+  - `options.delay`: how long a tooltip of the group waits before it opens on hover, in ms, `0` or
+    more. Default 600.
+  - `options.closeDelay`: how long a tooltip of the group stays shown after the pointer leaves its
+    trigger and the tooltip, in ms, `0` or more. Default 0.
+  - A tooltip of a group opens without the delay while another tooltip of the same group is shown:
+    moving from one trigger of an app to the next does not wait again. Two groups are independent.
+- `createTooltip(trigger, options?)` takes the trigger `<button>` and returns a handle.
+  - `options.group`: a `createTooltipGroup` result. The tooltips of a group share the group's
+    timing and the instant open above.
+  - `options.delay`: how long the tooltip waits before it opens on hover, in ms, `0` or more.
+    Default: its group's `delay`, or 600 without a group.
+  - `options.closeDelay`: how long the tooltip stays shown after the pointer leaves, in ms, `0` or
+    more. Default: its group's `closeDelay`, or 0 without a group.
+  - `options.placement` (`'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' |
+    'top-end'`, default `'top'`): where the tooltip sits against the trigger, from the positioning
+    crosscut ([DECISIONS.md](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-28-popup-positioning-local-module.md) D-28).
+  - `options.sideOffset` (number of px, `0` or more, default `6`): the distance between the trigger
+    and the tooltip.
+- The controller resolves the tooltip from the trigger's `aria-describedby`: the first id the
+  attribute lists whose element carries a `popover` attribute. It resolves in the trigger's document
+  or shadow root, and in a tree that is not on the page yet.
+- While the tooltip is open, the positioning flips it to the other side when the preferred side
+  cannot hold it, shifts it back into the viewport, clamps it with `--available-height`, and
+  repositions on every scroll and window resize. On close and on `destroy()` its listeners are
+  removed (D-08). The tooltip is a description of the trigger, so it never takes the focus and the
+  pointer resting on it does not time out.
+- The handle has one method:
+  - `handle.destroy()`: closes an open tooltip, removes the controller's listeners, its pending
+    timers, the positioning's listeners and writes on the tooltip, and the mark. A second call does
+    nothing, and the trigger can be enhanced again.
+- The controller dispatches no `y2:` event (D-24). The vocabulary has `change` for state the
+  controller owns and `close-request` for a close it does not perform, and a tooltip's show and
+  hide are neither: the tooltip is a visual description whose state no caller reads back, and every
+  close is the controller's own. The popover's native `toggle` event reports the state.
+- The controller adds nothing to the markup while the tooltip is closed, and while it is open adds,
+  through the positioning crosscut, `left`, `top`, `--available-height`, `--anchor-width`,
+  `--transform-origin`, `data-y2-side` and `data-align` on the tooltip.
+- The controller installs no listener outside the trigger, the tooltip and the document's Escape
+  listener that lives only while the tooltip is open, no global handler and no timer that outlives
+  it, and nothing runs when the module is imported.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Mistake</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`tooltip/not-a-button`</td><td>`invalid-markup`</td><td>The trigger is not a `<button>`.</td></tr>
+    <tr><td>`tooltip/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, `delay` or `closeDelay` is not a number of ms `0` or more, `placement` is not one of the six placements, `sideOffset` is not a number of px `0` or more, or `group` is not a `createTooltipGroup` result.</td></tr>
+    <tr><td>`tooltip/already-enhanced`</td><td>`invalid-state`</td><td>The trigger already has a tooltip controller.</td></tr>
+    <tr><td>`tooltip/not-a-trigger`</td><td>`invalid-markup`</td><td>The trigger has no `aria-describedby`, or it is empty.</td></tr>
+    <tr><td>`tooltip/no-tooltip`</td><td>`invalid-markup`</td><td>No id `aria-describedby` lists resolves to an element with a `popover` attribute.</td></tr>
+    <tr><td>`tooltip/invalid-option` (group)</td><td>`invalid-argument`</td><td>`createTooltipGroup` gets options that are not an object, or a `delay` or `closeDelay` that is not a number of ms `0` or more.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- The tooltip fades and scales in on open in every supported browser. It fades out on close only
+  where the browser supports `overlay`, which keeps the closing tooltip in the top layer: Chromium.
+  Firefox and Safari close it at once (D-05). Under `prefers-reduced-motion` the tooltip shows and
+  hides without the transition.
+- The positioning measures the viewport and the trigger with ordinary layout APIs and writes inline
+  coordinates, so it works under a strict content-security-policy without inline scripts or eval.
+  CSS anchor positioning stays a progressive enhancement (D-02) and can replace the module per
+  engine later without a contract change.
+- While the tooltip is open, the controller cancels the `keydown` of Escape, so a dialog behind the
+  tooltip stays open until a second press.
+
+## Migrating from 0.7
+
+```tsx
+<TooltipProvider delay={0}>
+  <Tooltip>
+    <TooltipTrigger render={<Button size="icon" aria-label="Place pin" />}>
+      <svg … />
+    </TooltipTrigger>
+    <TooltipContent>Place pin (P)</TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+```
+
+The markup above, with `createTooltip` (and `createTooltipGroup` for the provider's `delay`),
+replaces it.
+
+- `TooltipProvider` with its `delay` and `closeDelay`: `createTooltipGroup`, whose result every
+  tooltip of the app takes as its `group` option. The provider was a React context; the group is a
+  caller-created object with no module state behind it.
+- `TooltipTrigger` with `render`: the trigger `<button>` itself, which already carries the name and
+  now carries `aria-describedby`.
+- `TooltipContent`'s `side` `top`, `align` `center` and `sideOffset` `6`: the `placement` `'top'` and
+  `sideOffset` `6` options, the same defaults.
+- `onOpenChange`: a listener for the tooltip's native `toggle` event. Base UI's event details have
+  no native equivalent.
+- The popup was rendered into a portal with a positioner element; the popover is positioned itself,
+  and the markup stays where the consumer puts it.
+- `trackCursorAxis`, `disableHoverablePopup` and a function as `className` have no native
+  equivalent. The popup is always hoverable (WCAG 1.4.13), which `disableHoverablePopup` turned off.

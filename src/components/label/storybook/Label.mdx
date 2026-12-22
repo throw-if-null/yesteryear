@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as LabelStories from './Label.stories'
+
+<Meta of={LabelStories} />
+
+# Label
+
+The `y2-label` class styles the `<label>` of a form control. Label has no controller.
+
+## Markup
+
+```html
+<label class="y2-label" for="price">Price</label>
+<input class="y2-input" id="price" type="number">
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-label`</td><td>`<label>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`for`</td><td>`<label>`</td><td>the `id` of the control</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The label names its control. A click on the label focuses or activates the control. The label has no role and
+is not focusable.
+
+## Without JavaScript
+
+Label works without JavaScript.
+
+## Browser caveats
+
+None: the label is plain CSS at the D-02 floor.
+
+## Migrating from 0.7
+
+```tsx
+<Label htmlFor="price">Price</Label>
+```
+
+```html
+<label class="y2-label" for="price">Price</label>
+```

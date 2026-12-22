@@ -1,0 +1,75 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as TextareaStories from './Textarea.stories'
+
+<Meta of={TextareaStories} />
+
+# Textarea
+
+The `y2-textarea` class styles a multi-line `<textarea>`. Textarea has no controller.
+
+## Markup
+
+```html
+<label class="y2-label" for="notes">Notes</label>
+<textarea class="y2-textarea" id="notes" name="notes" placeholder="First impressions, questions..."></textarea>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-textarea`</td><td>`<textarea>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>`<textarea>`, referenced by the `for` of its label</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`<textarea>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`placeholder`</td><td>`<textarea>`</td><td>text</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- A disabled textarea renders at 50 % opacity with a not-allowed cursor.
+- The placeholder has the muted text color.
+- The textarea is a block that fills its container's width, grows with its content and is resizable
+  by its bottom edge. It is at least 4rem tall, and the consumer sets the height that
+  `field-sizing: content` computes in the browsers that support it (see Browser caveats).
+
+## Accessible name and keyboard
+
+The textarea has the `textbox` role. A `<label for>`, a `<label>` around it, `aria-label` or
+`aria-labelledby` names it. Enter inserts a line break, and the browser handles every key. The focus
+ring is a 2px outline in `--y2-color-focus`, shown on `:focus-visible`. A disabled textarea is out of
+the Tab order and cannot be focused.
+
+## Forms
+
+The textarea submits its `value` under its `name`, and a form reset restores the initial content. A
+disabled textarea submits nothing. `required`, `maxlength` and `minlength` use the browser's
+validation; `rows` and `cols` set the size where `field-sizing` is unsupported.
+
+## Without JavaScript
+
+Textarea works without JavaScript.
+
+## Browser caveats
+
+`field-sizing: content` is progressive enhancement. Where the browser supports it, the textarea grows
+with its content. Where it does not, the textarea keeps the size the browser computes for it, at least
+its 4rem minimum height, and the consumer can grow it with `rows` or a height. The browser floor
+(`docs/decisions/D-02-browser-and-accessibility-support.md`, D-02) fixes no required behavior on
+the growth: the fallback keeps the textarea usable and resizable vertically.
+
+## Migrating from 0.7
+
+```tsx
+<Label htmlFor="notes">Notes</Label>
+<Textarea id="notes" name="notes" disabled={saving} />
+```
+
+```html
+<label class="y2-label" for="notes">Notes</label>
+<textarea class="y2-textarea" id="notes" name="notes" disabled></textarea>
+```
+
+- A controlled `value` and `onChange` become the `value` property and an `input` listener.
+- Base UI's Field attributes and event details have no native equivalent.

@@ -94,9 +94,9 @@ test('gate-verdict: a required check passes only when its latest run concluded s
   assert.deepEqual(checkGate([...reRun].reverse(), ['check']), { verdict: 'pass' })
 })
 
-test('mutation-list-folder: a component folder resolves under src/, a path argument as given', () => {
+test('mutation-list-folder: a component folder resolves under src/components/, a path argument as given', () => {
   const root = fileURLToPath(new URL('..', import.meta.url))
-  assert.equal(listFolder('toggle'), join(root, 'src', 'toggle'))
+  assert.equal(listFolder('toggle'), join(root, 'src', 'components', 'toggle'))
   assert.equal(listFolder('examples/htmx'), join(root, 'examples', 'htmx'))
 })
 
@@ -114,13 +114,13 @@ test('measure-format: bytes format as the one-decimal KB the payload tables use'
 test('measure-graph: a module graph is the entry and the modules its relative imports reach', () => {
   const dist = mkdtempSync(join(tmpdir(), 'y2-measure-'))
   try {
-    mkdirSync(join(dist, 'toggle'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'toggle'), { recursive: true })
     mkdirSync(join(dist, 'yesteryear-error'), { recursive: true })
-    mkdirSync(join(dist, 'themes'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'themes'), { recursive: true })
     writeFileSync(join(dist, 'yesteryear-error', 'yesteryear-error.js'), 'export class YesteryearError {}\n')
-    writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nexport const mark = Symbol.for("@throw-if-null/yesteryear:toggle")\n')
-    writeFileSync(join(dist, 'themes', 'retro.js'), 'export const retroPalettes = {}\n')
-    const graph = moduleGraph(join(dist, 'toggle', 'toggle.js'))
+    writeFileSync(join(dist, 'components', 'toggle', 'toggle.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nexport const mark = Symbol.for("@throw-if-null/yesteryear:toggle")\n')
+    writeFileSync(join(dist, 'components', 'themes', 'retro.js'), 'export const retroPalettes = {}\n')
+    const graph = moduleGraph(join(dist, 'components', 'toggle', 'toggle.js'))
     assert.equal(graph.length, 2)
     assert.match(graph[0], /toggle[\\/]toggle\.js$/)
     assert.match(graph[1], /yesteryear-error[\\/]yesteryear-error\.js$/)
@@ -132,18 +132,18 @@ test('measure-graph: a module graph is the entry and the modules its relative im
 test('measure-report: the report carries the stylesheet, the controller graphs and the fonts', () => {
   const dist = mkdtempSync(join(tmpdir(), 'y2-measure-'))
   try {
-    mkdirSync(join(dist, 'toggle'), { recursive: true })
-    mkdirSync(join(dist, 'dialog'), { recursive: true })
-    mkdirSync(join(dist, 'alert-dialog'), { recursive: true })
-    mkdirSync(join(dist, 'toggle-group'), { recursive: true })
-    mkdirSync(join(dist, 'toast'), { recursive: true })
-    mkdirSync(join(dist, 'dropdown-menu'), { recursive: true })
-    mkdirSync(join(dist, 'select'), { recursive: true })
-    mkdirSync(join(dist, 'sheet'), { recursive: true })
-    mkdirSync(join(dist, 'slider'), { recursive: true })
-    mkdirSync(join(dist, 'tooltip'), { recursive: true })
-    mkdirSync(join(dist, 'toolbar'), { recursive: true })
-    mkdirSync(join(dist, 'docked-panel'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'toggle'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'dialog'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'alert-dialog'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'toggle-group'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'toast'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'dropdown-menu'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'select'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'sheet'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'slider'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'tooltip'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'toolbar'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'docked-panel'), { recursive: true })
     mkdirSync(join(dist, 'positioning'), { recursive: true })
     mkdirSync(join(dist, 'controller-lifecycle'), { recursive: true })
     mkdirSync(join(dist, 'yesteryear-error'), { recursive: true })
@@ -151,18 +151,18 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'styles.css'), '@layer y2 {}\n')
     writeFileSync(join(dist, 'yesteryear-error', 'yesteryear-error.js'), 'export class YesteryearError {}\n')
     writeFileSync(join(dist, 'controller-lifecycle', 'controller-lifecycle.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\n')
-    writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'toast', 'toast.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'dropdown-menu', 'dropdown-menu.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'select', 'select.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'slider', 'slider.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'tooltip', 'tooltip.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'toast', 'toast.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'dropdown-menu', 'dropdown-menu.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'select', 'select.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'slider', 'slider.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'tooltip', 'tooltip.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'positioning', 'positioning.js'), 'export const place = () => {}\n')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
@@ -543,7 +543,7 @@ test('mutation-cache: a second run of an entry reports it cached, and it runs ag
 
 test('mutation-survivor: a no-op edit is classified SURVIVED, the command exits non-zero and no manifest is written', () => {
   // A pure Node test, so the probe needs no browser: the entry test of src/index.test.mjs.
-  const path = join(ROOT, 'src', 'slider', 'slider.mutations.json')
+  const path = join(ROOT, 'src', 'components', 'slider', 'test', 'slider.mutations.json')
   const original = readFileSync(path, 'utf8')
   const dir = mkdtempSync(join(tmpdir(), 'y2-manifest-'))
   const manifest = join(dir, 'manifest.json')
@@ -551,8 +551,8 @@ test('mutation-survivor: a no-op edit is classified SURVIVED, the command exits 
       "id": "survivor-probe",
       "criterion": "probe",
       "file": "src/index.ts",
-      "find": "export { createSlider } from './slider/slider.js'",
-      "replace": "export { createSlider } from './slider/slider.js'",
+      "find": "export { createSlider } from './components/slider/slider.js'",
+      "replace": "export { createSlider } from './components/slider/slider.js'",
       "test": "node-import-global"
     }`
   const index = original.lastIndexOf('\n  ]\n}')

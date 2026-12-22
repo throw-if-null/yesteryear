@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DockedPanel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>DockedPanel</h1>
+    <div style="display: flex; height: 320px">
+      <section class="y2-chrome y2-docked-panel" id="item-panel" data-y2-side="left" aria-labelledby="item-2-title" style="width: 280px">
+        <div class="y2-docked-panel-header">
+          <span class="y2-chrome-title" id="item-2-title">Item 2</span>
+          <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+              <path d="M4 4l8 8M12 4l-8 8"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="y2-scroll-area y2-docked-panel-body" tabindex="0">
+          <div class="y2-docked-panel-content">
+            <p>Log entry 1</p>
+            <button type="button" class="y2-button" id="panel-action">An action in the panel</button>
+            <p>Log entry 2</p>
+            <p>Log entry 3</p>
+            <p>Log entry 4</p>
+            <p>Log entry 5</p>
+            <p>Log entry 6</p>
+          </div>
+        </div>
+      </section>
+      <div style="flex: 1; padding: 16px">Map</div>
+    </div>
+  </main>
+  <script type="module">
+    import { createDockedPanel } from './components/docked-panel/docked-panel.js'
+    const panel = document.getElementById('item-panel')
+    createDockedPanel(panel)
+    panel.addEventListener('y2:docked-panel-close-request', event => {
+      (window.closeRequests ??= []).push(event.detail)
+    })
+    window.dockedPanelReady = true
+  </script>
+</body>
+</html>

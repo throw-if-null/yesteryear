@@ -1,0 +1,193 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as ToggleGroupStories from './ToggleGroup.stories'
+
+<Meta of={ToggleGroupStories} />
+
+# ToggleGroup
+
+A toggle group is a row of toggles that share one value. The stylesheet lays the group out, and the
+controller, `createToggleGroup`, owns the toggles' `aria-pressed`, their one roving tab stop and the
+disabled state of the group, and reports the value in `y2:toggle-group-change`.
+
+## Markup
+
+```html
+<div role="group" class="y2-toggle-group" aria-label="Status">
+  <button type="button" class="y2-button y2-toggle" value="new" aria-pressed="true">New</button>
+  <button type="button" class="y2-button y2-toggle" value="contacted" aria-pressed="false">Contacted</button>
+</div>
+```
+
+A disabled group disables every toggle, as `aria-disabled="true"` on the group and the `disabled` of
+the toggles express:
+
+```html
+<div role="group" class="y2-toggle-group" aria-label="Layers" aria-disabled="true">
+  <button type="button" class="y2-button y2-toggle" value="pins" aria-pressed="false" disabled>Pins</button>
+  <button type="button" class="y2-button y2-toggle" value="areas" aria-pressed="true" disabled>Areas</button>
+</div>
+```
+
+The group's toggles are its `<button>` elements that carry the `y2-toggle` class. Every one of them
+needs `aria-pressed="true"` or `"false"` and a non-empty `value`, which names it in the group's
+value. Another `<button>` inside the group is no toggle of it.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-toggle-group`</td><td>the group</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`role`</td><td>the group</td><td>`group`</td><td>required</td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the group</td><td>the name</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-orientation`</td><td>the group</td><td>`horizontal`, `vertical`</td><td>`horizontal`</td><td>consumer</td></tr>
+    <tr><td>`aria-disabled`</td><td>the group</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-button y2-toggle`</td><td>`<button>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`type`</td><td>`<button>`</td><td>`button`</td><td>`submit`</td><td>consumer</td></tr>
+    <tr><td>`value`</td><td>`<button>`</td><td>non-empty</td><td>required</td><td>consumer</td></tr>
+    <tr><td>`aria-pressed`</td><td>`<button>`</td><td>`true`, `false`</td><td>required</td><td>consumer in the markup; the controller from `createToggleGroup` until `destroy()`</td></tr>
+    <tr><td>`tabindex`</td><td>`<button>`</td><td>`0`, `-1`</td><td></td><td>the controller</td></tr>
+    <tr><td>`disabled`</td><td>`<button>`</td><td></td><td></td><td>the controller while the group is disabled; the consumer on a static page</td></tr>
+    <tr><td>`data-y2-variant`, `data-y2-size`</td><td>`<button>`</td><td>as on Toggle</td><td>`secondary`, `md`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `aria-pressed="true"` gives a toggle the accent background and text color, as on a Toggle. The
+  group's rules add none of that: the toggles are Toggles.
+- `aria-disabled="true"` reads once, when the controller is created: the controller writes
+  `disabled` on every toggle that does not have it. Changing the group's attribute afterwards
+  changes no toggle.
+
+## Accessible name and keyboard
+
+- Role `group`, named by `aria-label`. Each toggle is a `button` with the pressed state of
+  `aria-pressed`.
+- The group has one tab stop, on the first toggle even when another one is pressed. Tab reaches the
+  group there and leaves it in one step. This roving focus is what Base UI renders today, and
+  `docs/decisions/D-13` keeps it: the highlighted item has DOM focus, and no element uses
+  `aria-activedescendant`.
+- ArrowRight and ArrowLeft move focus to the next and previous non-disabled toggle and wrap around.
+  In a group with `aria-orientation="vertical"`, ArrowDown and ArrowUp move, as Base UI moves in its
+  orientation. The controller handles the keys and prevents the scroll they would cause.
+- Home and End move focus to the first and last non-disabled toggle.
+- Enter and Space make the browser dispatch a click on the focused toggle, and the controller
+  handles each click.
+- A `disabled` toggle receives no focus and no click, so its state does not change, and Tab skips
+  the group while every toggle is disabled.
+
+## Forms
+
+A group submits no value. Write `type="button"` on every toggle: a `<button>` without `type`
+submits its form when it is clicked.
+
+## Without JavaScript
+
+The stylesheet lays the group out and renders the pressed state from `aria-pressed` alone, so write
+the starting state into the markup. Without the controller, a click changes nothing, and every
+toggle is its own tab stop. For a static disabled group, write `disabled` on the toggles too.
+
+## Controller
+
+```js
+import { createToggleGroup } from '@throw-if-null/yesteryear'
+
+const groupElement = document.querySelector('#status')
+const group = createToggleGroup(groupElement)
+groupElement.addEventListener('y2:toggle-group-change', event => show(event.detail.value))
+
+// Before the group leaves the page:
+group.destroy()
+```
+
+- Import: `import { createToggleGroup } from '@throw-if-null/yesteryear'` (or the `./components/toggle-group` subpath). The package is published since 1.0.0 (D-03).
+- `createToggleGroup(root, options)`: `root` is an element with `role="group"`. The only option is
+  `multiple`, a boolean, default `false`. It returns a `ToggleGroupHandle`.
+- `group.value`: the values of the pressed toggles, in the order of the markup. Read-only.
+- `group.destroy()`: removes the controller. It removes the `tabindex` of the toggles and the
+  `disabled` it added, and `aria-pressed` keeps its value.
+- `y2:toggle-group-change`: after each click that changes the value, the controller writes
+  `aria-pressed` and then dispatches this `CustomEvent` on the group. Its `detail` is a
+  `ToggleGroupChangeDetail`, `{ value: string[] }`, the value after the change. It bubbles, is not
+  cancelable and is not composed. The name follows the `y2:` event rule in `docs/native-contract.md`
+  (D-24).
+- The controller adds `tabindex` to every toggle, `"0"` on the tab stop and `"-1"` on the others,
+  and, on a group with `aria-disabled="true"`, `disabled` on every toggle without it.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Raised when</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`toggle-group/not-a-group`</td><td>`invalid-markup`</td><td>`root` has no `role="group"`.</td></tr>
+    <tr><td>`toggle-group/without-toggle`</td><td>`invalid-markup`</td><td>`root` holds no button with the `y2-toggle` class.</td></tr>
+    <tr><td>`toggle-group/invalid-pressed`</td><td>`invalid-markup`</td><td>A toggle's `aria-pressed` is missing, or is neither `true` nor `false`.</td></tr>
+    <tr><td>`toggle-group/invalid-value`</td><td>`invalid-markup`</td><td>A toggle has no non-empty `value`.</td></tr>
+    <tr><td>`toggle-group/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, or `multiple` is not a boolean.</td></tr>
+    <tr><td>`toggle-group/already-enhanced`</td><td>`invalid-state`</td><td>`root` already has a toggle-group controller.</td></tr>
+    <tr><td>`toggle-group/destroyed`</td><td>`invalid-state`</td><td>`value` is read after `destroy()`.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- Safari on macOS, with its default settings, moves focus with Tab only to text fields and select
+  menus. It reaches the group with Option-Tab, or with Tab after the user turns on "Press Tab to
+  highlight each item" in Safari's settings.
+- Safari does not focus a button on click. The tab stop follows focus, so a click leaves it where it
+  was, and Tab re-enters the group there.
+
+## Migrating from 0.7
+
+```tsx
+<ToggleGroup aria-label="Status" value={value} onValueChange={setValue} style={{ width: 320 }}>
+  {['New', 'Contacted'].map(label => (
+    <Toggle key={label} variant="secondary" size="sm" value={label.toLowerCase()}>{label}</Toggle>
+  ))}
+</ToggleGroup>
+<ToggleGroup aria-label="Layers" multiple>
+  <Toggle value="pins">Pins</Toggle>
+</ToggleGroup>
+<ToggleGroup aria-label="Layers" disabled>
+  <Toggle value="pins">Pins</Toggle>
+</ToggleGroup>
+```
+
+```html
+<div role="group" class="y2-toggle-group" aria-label="Status" style="width: 320px">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="new" aria-pressed="true">New</button>
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="contacted" aria-pressed="false">Contacted</button>
+</div>
+<div role="group" class="y2-toggle-group" aria-label="Layers">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="pins" aria-pressed="false">Pins</button>
+</div>
+<div role="group" class="y2-toggle-group" aria-label="Layers" aria-disabled="true">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="pins" aria-pressed="false" disabled>Pins</button>
+</div>
+```
+
+```js
+const group = createToggleGroup(groupElement, { multiple: true })
+groupElement.addEventListener('y2:toggle-group-change', event => setValue(event.detail.value))
+```
+
+- `role="group"` and `aria-label` move into the markup; Base UI rendered the role.
+- `value` and `defaultValue` become the `aria-pressed` of the markup.
+- `onValueChange(value)` becomes a `y2:toggle-group-change` listener that reads
+  `event.detail.value`. A click changes `aria-pressed` before the event, without waiting for the
+  listener.
+- `multiple` becomes the option of `createToggleGroup`, `{ multiple: true }`.
+- `disabled` becomes `aria-disabled="true"` on the group, from which the controller writes
+  `disabled` on the toggles. For a static page, write `disabled` on the toggles too.
+- `orientation` becomes `aria-orientation` on the group. The arrows follow it.
+- `loopFocus={false}` has no native equivalent: the arrows always wrap, as Base UI's default does.
+- The toggles keep the markup of a Toggle (`type="button"`, `data-y2-variant`, `data-y2-size`); their
+  `value` prop becomes the `value` attribute, which must be non-empty. Write no `tabindex`: the
+  controller owns the roving tab stop.
+- CSS that reads `[data-orientation]`, `[data-multiple]` or `[data-disabled]` on the group reads
+  nothing: no rule of the package does. `[data-pressed]` on the toggles reads
+  `[aria-pressed="true"]`, as on a Toggle.
+- `render`, a function as `className`, and Base UI's event details have no native equivalent.

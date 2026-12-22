@@ -118,7 +118,13 @@ export function measure(dist, exports = packageExports()) {
   if (untiered.length > 0) {
     throw new Error(`no tier declared for ${untiered.join(', ')}: add it to TIERS (simple or composite, D-31, D-43)`)
   }
-  const graphs = subpaths.map(family => moduleGraph(join(dist, family, `${family}.js`)))
+  // The entry is the subpath's export target, so a moved source tree needs no list here.
+  const entryOf = family => {
+    const target = exports[`./components/${family}`]?.import
+    if (typeof target !== 'string') throw new Error(`the exports map has no import target for ./components/${family}`)
+    return join(dist, target.replace(/^\.\/dist\//, ''))
+  }
+  const graphs = subpaths.map(family => moduleGraph(entryOf(family)))
   const combined = sizes([...new Set(graphs.flat())])
   const fonts = fontSizes(join(dist, 'fonts'))
   const row = (kind, id, scenario, size) => ({ id, scenario, ...size, budget: BUDGETS[kind] })
@@ -128,7 +134,7 @@ export function measure(dist, exports = packageExports()) {
       ...subpaths.map((family, index) => row(
         TIERS[family],
         family,
-        `${displayName(family)} graph (${graphLabel(join(dist, family, `${family}.js`), graphs[index])})`,
+        `${displayName(family)} graph (${graphLabel(entryOf(family), graphs[index])})`,
         sizes(graphs[index]),
       )),
       row('combined', 'combined', `All ${subpaths.length} controllers, shared modules once`, combined),

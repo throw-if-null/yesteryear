@@ -1,0 +1,182 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as DockedPanelStories from './DockedPanel.stories'
+
+<Meta of={DockedPanelStories} />
+
+# DockedPanel
+
+A panel attached to one edge of its parent, in the page flow, named by its title. For a modal panel,
+use Sheet. The close button is consumer-owned markup; Escape inside the panel is turned into a close
+request by the controller of UI-034, which dispatches `y2:docked-panel-close-request`.
+
+## Markup
+
+```html
+<div style="display: flex; height: 320px">
+  <section class="y2-chrome y2-docked-panel" data-y2-side="left" aria-labelledby="item-2-title" style="width: 280px">
+    <div class="y2-docked-panel-header">
+      <span class="y2-chrome-title" id="item-2-title">Item 2</span>
+    </div>
+    <div class="y2-scroll-area y2-docked-panel-body" tabindex="0">
+      <div class="y2-docked-panel-content">
+        <p>Log entry 1</p>
+      </div>
+    </div>
+  </section>
+  <div style="flex: 1; padding: 16px">Map</div>
+</div>
+```
+
+The consumer sets the panel's width and its parent's height; the panel takes the parent's height,
+and content taller than it scrolls inside the body. `data-y2-side="right"` docks the panel at the
+parent's right edge:
+
+```html
+<section class="y2-chrome y2-docked-panel" data-y2-side="right" aria-labelledby="item-2-title" style="width: 280px">
+  …
+</section>
+```
+
+With a close button. The close action is the consumer's click listener, so a panel closes without
+JavaScript only if the consumer closes it without JavaScript:
+
+```html
+<div class="y2-docked-panel-header">
+  <span class="y2-chrome-title" id="item-2-title">Item 2</span>
+  <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+      <path d="M4 4l8 8M12 4l-8 8"></path>
+    </svg>
+  </button>
+</div>
+```
+
+```js
+document.querySelector('.y2-docked-panel [aria-label="Close"]').addEventListener('click', () => {
+  document.querySelector('.y2-docked-panel').remove()
+})
+```
+
+- `aria-labelledby` names the section. Without it, a `<section>` is a nameless generic container,
+  not a region.
+- The header is the section's first child, and the body is the second. The close button comes last
+  in the header.
+- `data-y2-side` is required for the outline and the slide-in. Without it the panel has no edge
+  outline and does not slide in; write `left` or `right`, there is no default.
+- The header is not the title bar of Window and Dialog: it has the page's colors, at the height of
+  a title bar, and the panel's background is the raised surface.
+- The body is the ScrollArea markup (`<div class="y2-scroll-area y2-docked-panel-body"
+  tabindex="0">`, see ScrollArea). `tabindex="0"` makes the scrollable region keyboard-reachable.
+- The panel slides in from its side on mount, over twice `--y2-duration`. Under
+  `prefers-reduced-motion: reduce` it appears in place.
+- The close SVG is the same glyph as Window's and Dialog's close buttons. `aria-hidden="true"`
+  hides it from assistive technology; the button's `aria-label` names the button.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-chrome y2-docked-panel`</td><td>`<section>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`<section>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-side`</td><td>`<section>`</td><td>`left`, `right`</td><td>no outline, no slide-in</td><td>consumer</td></tr>
+    <tr><td>`width`</td><td>`<section>`</td><td>any CSS width</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-docked-panel-header`</td><td>the first child of the section</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the title in the header</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>the title, named by the section's `aria-labelledby`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-scroll-area y2-docked-panel-body`</td><td>the content below the header</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`tabindex`</td><td>the body, as ScrollArea needs</td><td>`0`</td><td>not focusable</td><td>consumer</td></tr>
+    <tr><td>`y2-docked-panel-content`</td><td>the content inside the body</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`type`</td><td>the close `<button>`</td><td>`button`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the close `<button class="y2-button">`</td><td>`ghost`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the close `<button class="y2-button">`</td><td>`icon-sm`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `.y2-chrome` is the shared window chrome: a border in `--y2-color-border`, `--y2-radius`, and the
+  page's surface and text colors. The panel overrides its radius to none and its background to
+  `--y2-color-surface-raised`, and casts no shadow.
+- The outline sits on the inner edge only: with `data-y2-side="left"` it is the right border, with
+  `right` the left border. The parent's edge is on the other side.
+
+## Accessible name and keyboard
+
+The section has the role `region`, named by `aria-labelledby` after its title. The section has no
+keys of its own; Tab moves through its focusable elements in DOM order, among them the scrollable
+body and the close button, which Enter, Space and a click activate. The browser handles all three.
+Escape inside the panel, with focus in the panel, is turned by the controller into a
+`y2:docked-panel-close-request` event with `detail: { reason: 'escape' }`; the consumer performs the
+close. Without the controller, Escape does nothing.
+
+## Without JavaScript
+
+The section renders, is named and is laid out without a script, the body scrolls, and the close
+button is a working button. Without a listener it does nothing when activated, and Escape does
+nothing.
+
+## Controller
+
+- Import: `import { createDockedPanel } from '../native.js'`.
+- `createDockedPanel(panel, options?)`: `panel` is the `<section class="y2-chrome y2-docked-panel">`. `options` is an object; the default is `{}`.
+- The handle has one method: `destroy()`, which removes the keydown listener and the mark.
+- `y2:docked-panel-close-request`: fires on the section when the user presses Escape while focus rests inside the panel and the keydown was not already handled by a nested popup. `detail: { reason: 'escape' }`. The event bubbles, is not cancelable and is not composed. The controller performs no close itself; the consumer closes the panel.
+- The controller adds no attribute. The close button and its click listener stay consumer-owned.
+- Error codes:
+  - `invalid-markup` `docked-panel/not-a-section`: `panel` is not a `<section>` element.
+  - `invalid-argument` `docked-panel/invalid-option`: `options` is not an object.
+  - `invalid-state` `docked-panel/already-enhanced`: the panel already has a docked-panel controller.
+  - `invalid-state` `docked-panel/destroyed`: a method is called on a destroyed handle.
+- Nested Escape: a popup nested in the panel, such as an open Select, handles Escape in its own keydown by calling `preventDefault()` and closing itself. The panel's keydown listener runs in the bubble phase after that, sees `defaultPrevented` and emits nothing, so Escape closes the popup only. A second Escape, with no popup open, emits one close request.
+
+## Browser caveats
+
+- The body is a scroll container styled like ScrollArea, so the browser draws its scrollbar
+  (ScrollArea's Browser caveats apply).
+- The slide-in is a CSS animation; every engine at the browser floor
+  (`docs/decisions/D-02-browser-and-accessibility-support.md`, D-02) honors
+  `prefers-reduced-motion: reduce`, which turns it off.
+
+## Migrating from 0.7
+
+```tsx
+<div style={{ display: 'flex', height: 320 }}>
+  <DockedPanel title="Item 2" side="right" onClose={close} closeLabel="Dismiss" style={{ width: 280 }}>
+    <Text>Log entry 1</Text>
+  </DockedPanel>
+</div>
+```
+
+```html
+<div style="display: flex; height: 320px">
+  <section class="y2-chrome y2-docked-panel" data-y2-side="right" aria-labelledby="item-2-title" style="width: 280px">
+    <div class="y2-docked-panel-header">
+      <span class="y2-chrome-title" id="item-2-title">Item 2</span>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Dismiss">
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          <path d="M4 4l8 8M12 4l-8 8"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="y2-scroll-area y2-docked-panel-body" tabindex="0">
+      <div class="y2-docked-panel-content">
+        <p>Log entry 1</p>
+      </div>
+    </div>
+  </section>
+</div>
+```
+
+- `title`: write the `.y2-chrome-title` span and name the section with `aria-labelledby`. Base UI
+  generated the id.
+- `side`: the `data-y2-side` attribute. The 0.7 default `left` becomes an attribute you write.
+- `onClose`: a `click` listener on the close button. The Escape handler is the controller's, not
+  here (UI-034).
+- `closeLabel`: the close button's `aria-label`.
+- `children` go in `.y2-docked-panel-content`, inside the body. Write the body as the ScrollArea
+  markup, with `tabindex="0"`; the 0.7 markup nests the ScrollArea viewport, scrollbar and thumb
+  that Base UI rendered.
+- The consumer keeps setting the width and the parent's height, as in 0.7.
+- A function as `className` has no native equivalent.

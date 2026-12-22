@@ -25,27 +25,27 @@ Layout:
 - `src/tokens/`: palette and semantic tokens with the root values of the one theme.
 - `src/themes/`: the palette and mode overrides of the one theme, under `[data-palette=…]` and
   `[data-mode=…]`.
-- `src/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts` and, when the family
-  needs behavior HTML does not provide, `<name>.ts` with its controller and `*.test.mjs`.
+- `src/components/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts`, its `storybook/<Component>.mdx` page and, when the family
+  needs behavior HTML does not provide, `<name>.ts` with its controller, `*.test.mjs` and its consumer page (`<name>.html`, `<name>-consumer.test.mjs`).
 - `src/window-chrome/`: the frame, title bar and overlay styles that every window-like family shares.
-- `src/consumer/`: the consumer-proof harness (UI-018, UI-040): the static fixture pages
-  `css-only.html`, which holds every family without a controller, and one page per controller
-  family (`dialog.html`, `select.html`, `toast.html`, …), plus `lifecycle.html` for the 100-cycle
-  stress and `nested.html` for the nested overlays, their tests in `consumer.test.mjs`, and the
-  packed-consumer trial in `pack.test.mjs`, with the mutation lists beside them. The tests serve
-  the pages and `dist/` from the non-root path `/ui/` of a local HTTP server, check each page with
-  scripts enabled and disabled, and `pack.test.mjs` installs the `npm pack` tarball into a clean
-  fixture. `npm run build` first; `pack.test.mjs` runs behind `UI_PACK=1`, which `npm run test:pack`
-  sets.
+- `testing/`: the cross-family consumer proofs (UI-018, UI-040): `consumer-support.mjs`, the
+  shared server that serves the fixture pages and `dist/` from the non-root mount `/ui/`, the
+  fixture pages that span families in `data/` (`css-only.html` holds every family without a
+  controller, `lifecycle.html` the stress, `nested.html` the overlays), their tests in
+  `consumer.test.mjs`, and the packed-consumer trial in `pack.test.mjs`, with the mutation lists
+  beside them. A family's own page and consumer test sit in its folder
+  (`test/<family>.html`, `test/<family>-consumer.test.mjs`). `npm run build` first;
+  `pack.test.mjs` runs behind `UI_PACK=1`, which `npm run test:pack` sets.
 - `examples/`: the consumer fixtures outside the package (UI-041, UI-042): the HTMX fragment
   lifecycle and the React integration. Each owns its adapter, its `README.md` and the test
   `npm run test:native` runs; `npm run build` first. The adapters are consumer-owned example code,
   not library API: the package core imports neither HTMX nor React.
 - `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
   "Deployment" section describes the flow.
-- `.storybook-native/`: the Storybook (`@storybook/html-vite`, `DECISIONS.md` D-09), which loads
-  `*.stories.ts` and the MDX pages, with the theme toolbar and the accessibility check. README's
-  "Stories and documentation" section describes it.
+- `.storybook-native/`: the Storybook configuration (`@storybook/html-vite`, `DECISIONS.md` D-09)
+  with the theme toolbar and the accessibility check; a component's MDX page sits in its family
+  folder, and only the non-component pages (Tokens, Observability) stay here. README's "Stories and
+  documentation" section describes it.
 - `scripts/`: `verify.mjs`, `measure.mjs` and `test-mutations.mjs`, plain Node, with
   `scripts.test.mjs`. README's "Verify locally", "Mutation tests" and "Development" describe them.
 - `native-visual/`: the screenshots of every story, outside the package. README's "Visual
@@ -76,9 +76,9 @@ Rules for this package:
   scoped to its purpose (`DECISIONS.md` D-37). A pull request that adds or changes a controller also runs
   `npm run measure -- --check` and reports its graph's size against the D-34 budgets. For each new
   or changed assertion, add an entry to the component's or fixture's mutation list
-  (`src/<component>/<name>.mutations.json`, or `<fixture>/*.mutations.json` for a fixture folder under
+  (`src/components/<component>/<name>.mutations.json`, or `<fixture>/*.mutations.json` for a fixture folder under
   `examples/`) and run `npm run test:mutations -- <component|fixture-folder>`. The pack list of
-  `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break and restore
+  `testing/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break and restore
   code by hand. README's "Mutation tests" describes the format.
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,

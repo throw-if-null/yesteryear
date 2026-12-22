@@ -1,0 +1,68 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as TextStories from './Text.stories'
+
+<Meta of={TextStories} />
+
+# Text
+
+The `y2-text` class styles a `<p>`, a `<span>` or a `<div>` as body text in the theme's body font, without
+margins. Text has no controller.
+
+## Markup
+
+```html
+<p class="y2-text">Small body text</p>
+```
+
+With a size and a tone:
+
+```html
+<p class="y2-text" data-y2-size="md" data-y2-tone="muted">Medium muted text</p>
+```
+
+A span inside other markup:
+
+```html
+<span class="y2-text" data-y2-size="xs" data-y2-tone="muted">Muted caption as a span</span>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-text`</td><td>`<p>`, `<span>` or `<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the `y2-text` element</td><td>`xs`, `sm`, `md`</td><td>`sm`</td><td>consumer</td></tr>
+    <tr><td>`data-y2-tone`</td><td>the `y2-text` element</td><td>`default`, `muted`</td><td>`default`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `muted` is for secondary text: hints, captions, empty states.
+
+## Accessible name and keyboard
+
+Text has no role beyond the element's own: a `<p>` is a paragraph, a `<span>` or `<div>` is plain text. Its
+content names it. Text is not focusable and has no keys.
+
+## Without JavaScript
+
+Text works without JavaScript.
+
+## Browser caveats
+
+None: the text styles are plain CSS at the D-02 floor.
+
+## Migrating from 0.7
+
+```tsx
+<Text size="xs" tone="muted" as="span">Muted caption as a span</Text>
+```
+
+```html
+<span class="y2-text" data-y2-size="xs" data-y2-tone="muted">Muted caption as a span</span>
+```
+
+- `as` becomes the element itself: write `<p>`, `<span>` or `<div>`.
+- `size` and `tone` keep their values as `data-y2-size` and `data-y2-tone`.

@@ -1,0 +1,62 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as BadgeStories from './Badge.stories'
+
+<Meta of={BadgeStories} />
+
+# Badge
+
+The `y2-badge` class styles a `<span>` as a badge. Badge has no controller.
+
+## Markup
+
+```html
+<span class="y2-badge">Status</span>
+```
+
+With the accent variant:
+
+```html
+<span class="y2-badge" data-y2-variant="accent">New</span>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-badge`</td><td>`<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the `y2-badge` element</td><td>`neutral`, `accent`</td><td>`neutral`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `neutral` is the raised surface with the text color; `accent` is the accent surface with the accent text
+  color.
+
+## Accessible name and keyboard
+
+The badge has no role, no accessible name and no keyboard interaction: it is inline content, read as part of
+the surrounding text. No rule adds a role to it.
+
+## Without JavaScript
+
+Badge works without JavaScript.
+
+## Browser caveats
+
+None: the badge is plain CSS at the D-02 floor.
+
+## Migrating from 0.7
+
+```tsx
+<Badge>Status</Badge>
+<Badge variant="accent">New</Badge>
+```
+
+```html
+<span class="y2-badge">Status</span>
+<span class="y2-badge" data-y2-variant="accent">New</span>
+```
+
+- A `variant` becomes `data-y2-variant`.

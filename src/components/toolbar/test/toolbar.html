@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Toolbar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Toolbar</h1>
+    <div role="toolbar" class="y2-chrome y2-toolbar" id="map-tools" aria-label="Map tools" aria-orientation="horizontal">
+      <button type="button" class="y2-button y2-toggle" id="place-pin" data-y2-variant="ghost" data-y2-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path>
+          <circle cx="12" cy="10" r="2.5"></circle>
+        </svg>
+      </button>
+      <button type="button" class="y2-button y2-toggle" id="draw-area" data-y2-variant="ghost" data-y2-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 20h4L19 9l-4-4L4 16v4z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="place-pin-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
+    <div id="draw-area-tip" popover="manual" class="y2-tooltip" role="tooltip">Draw area (D)</div>
+  </main>
+  <script type="module">
+    import { createToolbar } from './components/toolbar/toolbar.js'
+    import { createToggle } from './components/toggle/toggle.js'
+    import { createTooltip, createTooltipGroup } from './components/tooltip/tooltip.js'
+
+    const toolbar = document.getElementById('map-tools')
+    for (const button of toolbar.querySelectorAll('button.y2-toggle')) createToggle(button)
+    const group = createTooltipGroup({ delay: 0 })
+    for (const button of toolbar.querySelectorAll('button[aria-describedby]')) createTooltip(button, { group })
+    createToolbar(toolbar)
+    window.toolbarReady = true
+  </script>
+</body>
+</html>

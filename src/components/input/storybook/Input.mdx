@@ -1,0 +1,104 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as InputStories from './Input.stories'
+
+<Meta of={InputStories} />
+
+# Input
+
+The `y2-input` class styles a single-line `<input>`. The `y2-input-group` class frames one input with
+a decorative leading icon, for example a search field. Input has no controller.
+
+## Markup
+
+```html
+<label class="y2-label" for="item-name">Name</label>
+<input class="y2-input" id="item-name" name="name">
+```
+
+An input group holds one `y2-input` and an icon that is hidden from assistive technology:
+
+```html
+<div class="y2-input-group" style="width: 280px">
+  <span class="y2-input-group-icon" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="7" cy="7" r="4.5"></circle>
+      <path d="M10.5 10.5L14 14"></path>
+    </svg>
+  </span>
+  <input class="y2-input" aria-label="Search location" placeholder="Search...">
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-input`</td><td>`<input>` of a text type, such as `text`, `number`, `url` or `search`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>`<input>`, referenced by the `for` of its label</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`<input>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`placeholder`</td><td>`<input>`</td><td>text</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-input-group`</td><td>`<div>` that frames one `y2-input`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-input-group-icon`</td><td>`<span>` inside the group, before the input</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-hidden`</td><td>the icon `<span>`</td><td>`true`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- A disabled input renders at 50 % opacity with a not-allowed cursor.
+- The placeholder has the muted text color.
+- Inside a group, the input keeps the group's height, drops its own border and outline, and fills
+  the space beside the icon. The icon is square, carries a vertical border on its right and takes
+  its color from the muted text color. The stylesheet sizes an `<svg>` in the icon to
+  `--y2-icon-size`.
+- The width of a group is the consumer's: the example sets it inline.
+
+## Accessible name and keyboard
+
+The input has its native role, such as `textbox` or `spinbutton` for `type="number"`. A `<label for>`, a
+`<label>` around the input, `aria-label` or `aria-labelledby` names it. In a group, name the input itself;
+the group has no role and the icon is out of the accessibility tree. The browser handles every key. The
+focus ring is a 2px outline in `--y2-color-focus`, shown on `:focus-visible`. In a group, the outline sits
+on the group while any element inside it has focus (`:focus-within`). A disabled input is out of the Tab
+order and cannot be focused.
+
+## Forms
+
+The input submits its `value` under its `name`, and a form reset restores the `value` attribute. A disabled
+input submits nothing. `required`, `min`, `max`, `step` and `pattern` use the browser's validation. The
+group is a plain `<div>` and submits nothing itself.
+
+## Without JavaScript
+
+Input and InputGroup work without JavaScript.
+
+## Browser caveats
+
+None: the input is a native form control styled with plain CSS at the D-02 floor.
+
+## Migrating from 0.7
+
+```tsx
+<Label htmlFor="item-name">Name</Label>
+<Input id="item-name" name="name" disabled={saving} />
+<InputGroup icon={<SearchGlyph />} style={{ width: 280 }}>
+  <Input aria-label="Search location" placeholder="Search..." />
+</InputGroup>
+```
+
+```html
+<label class="y2-label" for="item-name">Name</label>
+<input class="y2-input" id="item-name" name="name" disabled>
+
+<div class="y2-input-group" style="width: 280px">
+  <span class="y2-input-group-icon" aria-hidden="true"><svg aria-hidden="true">…</svg></span>
+  <input class="y2-input" aria-label="Search location" placeholder="Search...">
+</div>
+```
+
+- `ref` reached the `<input>`: the element is the input.
+- A controlled `value` and `onChange` become the `value` property and an `input` listener.
+- The `icon` prop is the content of the icon `<span>`: write it in the markup and keep
+  `aria-hidden="true"`.
+- Base UI's Field attributes and event details have no native equivalent.

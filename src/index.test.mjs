@@ -153,8 +153,15 @@ test('no-logging: importing the entry writes nothing and installs no handler', (
 test('class-contract: every documented class and hook is styled, and every styled selector is documented or marked internal', () => {
   const css = read('styles.css')
   const documented = new Set()
-  for (const page of readdirSync(join(ROOT, '.storybook-native')).filter(name => name.endsWith('.mdx'))) {
-    const mdx = readFileSync(join(ROOT, '.storybook-native', page), 'utf8')
+  const pageFiles = [
+    ...readdirSync(join(ROOT, '.storybook-native')).filter(name => name.endsWith('.mdx')).map(name => join(ROOT, '.storybook-native', name)),
+    ...readdirSync(join(ROOT, 'src', 'components')).flatMap(family =>
+      readdirSync(join(ROOT, 'src', 'components', family, 'storybook'))
+        .filter(name => name.endsWith('.mdx'))
+        .map(name => join(ROOT, 'src', 'components', family, 'storybook', name))),
+  ]
+  for (const file of pageFiles) {
+    const mdx = readFileSync(file, 'utf8')
     for (const row of mdx.matchAll(/<tr><td>(.*?)<\/td>/g)) {
       for (const name of row[1].match(/(?<![-\w])y2-[a-z0-9-]+/g) ?? []) documented.add(name)
     }

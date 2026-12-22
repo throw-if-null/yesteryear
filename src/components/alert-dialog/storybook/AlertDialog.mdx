@@ -1,0 +1,183 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as AlertDialogStories from './AlertDialog.stories'
+
+<Meta of={AlertDialogStories} />
+
+# AlertDialog
+
+The destructive-confirmation dialog of the family: a `<dialog>` with `role="alertdialog"` and the window chrome,
+which the browser shows above the page with `showModal()`. AlertDialog has a controller, `createAlertDialog`, for
+the one thing the browsers at the support floor do not do natively: opening the dialog from its trigger button.
+The library closes the dialog and reports the user's choice; the destructive operation itself is the consumer's.
+
+## Markup
+
+```html
+<button type="button" class="y2-button" data-y2-variant="danger" commandfor="delete-item" command="show-modal">Open delete dialog</button>
+
+<dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="delete-item" aria-labelledby="delete-item-title" aria-describedby="delete-item-description">
+  <div class="y2-chrome-titlebar y2-alert-dialog-header">
+    <h2 class="y2-chrome-title" id="delete-item-title">Delete this item?</h2>
+  </div>
+  <p class="y2-alert-dialog-description" id="delete-item-description">The item and its log are deleted for all users.</p>
+  <form method="dialog">
+    <div class="y2-alert-dialog-footer">
+      <button class="y2-button" data-y2-variant="secondary" value="cancel">Cancel</button>
+      <button class="y2-button" data-y2-variant="danger" value="confirm">Delete item</button>
+    </div>
+  </form>
+</dialog>
+```
+
+```js
+createAlertDialog(document.getElementById('delete-item'))
+```
+
+```js
+// The consumer acts on the choice; the library never performs the operation.
+const dialog = document.getElementById('delete-item')
+dialog.addEventListener('close', () => {
+  if (dialog.returnValue === 'confirm') deleteItem()
+})
+```
+
+- Cancel comes first in the footer, so that the dialog opens with the focus on it, the safe choice for a
+  destructive action.
+- The footer is in one `<form method="dialog">`. Its submit buttons close the dialog, and the browser sets the
+  dialog's `returnValue` from the activated button's `value`: `cancel` or `confirm`. The buttons' labels are free;
+  their `value`s are the contract.
+- The dialog has no close button and no other close path: the user chooses an action or cancels.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-chrome y2-alert-dialog`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`role`</td><td>`<dialog>`</td><td>`alertdialog`</td><td></td><td>consumer; the controller requires it</td></tr>
+    <tr><td>`id`</td><td>`<dialog>`, named by the trigger's `commandfor`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`<dialog>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-describedby`</td><td>`<dialog>`</td><td>the `id` of the description</td><td></td><td>consumer</td></tr>
+    <tr><td>`open`</td><td>`<dialog>`</td><td></td><td></td><td>browser: `showModal()` sets it, closing removes it</td></tr>
+    <tr><td>`returnValue`</td><td>`<dialog>`</td><td>`cancel`, `confirm`, or `""` after Escape</td><td>`""`</td><td>browser: set on each close</td></tr>
+    <tr><td>`y2-chrome-titlebar y2-alert-dialog-header`</td><td>the first child of the dialog</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-dialog-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`method`</td><td>`<form>` in the dialog</td><td>`dialog`</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-dialog-footer`</td><td>the row of buttons in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`value`</td><td>each footer button</td><td>`cancel`, `confirm`</td><td></td><td>consumer</td></tr>
+    <tr><td>`commandfor`</td><td>the trigger `<button>`</td><td>the `id` of the dialog</td><td></td><td>consumer</td></tr>
+    <tr><td>`command`</td><td>the trigger `<button>`</td><td>`show-modal`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The backdrop is the dialog's `::backdrop`, in `--y2-color-overlay` (`window-chrome.css`).
+- The dialog and its backdrop take the tokens of the dialog's ancestors in the DOM, though the dialog shows in the
+  top layer.
+- While the dialog is open, the page behind it does not scroll.
+
+## Accessible name and keyboard
+
+The dialog has the role `alertdialog` and is modal while open. `aria-labelledby` names it after its title and
+`aria-describedby` gives it the description. The browser handles every key:
+
+- The trigger is a button: Enter, Space and a click activate it, and the controller opens the dialog.
+- When the dialog opens, focus moves to its first focusable element — Cancel in the canonical markup. The
+  destructive action is never the initial focus.
+- While it is open, the rest of the page is inert: Tab moves only through the dialog and the browser's own
+  controls, and a click outside reaches nothing behind the backdrop.
+- Enter and Space activate the focused footer button and close the dialog.
+- Escape closes the dialog. Its `returnValue` stays `""`, so a close listener acting on `confirm` runs for neither
+  Escape nor Cancel.
+- When the dialog closes, focus returns to the trigger.
+
+A click on the backdrop closes nothing. A destructive action is never dismissed from outside the dialog
+([D-05](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)).
+
+## Without JavaScript
+
+The stylesheet renders the dialog, its backdrop and the scroll lock without a script. Once the dialog is open,
+Escape, the `method="dialog"` form with its `returnValue`, the focus movement and the inert page work without the
+controller.
+
+Opening needs either the controller or a browser that supports invoker commands (`commandfor`), which opens the
+dialog from its trigger without a script. The browsers at the support floor ([D-02](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)) do not
+support them.
+
+## Controller
+
+- Import: `import { createAlertDialog } from '@throw-if-null/yesteryear'` (or the `./components/alert-dialog` subpath). The package is published since 1.0.0 (D-03).
+- `createAlertDialog(dialog)` takes the `<dialog>` element and returns a handle. It takes no options: an alert
+  dialog has no configuration, because none of its behavior may be turned off.
+- When it is created, the controller finds each `<button>` whose `commandfor` is the dialog's `id` and whose
+  `command` is `show-modal`, in any letter case, in the dialog's document or shadow root. A click on one opens the
+  dialog with `showModal()`. Create the controller after its triggers are on the page.
+- The controller adds no close path of its own. A backdrop click closes nothing, and it dispatches no `y2:` event;
+  the dialog's `close` and `cancel` events report what happened. Listen for `close` and check `returnValue`.
+- `handle.destroy()` removes the controller's listeners and leaves the dialog open or closed. A second call, also
+  after a new controller was created for the dialog, does nothing.
+- The controller adds no attribute.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Mistake</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`alert-dialog/not-a-dialog`</td><td>`invalid-markup`</td><td>The element is not a `<dialog>`.</td></tr>
+    <tr><td>`alert-dialog/not-an-alert-dialog`</td><td>`invalid-markup`</td><td>The `<dialog>` has no `role="alertdialog"`.</td></tr>
+    <tr><td>`alert-dialog/already-enhanced`</td><td>`invalid-state`</td><td>The dialog already has a controller.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- Invoker commands are a progressive enhancement. Where the browser supports them, it opens the dialog from the
+  trigger too, and its `showModal()` call on the open dialog does nothing.
+- The dialog fades in when it opens in every supported browser. Its backdrop fades in with it in Chromium, Safari
+  and Firefox 159; Firefox 132 animates no `::backdrop` and shows it at once.
+- The dialog and its backdrop fade out when it closes only where the browser supports `overlay`, which keeps the
+  closing dialog in the top layer: Chromium. Firefox and Safari close it at once ([D-05](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)).
+- Safari on macOS does not focus a button when it is clicked, so after the dialog closes, focus can go to the page
+  instead of the trigger. This was not checked on a Mac.
+
+## Migrating from 0.7
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger render={<Button variant="danger" />}>Delete item</AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Delete this item?</AlertDialogTitle>
+    </AlertDialogHeader>
+    <AlertDialogDescription>The item and its log are deleted for all users.</AlertDialogDescription>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction variant="danger" onClick={onDelete}>Delete</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+The markup above replaces it.
+
+- `AlertDialogTrigger`: a `<button>` with `commandfor` and `command="show-modal"`, and `createAlertDialog`.
+- `AlertDialogAction`'s `onClick`: move the destructive operation into a `close` listener that checks
+  `returnValue === 'confirm'`. The library closes and reports; it never deletes.
+- `AlertDialogTitle` and `AlertDialogDescription`: write their `id`s, and name them in the dialog's
+  `aria-labelledby` and `aria-describedby`. Base UI generated them.
+- `AlertDialogAction`'s `variant="danger"` becomes `data-y2-variant="danger"` on the button; `AlertDialogCancel`'s
+  default `secondary` becomes `data-y2-variant="secondary"`. The buttons get `value="cancel"` and `value="confirm"`.
+- `AlertDialog`'s open state and `onOpenChange`: call `showModal()` and `close()` on the dialog, and listen for
+  its `close` event.
+- The dialog is not moved to the end of `<body>`. It stays where it is in the markup, takes the theme of its
+  ancestors, and shows in the top layer.
+- The trigger gets no `aria-haspopup` or `aria-expanded`, which Base UI set.
+- The close-button behavior is unchanged — a click outside still closes nothing — but the focus stays in the
+  dialog where Base UI moved it to `<body>`.
+- CSS that reads `[data-open]`, `[data-starting-style]` or `[data-ending-style]` reads `[open]` and
+  `@starting-style` instead. `.y2-chrome-backdrop` is `::backdrop`.
+- A function as `className`, `render`, and Base UI's event details have no native equivalent.

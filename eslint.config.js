@@ -5,10 +5,10 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { CROSSCUTS } from './scripts/architecture-check.mjs'
 
-// Every folder of src/ that is not a crosscut is a component family (scripts/architecture-check.mjs
-// holds the list of crosscuts). A module may import another folder only when it is a crosscut.
-const families = readdirSync(new URL('./src/', import.meta.url), { withFileTypes: true })
-  .filter(entry => entry.isDirectory() && !CROSSCUTS.has(entry.name))
+// Every folder of src/components/ is a component family (scripts/architecture-check.mjs holds
+// the list of crosscuts). A module may import another family only through a crosscut.
+const families = readdirSync(new URL('./src/components/', import.meta.url), { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
   .map(entry => entry.name)
   .sort()
 
@@ -50,11 +50,11 @@ const syntaxRules = [
   },
 ]
 
-// A story imports the package only through ../index: never a family, a crosscut or an internal
-// module (AGENTS.md).
+// A story imports the package only through ../../../index (from src/components/<family>/storybook/):
+// never a family, a crosscut or an internal module (AGENTS.md).
 const storySyntax = {
-  selector: `${relativeImport}:not([source.value=/^\\.\\.\\/index\\.js$/])`,
-  message: 'A story imports the package only through ../index (AGENTS.md).',
+  selector: `${relativeImport}:not([source.value=/^(\\.\\.\\/){1,3}index\\.js$/])`,
+  message: 'A story imports the package only through ../../../index (AGENTS.md).',
 }
 
 const realmMessage = "Resolve the element's realm with controllerRealm and use its document or window (D-42)."

@@ -1,0 +1,199 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as DialogStories from './Dialog.stories'
+
+<Meta of={DialogStories} />
+
+# Dialog
+
+A modal window: a `<dialog>` with the window chrome, which the browser shows above the page with `showModal()`.
+Dialog has a controller, `createDialog`, for what the browsers at the support floor do not do natively: opening
+the dialog from its trigger button and closing it on a backdrop click.
+
+## Markup
+
+```html
+<button type="button" class="y2-button" data-y2-variant="primary" commandfor="login" command="show-modal">Log in</button>
+
+<dialog class="y2-chrome y2-dialog" id="login" aria-labelledby="login-title" aria-describedby="login-description">
+  <div class="y2-chrome-titlebar y2-dialog-header">
+    <h2 class="y2-chrome-title" id="login-title">Login</h2>
+  </div>
+  <p class="y2-dialog-description" id="login-description">Enter your name to continue.</p>
+  <input class="y2-input" aria-label="Name">
+  <form method="dialog">
+    <div class="y2-dialog-footer">
+      <button class="y2-button">Cancel</button>
+      <button type="button" class="y2-button" data-y2-variant="primary">Enter</button>
+    </div>
+    <button class="y2-button y2-dialog-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+        <path d="M4 4l8 8M12 4l-8 8"></path>
+      </svg>
+    </button>
+  </form>
+</dialog>
+```
+
+```js
+createDialog(document.getElementById('login'))
+```
+
+- The title bar comes first. The close button comes last and sits over the title bar's right end.
+- The footer and the close button are in one `<form method="dialog">`. Its submit buttons, Cancel and the close
+  button, close the dialog. A `type="button"` button, such as Enter, does not.
+- To open the dialog from a script, call `showModal()` on it once it is on the page.
+
+`autofocus` on an element inside the dialog gives it the focus when the dialog opens:
+
+```html
+<button type="button" class="y2-button" data-y2-variant="primary" autofocus>Enter</button>
+```
+
+A dialog opened from another dialog: put its trigger, and the dialog, inside the first one, and create a controller
+for each.
+
+```html
+<dialog class="y2-chrome y2-dialog" id="settings" aria-labelledby="settings-title">
+  <div class="y2-chrome-titlebar y2-dialog-header">
+    <h2 class="y2-chrome-title" id="settings-title">Settings</h2>
+  </div>
+  <button type="button" class="y2-button" commandfor="login" command="show-modal">Log in</button>
+  <dialog class="y2-chrome y2-dialog" id="login" aria-labelledby="login-title">…</dialog>
+  <form method="dialog">
+    <button class="y2-button y2-dialog-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">…</button>
+  </form>
+</dialog>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-chrome y2-dialog`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>`<dialog>`, named by the trigger's `commandfor`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`<dialog>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-describedby`</td><td>`<dialog>`</td><td>the `id` of the description</td><td></td><td>consumer</td></tr>
+    <tr><td>`open`</td><td>`<dialog>`</td><td></td><td></td><td>browser: `showModal()` sets it, closing removes it</td></tr>
+    <tr><td>`y2-chrome-titlebar y2-dialog-header`</td><td>the first child of the dialog</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-dialog-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`method`</td><td>`<form>` in the dialog</td><td>`dialog`</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-dialog-footer`</td><td>the row of buttons in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-dialog-close`</td><td>the close `<button class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm">` in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
+    <tr><td>`commandfor`</td><td>the trigger `<button>`</td><td>the `id` of the dialog</td><td></td><td>consumer</td></tr>
+    <tr><td>`command`</td><td>the trigger `<button>`</td><td>`show-modal`</td><td></td><td>consumer</td></tr>
+    <tr><td>`autofocus`</td><td>an element in the dialog</td><td></td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The backdrop is the dialog's `::backdrop`, in `--y2-color-overlay`.
+- The close button takes the title bar's text, hover and focus colors.
+- The dialog and its backdrop take the tokens of the dialog's ancestors in the DOM, though the dialog shows in the
+  top layer: inside a subtree with its own `data-palette` and `data-mode`, the dialog takes them.
+- While a modal `y2-dialog` is open, the page behind it does not scroll.
+
+## Accessible name and keyboard
+
+The dialog has the role `dialog` and is modal while open. `aria-labelledby` names it after its title and
+`aria-describedby` gives it the description. The browser handles every key:
+
+- The trigger is a button: Enter, Space and a click activate it, and the controller opens the dialog.
+- When the dialog opens, focus moves to its first focusable element, or to the element with `autofocus`.
+- While it is open, the rest of the page is inert: Tab moves only through the dialog and the browser's own
+  controls, and a click outside reaches nothing behind the backdrop.
+- Escape closes the dialog. In a dialog opened from another dialog, it closes only the inner one.
+- When the dialog closes, focus returns to the trigger.
+
+A click on the backdrop closes the dialog; the controller handles it. A press that starts on the dialog and ends on
+the backdrop, such as selecting text, does not close it.
+
+## Without JavaScript
+
+The stylesheet renders the dialog, its backdrop and the scroll lock without a script. Once the dialog is open,
+Escape, the `method="dialog"` form, the focus movement and the inert page work without the controller. A backdrop
+click does nothing without it.
+
+Opening needs either the controller or a browser that supports invoker commands (`commandfor`), which opens the
+dialog from its trigger without a script. The browsers at the support floor (D-02) do not support them.
+
+## Controller
+
+- Import: `import { createDialog } from '@throw-if-null/yesteryear'` (or the `./components/dialog` subpath). The package is published since 1.0.0 (D-03).
+- `createDialog(dialog, options?)` takes the `<dialog>` element and returns a handle.
+  - `options.closeOnBackdropClick` (`boolean`, default `true`): a backdrop click closes the dialog.
+- When it is created, the controller finds each `<button>` whose `commandfor` is the dialog's `id` and whose
+  `command` is `show-modal`, in any letter case, in the dialog's document or shadow root. A click on one opens the
+  dialog with `showModal()`. Create the controller after its triggers are on the page.
+- A backdrop click closes the dialog with `close()`, so the dialog fires its `close` event as it does for Escape
+  and for the form. It fires no `cancel` event, so a `cancel` listener can keep the dialog open on Escape but not on
+  a backdrop click.
+- `handle.destroy()` removes the controller's listeners and leaves the dialog open or closed. A second call, also
+  after a new controller was created for the dialog, does nothing.
+- The controller dispatches no `y2:` event. Listen for the dialog's `close` event to learn that it closed.
+- The controller adds no attribute.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Mistake</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`dialog/not-a-dialog`</td><td>`invalid-markup`</td><td>The element is not a `<dialog>`.</td></tr>
+    <tr><td>`dialog/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, or `closeOnBackdropClick` is not a boolean.</td></tr>
+    <tr><td>`dialog/already-enhanced`</td><td>`invalid-state`</td><td>The dialog already has a controller.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- Invoker commands are a progressive enhancement. Where the browser supports them, it opens the dialog from the
+  trigger too, and its `showModal()` call on the open dialog does nothing.
+- The dialog fades in when it opens in every supported browser. Its backdrop fades in with it in Chromium, Safari
+  and Firefox 159; Firefox 132 animates no `::backdrop` and shows it at once.
+- The dialog and its backdrop fade out when it closes only where the browser supports `overlay`, which keeps the
+  closing dialog in the top layer: Chromium. Firefox and Safari close it at once (D-05).
+- In WebKit 18.2, as Playwright builds it for Linux, the first Escape pressed while a text field has focus does not
+  close the dialog. WebKit 27.2 closes it. Safari 18.2 was not checked.
+- Safari on macOS does not focus a button when it is clicked, so after a dialog opened with the mouse closes, focus
+  can go to the page instead of the trigger. This was not checked on a Mac.
+
+## Migrating from 0.7
+
+```tsx
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger render={<Button variant="primary" />}>Log in</DialogTrigger>
+  <DialogContent closeLabel="Close">
+    <DialogHeader>
+      <DialogTitle>Login</DialogTitle>
+    </DialogHeader>
+    <DialogDescription>Enter your name to continue.</DialogDescription>
+    <Input aria-label="Name" />
+    <DialogFooter>
+      <DialogClose render={<Button />}>Cancel</DialogClose>
+      <Button variant="primary">Enter</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+The markup above replaces it.
+
+- `open` and `onOpenChange`: call `showModal()` and `close()` on the dialog, and listen for its `close` event.
+  `defaultOpen`: call `showModal()` once the dialog is on the page.
+- `DialogTrigger`: a `<button>` with `commandfor` and `command="show-modal"`, and `createDialog`.
+- `DialogClose`: a submit button in the `<form method="dialog">`.
+- `DialogTitle` and `DialogDescription`: write their `id`s, and name them in the dialog's `aria-labelledby` and
+  `aria-describedby`. Base UI generated them.
+- `closeLabel`: the close button's `aria-label`. `showCloseButton={false}`: leave the close button out.
+- `disablePointerDismissal`: `closeOnBackdropClick: false`.
+- The dialog is not moved to the end of `<body>`. It stays where it is in the markup, takes the theme of its
+  ancestors, and shows in the top layer.
+- The trigger gets no `aria-haspopup` or `aria-expanded`, which Base UI set.
+- CSS that reads `[data-open]`, `[data-starting-style]` or `[data-ending-style]` reads `[open]` and
+  `@starting-style` instead. `.y2-chrome-backdrop` is `::backdrop`.
+- A function as `className`, `render`, and Base UI's event details have no native equivalent.

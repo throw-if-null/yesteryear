@@ -1,0 +1,133 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as WindowStories from './Window.stories'
+
+<Meta of={WindowStories} />
+
+# Window
+
+A panel with a title bar, placed in the page flow and named by its title. Window has no controller.
+For a modal window, use Dialog.
+
+## Markup
+
+```html
+<section class="y2-chrome y2-window" aria-labelledby="copy-title">
+  <div class="y2-chrome-titlebar">
+    <span class="y2-chrome-title" id="copy-title">Copy</span>
+  </div>
+  <div class="y2-window-body">
+    <p>Copying 3 files…</p>
+  </div>
+</section>
+```
+
+With a close button. The close action is the consumer's click listener, so a window closes without
+JavaScript only if the consumer closes it without JavaScript:
+
+```html
+<section class="y2-chrome y2-window" aria-labelledby="copy-title">
+  <div class="y2-chrome-titlebar">
+    <span class="y2-chrome-title" id="copy-title">Copy</span>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+        <path d="M4 4l8 8M12 4l-8 8"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="y2-window-body">…</div>
+</section>
+```
+
+```js
+document.querySelector('.y2-window [aria-label="Close"]').addEventListener('click', () => {
+  document.querySelector('.y2-window').remove()
+})
+```
+
+- `aria-labelledby` names the section. Without it, a `<section>` is a nameless generic container,
+  not a region.
+- The title bar is the section's first child, and the body is the second. The close button comes last
+  in the title bar.
+- The close button is a ghost icon button. It has no surface of its own and takes the title bar's
+  text, hover and focus colors.
+- The close SVG is the same glyph as Dialog's close button. `aria-hidden="true"` hides it from
+  assistive technology; the button's `aria-label` names the button.
+- The body holds anything: text, buttons, inputs, other components.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-chrome y2-window`</td><td>`<section>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`<section>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-titlebar`</td><td>the first child of the section</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the title in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>the title, named by the section's `aria-labelledby`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-window-body`</td><td>the content below the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`type`</td><td>the close `<button>`</td><td>`button`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the close `<button class="y2-button">`</td><td>`ghost`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the close `<button class="y2-button">`</td><td>`icon-sm`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `.y2-chrome`, `.y2-chrome-titlebar` and `.y2-chrome-title` are the window chrome that Window and
+  Dialog share, so every window-like surface looks the same: a border in `--y2-color-border`, a
+  surface in `--y2-color-surface`, and a title bar in `--y2-color-titlebar` with its
+  `--y2-color-titlebar-text` text.
+- The window has no width of its own. Set one, such as a `width` style.
+- A title wider than the title bar truncates with an ellipsis.
+
+## Accessible name and keyboard
+
+The section has the role `region`, named by `aria-labelledby` after its title. The section has no keys
+of its own; Tab moves through its focusable elements in DOM order, among them the close button, which
+Enter, Space and a click activate. The browser handles all three.
+
+## Without JavaScript
+
+The section renders, is named and is laid out without a script, and the close button is a working
+button. Without a listener it does nothing when activated.
+
+## Browser caveats
+
+The frame and the title bar are plain CSS. The entry and exit transitions of the overlay are the
+window chrome's, shared with the dialog families and documented in Dialog's Browser caveats:
+`@starting-style` and `overlay` are at the D-02 floor, and where a browser does not keep the
+overlay rendered while it exits, the window closes without the fade.
+
+## Migrating from 0.7
+
+```tsx
+<Window title="Copy" onClose={close} closeLabel="Dismiss">
+  <p>Copying 3 files…</p>
+</Window>
+```
+
+```html
+<section class="y2-chrome y2-window" aria-labelledby="copy-title">
+  <div class="y2-chrome-titlebar">
+    <span class="y2-chrome-title" id="copy-title">Copy</span>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Dismiss">
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+        <path d="M4 4l8 8M12 4l-8 8"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="y2-window-body">
+    <p>Copying 3 files…</p>
+  </div>
+</section>
+```
+
+- `title`: write the `.y2-chrome-title` span and name the section with `aria-labelledby`. Base UI
+  generated the id.
+- `onClose`: a `click` listener on the close button. The listener owns what closing does.
+- `closeLabel`: the close button's `aria-label`.
+- A window without `onClose`: leave the close button out of the title bar.
+- `children` go in `.y2-window-body`.
+- The window is not a `<dialog>` and keeps no Base UI state hook, so no CSS read changes.
+- A function as `className` has no native equivalent.

@@ -1,0 +1,139 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as ButtonStories from './Button.stories'
+
+<Meta of={ButtonStories} />
+
+# Button
+
+The `y2-button` class styles a `<button>`, a link, or a label around a file input as a button. Button has
+no controller.
+
+## Markup
+
+```html
+<button type="button" class="y2-button">Save</button>
+```
+
+With a variant and a size:
+
+```html
+<button type="submit" class="y2-button" data-y2-variant="primary" data-y2-size="sm">Save</button>
+```
+
+A button that holds only an icon is named by `aria-label`:
+
+```html
+<button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon" aria-label="Close">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M4 4l8 8M12 4l-8 8"></path>
+  </svg>
+</button>
+```
+
+A link that navigates:
+
+```html
+<a class="y2-button" href="/map">Open map</a>
+```
+
+A file picker: a label around a file input, which is the label's direct child. The stylesheet hides the input
+visually and keeps it focusable.
+
+```html
+<label class="y2-button">
+  Import
+  <input type="file" name="item" accept=".json">
+</label>
+```
+
+Disabled:
+
+```html
+<button type="button" class="y2-button" disabled>Save</button>
+
+<label class="y2-button" aria-disabled="true">
+  Import
+  <input type="file" name="item" accept=".json" disabled>
+</label>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-button`</td><td>`<button>`, `<a>`, or `<label>` around `<input type="file">`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the `y2-button` element</td><td>`primary`, `secondary`, `ghost`, `danger`</td><td>`secondary`</td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the `y2-button` element</td><td>`sm`, `md`, `icon`, `icon-sm`</td><td>`md`</td><td>consumer</td></tr>
+    <tr><td>`type`</td><td>`<button>`</td><td>`button`, `submit`, `reset`</td><td>`submit`</td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`<button>`, or the file input of a label</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-disabled`</td><td>`<label>`</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>a button with `data-y2-size` `icon` or `icon-sm`</td><td>the name</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `ghost` has no surface and takes the text color of what it sits on, such as a title bar.
+- `icon` and `icon-sm` are square, for a button that holds only an icon.
+- `disabled` and `aria-disabled="true"` render the button at 50 % opacity with a not-allowed cursor.
+
+## Accessible name and keyboard
+
+- `<button>`: role `button`, named by its text or by `aria-label`. Tab reaches it, and Enter and Space activate
+  it. The browser handles both.
+- `<a href>`: role `link`, named by its text. Enter follows it. Use a link only to navigate.
+- Label around a file input: the label has no role and is not focusable. The file input inside it is the
+  control: Chromium and Firefox expose it as a button named by the label's text. Tab reaches the input, Enter
+  and Space open the file chooser, and a click on the label opens it too. The browser handles all three. While
+  the input has keyboard focus, the label shows the focus ring.
+- `disabled` takes a `<button>`, or the file input of a label, out of the Tab order, and the browser activates
+  neither. `aria-disabled="true"` only exposes the state and changes the look, so a disabled label also needs
+  `disabled` on its input.
+- The focus ring is a 2px outline in `--y2-color-focus`, shown on `:focus-visible`.
+
+## Forms
+
+- A `<button>` without `type` submits its form. Write `type="button"` on a button that does not submit.
+- A file input submits the chosen files under its `name`. `accept`, `multiple` and `required` go on the input.
+
+## Without JavaScript
+
+Every form of Button works without JavaScript.
+
+## Browser caveats
+
+- Safari on macOS, with its default settings, moves focus with Tab only to text fields and select menus. It
+  reaches buttons, links and file inputs with Option-Tab, or with Tab after the user turns on "Press Tab to
+  highlight each item" in Safari's settings.
+
+## Migrating from 0.7
+
+```tsx
+<Button onClick={save}>Save</Button>
+<Button variant="primary" size="sm" type="submit">Save</Button>
+<Button size="icon" aria-label="Close"><CloseIcon /></Button>
+<Button nativeButton={false} render={<label />} disabled={busy}>
+  Import
+  <input type="file" hidden onChange={importItem} />
+</Button>
+```
+
+```html
+<button type="button" class="y2-button">Save</button>
+<button type="submit" class="y2-button" data-y2-variant="primary" data-y2-size="sm">Save</button>
+<button type="button" class="y2-button" data-y2-size="icon" aria-label="Close"><svg aria-hidden="true">…</svg></button>
+<label class="y2-button" aria-disabled="true">
+  Import
+  <input type="file" disabled>
+</label>
+```
+
+- `Button` renders `type="button"`. A `<button>` without `type` submits its form, so write `type="button"`.
+- `onClick` becomes a `click` listener. For a file picker, listen for `change` on the file input.
+- `render` and `nativeButton={false}`: write the element itself, `<a>` or `<label>`. A label does not get
+  `role="button"` or `tabindex`: the file input inside it takes the focus.
+- Remove `hidden` from the file input of a label: `hidden` takes it out of the Tab order. Set `disabled` on the
+  input and `aria-disabled="true"` on the label together.
+- CSS that reads `[data-disabled]` reads `:disabled` and `[aria-disabled="true"]` instead.
+- A function as `className`, and Base UI's event details, have no native equivalent.

@@ -1,0 +1,191 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SheetStories from './Sheet.stories'
+
+<Meta of={SheetStories} />
+
+# Sheet
+
+A modal panel along one screen edge, full height: a `<dialog>` with the window chrome and
+`data-y2-side`, which the browser shows above the page with `showModal()` and the stylesheet slides in
+from its side. Sheet has a controller, `createSheet`, for what the browsers at the support floor do
+not do natively: opening the sheet from its trigger button and closing it on a backdrop click.
+
+## Markup
+
+```html
+<button type="button" class="y2-button" data-y2-variant="secondary" commandfor="settings" command="show-modal">Open settings</button>
+
+<dialog class="y2-chrome y2-sheet" data-y2-side="right" id="settings" aria-labelledby="settings-title" aria-describedby="settings-description">
+  <div class="y2-chrome-titlebar y2-sheet-header">
+    <h2 class="y2-chrome-title" id="settings-title">Settings</h2>
+  </div>
+  <p class="y2-sheet-description" id="settings-description">Display preferences for this browser.</p>
+  <div class="y2-sheet-footer">
+    <button type="button" class="y2-button" data-y2-variant="primary">Done</button>
+  </div>
+  <form method="dialog">
+    <button class="y2-button y2-sheet-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+        <path d="M4 4l8 8M12 4l-8 8"></path>
+      </svg>
+    </button>
+  </form>
+</dialog>
+```
+
+```js
+createSheet(document.getElementById('settings'))
+```
+
+- The title bar comes first. The close button comes last and sits over the title bar's right end.
+- The close button is in a `<form method="dialog">`. Submitting the form closes the sheet. Buttons
+  that only act, such as `Done`, stay outside the form.
+- To open the sheet from a script, call `showModal()` on it once it is on the page.
+
+A sheet on the left edge carries `data-y2-side="left"`; the border moves to its inner edge and it
+slides in from the left.
+
+A sheet without the close button takes its name from `aria-label`:
+
+```html
+<dialog class="y2-chrome y2-sheet" data-y2-side="right" id="filters" aria-label="Filters">…</dialog>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-chrome y2-sheet`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-side`</td><td>`<dialog>`</td><td>`right`, `left`</td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>`<dialog>`, named by the trigger's `commandfor`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`<dialog>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-describedby`</td><td>`<dialog>`</td><td>the `id` of the description</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>`<dialog>`</td><td>the name, for a sheet without a title or close button</td><td></td><td>consumer</td></tr>
+    <tr><td>`open`</td><td>`<dialog>`</td><td></td><td></td><td>browser: `showModal()` sets it, closing removes it</td></tr>
+    <tr><td>`y2-chrome-titlebar y2-sheet-header`</td><td>the first child of the sheet</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-sheet-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-sheet-footer`</td><td>the row of buttons at the bottom</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`method`</td><td>`<form>` in the sheet</td><td>`dialog`</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-sheet-close`</td><td>the close `<button class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm">` in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
+    <tr><td>`commandfor`</td><td>the trigger `<button>`</td><td>the `id` of the sheet</td><td></td><td>consumer</td></tr>
+    <tr><td>`command`</td><td>the trigger `<button>`</td><td>`show-modal`</td><td></td><td>consumer</td></tr>
+    <tr><td>`autofocus`</td><td>an element in the sheet</td><td></td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The backdrop is the sheet's `::backdrop`, in `--y2-color-overlay`.
+- The close button takes the title bar's text, hover and focus colors.
+- The sheet is 24 rem wide, full height, and anchored to its edge; the inner edge carries the border.
+- The sheet and its backdrop take the tokens of the sheet's ancestors in the DOM, though the sheet
+  shows in the top layer.
+- While a modal `y2-sheet` is open, the page behind it does not scroll.
+- `prefers-reduced-motion: reduce` turns the slide-in off; the backdrop still fades.
+
+## Accessible name and keyboard
+
+The sheet has the role `dialog` and is modal while open. `aria-labelledby` names it after its title,
+or `aria-label` names it directly. The browser handles every key:
+
+- The trigger is a button: Enter, Space and a click activate it, and the controller opens the sheet.
+- When the sheet opens, focus moves to its first focusable element, or to the element with
+  `autofocus`.
+- While it is open, the rest of the page is inert: Tab moves only through the sheet and the browser's
+  own controls, and a click outside reaches nothing behind the backdrop.
+- Escape closes the sheet.
+- When the sheet closes, focus returns to the trigger.
+
+A click on the backdrop closes the sheet; the controller handles it. A press that starts on the sheet
+and ends on the backdrop, such as selecting text, does not close it.
+
+## Without JavaScript
+
+The stylesheet renders the sheet, its backdrop and the scroll lock without a script. Once the sheet
+is open, Escape, the `method="dialog"` form, the focus movement and the inert page work without the
+controller. A backdrop click does nothing without it.
+
+Opening needs either the controller or a browser that supports invoker commands (`commandfor`),
+which opens the sheet from its trigger without a script. The browsers at the support floor (D-02) do
+not support them.
+
+## Controller
+
+- Import: `import { createSheet } from '@throw-if-null/yesteryear'` (or the `./components/sheet` subpath). The package is published since 1.0.0 (D-03).
+- `createSheet(sheet, options?)` takes the `<dialog>` element and returns a handle.
+  - `options.closeOnBackdropClick` (`boolean`, default `true`): a backdrop click closes the sheet.
+- When it is created, the controller finds each `<button>` whose `commandfor` is the sheet's `id` and
+  whose `command` is `show-modal`, in any letter case, in the sheet's document or shadow root. A
+  click on one opens the sheet with `showModal()`. Create the controller after its triggers are on
+  the page.
+- A backdrop click closes the sheet with `close()`, so the sheet fires its `close` event as it does
+  for Escape and for the form. It fires no `cancel` event, so a `cancel` listener can keep the sheet
+  open on Escape but not on a backdrop click.
+- `handle.destroy()` removes the controller's listeners and leaves the sheet open or closed. A
+  second call, also after a new controller was created for the sheet, does nothing.
+- The controller dispatches no `y2:` event. Listen for the sheet's `close` event to learn that it
+  closed.
+- The controller adds no attribute.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Mistake</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`sheet/not-a-dialog`</td><td>`invalid-markup`</td><td>The element is not a `<dialog>`.</td></tr>
+    <tr><td>`sheet/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, or `closeOnBackdropClick` is not a boolean.</td></tr>
+    <tr><td>`sheet/already-enhanced`</td><td>`invalid-state`</td><td>The sheet already has a controller.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- Invoker commands are a progressive enhancement. Where the browser supports them, it opens the sheet
+  from the trigger too, and its `showModal()` call on the open sheet does nothing.
+- The sheet slides in when it opens in every supported browser. Its backdrop fades in with it in
+  Chromium, Safari and Firefox 159; Firefox 132 animates no `::backdrop` and shows it at once.
+- The sheet slides out when it closes only where the browser supports `overlay`, which keeps the
+  closing sheet in the top layer: Chromium. Firefox and Safari close it at once (D-05).
+- In WebKit 18.2, as Playwright builds it for Linux, the first Escape pressed while a text field has
+  focus does not close the sheet. WebKit 27.2 closes it. Safari 18.2 was not checked.
+- Safari on macOS does not focus a button when it is clicked, so after a sheet opened with the mouse
+  closes, focus can go to the page instead of the trigger. This was not checked on a Mac.
+
+## Migrating from 0.7
+
+```tsx
+<Sheet defaultOpen>
+  <SheetTrigger render={<Button />}>Open settings</SheetTrigger>
+  <SheetContent side="right">
+    <SheetHeader>
+      <SheetTitle>Settings</SheetTitle>
+    </SheetHeader>
+    <SheetDescription>Display preferences for this browser.</SheetDescription>
+    <SheetFooter>
+      <Button variant="primary">Done</Button>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
+The markup above replaces it.
+
+- `open` and `onOpenChange`: call `showModal()` and `close()` on the dialog, and listen for its
+  `close` event. `defaultOpen`: call `showModal()` once the sheet is on the page.
+- `SheetTrigger`: a `<button>` with `commandfor` and `command="show-modal"`, and `createSheet`.
+- `SheetClose`: the close button in the `<form method="dialog">`.
+- `SheetTitle` and `SheetDescription`: write their `id`s, and name them in the sheet's
+  `aria-labelledby` and `aria-describedby`. Base UI generated them.
+- `side`: `data-y2-side`. `closeLabel`: the close button's `aria-label`. `showCloseButton={false}`:
+  leave the close button and its form out, and name the sheet with `aria-label`.
+- The sheet is not moved to the end of `<body>`. It stays where it is in the markup, takes the theme
+  of its ancestors, and shows in the top layer.
+- The trigger gets no `aria-haspopup` or `aria-expanded`, which Base UI set.
+- CSS that reads `[data-open]`, `[data-starting-style]` or `[data-ending-style]` reads `[open]` and
+  `@starting-style` instead. `.y2-chrome-backdrop` is `::backdrop`.
+- A function as `className`, `render`, and Base UI's event details have no native equivalent.

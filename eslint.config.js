@@ -50,11 +50,11 @@ const syntaxRules = [
   },
 ]
 
-// A story imports the package only through ../../index (from src/components/<family>/): never a
-// family, a crosscut or an internal module (AGENTS.md).
+// A story imports the package only through ../../../index (from src/components/<family>/storybook/):
+// never a family, a crosscut or an internal module (AGENTS.md).
 const storySyntax = {
-  selector: `${relativeImport}:not([source.value=/^(\\.\\.\\/){1,2}index\\.js$/])`,
-  message: 'A story imports the package only through ../../index (AGENTS.md).',
+  selector: `${relativeImport}:not([source.value=/^(\\.\\.\\/){1,3}index\\.js$/])`,
+  message: 'A story imports the package only through ../../../index (AGENTS.md).',
 }
 
 const realmMessage = "Resolve the element's realm with controllerRealm and use its document or window (D-42)."

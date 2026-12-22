@@ -470,9 +470,13 @@ export async function main(argv) {
     return 2
   }
   const folder = listFolder(names[0])
-  const files = existsSync(folder) ? readdirSync(folder).filter(name => name.endsWith('.mutations.json')) : []
+  // A component keeps its lists in its test/ folder beside the entry; a fixture folder keeps them at its root.
+  const listDirs = [folder, join(folder, 'test')]
+  const files = listDirs
+    .filter(dir => existsSync(dir))
+    .flatMap(dir => readdirSync(dir).filter(name => name.endsWith('.mutations.json')).map(name => join(dir, name)))
   if (files.length === 0) {
-    console.error(`No ${relative(ROOT, folder)}/*.mutations.json found.`)
+    console.error(`No ${relative(ROOT, folder)}/**/*.mutations.json found.`)
     return 2
   }
 
@@ -483,8 +487,8 @@ export async function main(argv) {
   let ran = 0
   try {
     for (const file of files) {
-      const path = join(folder, file)
-      console.error(`${file}`)
+      const path = file
+      console.error(`${relative(ROOT, file)}`)
       const rows = await runList(path, only, options, next)
       if (rows.length === 0) continue
       ran += rows.length

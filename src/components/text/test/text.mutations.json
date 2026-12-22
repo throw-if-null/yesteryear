@@ -1,0 +1,27 @@
+{
+  "tests": {
+    "sizes": {
+      "runner": "story-native",
+      "file": "src/components/text/storybook/Text.stories.ts",
+      "name": "Sizes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "margin-top-nonzero",
+      "criterion": "text-element-and-margin",
+      "file": "src/components/text/text.css",
+      "find": ".y2-text {\n  margin: 0;",
+      "replace": ".y2-text {\n  margin-top: 4px;",
+      "test": "sizes"
+    },
+    {
+      "id": "element-not-span",
+      "criterion": "text-element-and-margin",
+      "file": "src/components/text/storybook/Text.stories.ts",
+      "find": "<span class=\"y2-text\" data-y2-size=\"xs\" data-y2-tone=\"muted\">Muted caption as a span</span>",
+      "replace": "<p class=\"y2-text\" data-y2-size=\"xs\" data-y2-tone=\"muted\">Muted caption as a span</p>",
+      "test": "sizes"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ export function startServer() {
     const { pathname } = new URL(req.url, 'http://127.0.0.1')
     const record = status => requests.push({ path: pathname, status })
     const relative = pathname.startsWith(MOUNT) ? pathname.slice(MOUNT.length) : null
-    const roots = [DATA, ...FAMILIES, DIST]
+    const roots = [DATA, ...FAMILIES.map(family => join(family, 'test')), ...FAMILIES, DIST]
     const candidates = relative === null ? [] : roots.map(root => [join(root, relative), root])
     const file = candidates
       .map(([candidate, base]) => (resolve(candidate).startsWith(resolve(base) + sep) && existsSync(candidate) ? candidate : null))

@@ -1,0 +1,27 @@
+{
+  "tests": {
+    "as-section-heading": {
+      "runner": "story-native",
+      "file": "src/components/overline/storybook/Overline.stories.ts",
+      "name": "As Section Heading"
+    }
+  },
+  "mutations": [
+    {
+      "id": "element-not-heading",
+      "criterion": "overline-heading",
+      "file": "src/components/overline/storybook/Overline.stories.ts",
+      "find": "<h3 class=\"y2-overline\">Display</h3>",
+      "replace": "<p class=\"y2-overline\">Display</p>",
+      "test": "as-section-heading"
+    },
+    {
+      "id": "not-uppercase",
+      "criterion": "overline-heading",
+      "file": "src/components/overline/overline.css",
+      "find": "  text-transform: uppercase;",
+      "replace": "  text-transform: none;",
+      "test": "as-section-heading"
+    }
+  ]
+}

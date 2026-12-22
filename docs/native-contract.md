@@ -58,7 +58,7 @@ A failed `create*` call changes nothing, so a validation error leaves no partial
 
 ## Component page template
 
-Each native component has one documentation page in the native Storybook, `src/components/<family>/<Component>.mdx` beside its stories (the non-component pages, Tokens and Observability, stay in `.storybook-native/`),
+Each native component has one documentation page in the native Storybook, `src/components/<family>/storybook/<Component>.mdx` beside its stories (the non-component pages, Tokens and Observability, stay in `.storybook-native/`),
 which `<Meta of={…} />` attaches to the component's stories. Copy the template below and replace each placeholder in
 angle brackets. Leave out a section marked "Only" when it does not apply. Storybook's MDX does not render Markdown
 tables, so write the table as an HTML `<table>`. Link to `DECISIONS.md`, the controller lifecycle and README for what

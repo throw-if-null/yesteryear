@@ -156,9 +156,9 @@ test('class-contract: every documented class and hook is styled, and every style
   const pageFiles = [
     ...readdirSync(join(ROOT, '.storybook-native')).filter(name => name.endsWith('.mdx')).map(name => join(ROOT, '.storybook-native', name)),
     ...readdirSync(join(ROOT, 'src', 'components')).flatMap(family =>
-      readdirSync(join(ROOT, 'src', 'components', family))
+      readdirSync(join(ROOT, 'src', 'components', family, 'storybook'))
         .filter(name => name.endsWith('.mdx'))
-        .map(name => join(ROOT, 'src', 'components', family, name))),
+        .map(name => join(ROOT, 'src', 'components', family, 'storybook', name))),
   ]
   for (const file of pageFiles) {
     const mdx = readFileSync(file, 'utf8')

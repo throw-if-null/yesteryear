@@ -25,7 +25,7 @@ Layout:
 - `src/tokens/`: palette and semantic tokens with the root values of the one theme.
 - `src/themes/`: the palette and mode overrides of the one theme, under `[data-palette=…]` and
   `[data-mode=…]`.
-- `src/components/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts`, its `<Component>.mdx` page and, when the family
+- `src/components/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts`, its `storybook/<Component>.mdx` page and, when the family
   needs behavior HTML does not provide, `<name>.ts` with its controller, `*.test.mjs` and its consumer page (`<name>.html`, `<name>-consumer.test.mjs`).
 - `src/window-chrome/`: the frame, title bar and overlay styles that every window-like family shares.
 - `testing/`: the cross-family consumer proofs (UI-018, UI-040): `consumer-support.mjs`, the
@@ -34,7 +34,7 @@ Layout:
   controller, `lifecycle.html` the stress, `nested.html` the overlays), their tests in
   `consumer.test.mjs`, and the packed-consumer trial in `pack.test.mjs`, with the mutation lists
   beside them. A family's own page and consumer test sit in its folder
-  (`src/components/<family>/<family>.html`, `<family>-consumer.test.mjs`). `npm run build` first;
+  (`test/<family>.html`, `test/<family>-consumer.test.mjs`). `npm run build` first;
   `pack.test.mjs` runs behind `UI_PACK=1`, which `npm run test:pack` sets.
 - `examples/`: the consumer fixtures outside the package (UI-041, UI-042): the HTMX fragment
   lifecycle and the React integration. Each owns its adapter, its `README.md` and the test

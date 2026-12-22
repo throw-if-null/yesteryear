@@ -543,7 +543,7 @@ test('mutation-cache: a second run of an entry reports it cached, and it runs ag
 
 test('mutation-survivor: a no-op edit is classified SURVIVED, the command exits non-zero and no manifest is written', () => {
   // A pure Node test, so the probe needs no browser: the entry test of src/index.test.mjs.
-  const path = join(ROOT, 'src', 'components', 'slider', 'slider.mutations.json')
+  const path = join(ROOT, 'src', 'components', 'slider', 'test', 'slider.mutations.json')
   const original = readFileSync(path, 'utf8')
   const dir = mkdtempSync(join(tmpdir(), 'y2-manifest-'))
   const manifest = join(dir, 'manifest.json')

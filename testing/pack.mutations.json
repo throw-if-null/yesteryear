@@ -2,7 +2,7 @@
   "tests": {
     "packed-install": {
       "runner": "node",
-      "file": "testing/consumer/pack.test.mjs",
+      "file": "testing/pack.test.mjs",
       "name": "^packed-install:",
       "env": {
         "UI_PACK": "1"
@@ -10,7 +10,7 @@
     },
     "packed-every-subpath": {
       "runner": "node",
-      "file": "testing/consumer/pack.test.mjs",
+      "file": "testing/pack.test.mjs",
       "name": "^packed-every-subpath:",
       "env": {
         "UI_PACK": "1"
@@ -18,7 +18,7 @@
     },
     "packed-browser-consumer": {
       "runner": "node",
-      "file": "testing/consumer/pack.test.mjs",
+      "file": "testing/pack.test.mjs",
       "name": "^packed-browser-consumer:",
       "env": {
         "UI_PACK": "1"
@@ -26,7 +26,7 @@
     },
     "packed-selective-graph": {
       "runner": "node",
-      "file": "testing/consumer/pack.test.mjs",
+      "file": "testing/pack.test.mjs",
       "name": "^packed-selective-graph:",
       "env": {
         "UI_PACK": "1"
@@ -34,7 +34,7 @@
     },
     "packed-react-production": {
       "runner": "node",
-      "file": "testing/consumer/pack.test.mjs",
+      "file": "testing/pack.test.mjs",
       "name": "^packed-react-production:",
       "env": {
         "UI_PACK": "1"

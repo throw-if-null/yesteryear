@@ -279,7 +279,7 @@ order whatever order the entries finish in.
   `src/components/toggle/toggle.mutations.json`, is an example.
 - The argument names a component folder under `src/` or a fixture folder under `examples/`;
   `npm run test:mutations -- examples/htmx` runs `examples/htmx/htmx.mutations.json`.
-- The pack list of `testing/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
+- The pack list of `testing/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
   `UI_PACK=1 npm run test:mutations -- consumer`.
 
 ### Stories and documentation

@@ -69,7 +69,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: UI_PACK=1 node --test --test-name-pattern="packed-every-subpath" testing/consumer/pack.test.mjs
+      - run: UI_PACK=1 node --test --test-name-pattern="packed-every-subpath" testing/pack.test.mjs
 
   # The engine matrix, one engine and shard per job: a job runs one engine, and
   # `node --test --test-shard` splits that engine's test files. Each file runs every engine in

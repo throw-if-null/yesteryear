@@ -2,47 +2,47 @@
   "tests": {
     "css-only-page": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^css-only-page:",
       "matches": 2
     },
     "controller-page": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^controller-page",
       "matches": 10
     },
     "no-js": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^no-js",
       "matches": 10
     },
     "lifecycle-page": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^lifecycle-page:",
       "matches": 1
     },
     "nested-overlays": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^nested-overlays:",
       "matches": 1
     },
     "native-select-page": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^native-select-page: a plain-text"
     },
     "native-select-page-no-js": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^native-select-page: with scripts"
     },
     "forced-colors": {
       "runner": "node",
-      "file": "testing/consumer/consumer.test.mjs",
+      "file": "testing/consumer.test.mjs",
       "name": "^forced-colors-reflow"
     }
   },
@@ -82,7 +82,7 @@
     {
       "id": "css-only-family",
       "criterion": "css-only-page",
-      "file": "testing/consumer/css-only.html",
+      "file": "testing/data/css-only.html",
       "find": "        <span class=\"y2-badge\">Status</span>\n        <span class=\"y2-badge\" data-y2-variant=\"accent\">New</span>\n",
       "replace": "",
       "test": "css-only-page"
@@ -90,7 +90,7 @@
     {
       "id": "controller-relative-url",
       "criterion": "controller-page",
-      "file": "testing/consumer/toggle.html",
+      "file": "testing/data/toggle.html",
       "find": "from './components/toggle/toggle.js'",
       "replace": "from '/components/toggle/toggle.js'",
       "test": "controller-page"
@@ -98,7 +98,7 @@
     {
       "id": "toolbar-relative-url",
       "criterion": "controller-page",
-      "file": "testing/consumer/toolbar.html",
+      "file": "testing/data/toolbar.html",
       "find": "from './components/toolbar/toolbar.js'",
       "replace": "from '/components/toolbar/toolbar.js'",
       "test": "controller-page"
@@ -122,7 +122,7 @@
     {
       "id": "no-js-toggle-state",
       "criterion": "no-js",
-      "file": "testing/consumer/toggle.html",
+      "file": "testing/data/toggle.html",
       "find": "aria-pressed=\"false\"",
       "replace": "aria-pressed=\"true\"",
       "test": "no-js"
@@ -130,7 +130,7 @@
     {
       "id": "no-js-toolbar-state",
       "criterion": "no-js",
-      "file": "testing/consumer/toolbar.html",
+      "file": "testing/data/toolbar.html",
       "find": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
       "replace": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
       "test": "no-js"
@@ -146,7 +146,7 @@
     {
       "id": "nested-sheet-trigger",
       "criterion": "nested-overlays",
-      "file": "testing/consumer/nested.html",
+      "file": "testing/data/nested.html",
       "find": "commandfor=\"sheet\" command=\"show-modal\"",
       "replace": "commandfor=\"missing\" command=\"show-modal\"",
       "test": "nested-overlays"
@@ -170,7 +170,7 @@
     {
       "id": "native-select-required-removed",
       "criterion": "native-select-page: required blocks an empty value",
-      "file": "testing/consumer/select.html",
+      "file": "testing/data/select.html",
       "find": " name=\"country\" required>",
       "replace": " name=\"country\">",
       "test": "native-select-page"
@@ -178,7 +178,7 @@
     {
       "id": "native-select-disabled-removed",
       "criterion": "native-select-page: a disabled select submits nothing",
-      "file": "testing/consumer/select.html",
+      "file": "testing/data/select.html",
       "find": " id=\"carrier\" name=\"carrier\" disabled>",
       "replace": " id=\"carrier\" name=\"carrier\">",
       "test": "native-select-page"
@@ -186,7 +186,7 @@
     {
       "id": "native-select-controller-imported",
       "criterion": "native-select-page: no controller module is requested",
-      "file": "testing/consumer/select.html",
+      "file": "testing/data/select.html",
       "find": "  <script>\n    // The page's own behavior",
       "replace": "  <script type=\"module\">import { createSelect } from './select/select.js'</script>\n  <script>\n    // The page's own behavior",
       "test": "native-select-page"

@@ -28,7 +28,7 @@ Layout:
 - `src/components/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts` and, when the family
   needs behavior HTML does not provide, `<name>.ts` with its controller and `*.test.mjs`.
 - `src/window-chrome/`: the frame, title bar and overlay styles that every window-like family shares.
-- `testing/consumer/`: the consumer-proof harness (UI-018, UI-040): the static fixture pages
+- `testing/`: the consumer-proof harness (UI-018, UI-040): the static fixture pages
   `css-only.html`, which holds every family without a controller, and one page per controller
   family (`dialog.html`, `select.html`, `toast.html`, …), plus `lifecycle.html` for the 100-cycle
   stress and `nested.html` for the nested overlays, their tests in `consumer.test.mjs`, and the
@@ -79,7 +79,7 @@ Rules for this package:
   or changed assertion, add an entry to the component's or fixture's mutation list
   (`src/components/<component>/<name>.mutations.json`, or `<fixture>/*.mutations.json` for a fixture folder under
   `examples/`) and run `npm run test:mutations -- <component|fixture-folder>`. The pack list of
-  `testing/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break and restore
+  `testing/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break and restore
   code by hand. README's "Mutation tests" describes the format.
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,

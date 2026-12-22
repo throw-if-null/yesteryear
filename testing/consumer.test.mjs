@@ -12,10 +12,11 @@ import { extname, join, resolve, sep } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
-import { installListeners } from '../listeners.test-support.mjs'
+import { installListeners } from './listeners.test-support.mjs'
 
-const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const HERE = fileURLToPath(new URL('.', import.meta.url))
+const DATA = join(HERE, 'data')
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -31,7 +32,7 @@ const CONTENT_TYPES = {
   '.map': 'application/json',
 }
 
-// Serves the pages of this folder and the build output under MOUNT, and records every request's path
+// Serves the pages of `data/` and the build output under MOUNT, and records every request's path
 // and status. A path that escapes a served directory, or is outside MOUNT, gets a 404.
 function startServer() {
   const requests = []
@@ -40,7 +41,7 @@ function startServer() {
     const record = status => requests.push({ path: pathname, status })
     const relative = pathname.startsWith(MOUNT) ? pathname.slice(MOUNT.length) : null
     const candidates = relative === null ? [] : [
-      [join(HERE, relative), HERE],
+      [join(DATA, relative), DATA],
       [join(DIST, relative), DIST],
     ]
     const file = candidates

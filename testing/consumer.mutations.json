@@ -6,18 +6,6 @@
       "name": "^css-only-page:",
       "matches": 2
     },
-    "controller-page": {
-      "runner": "node",
-      "file": "testing/consumer.test.mjs",
-      "name": "^controller-page",
-      "matches": 10
-    },
-    "no-js": {
-      "runner": "node",
-      "file": "testing/consumer.test.mjs",
-      "name": "^no-js",
-      "matches": 10
-    },
     "lifecycle-page": {
       "runner": "node",
       "file": "testing/consumer.test.mjs",
@@ -32,18 +20,42 @@
     },
     "native-select-page": {
       "runner": "node",
-      "file": "testing/consumer.test.mjs",
+      "file": "src/components/select/select-consumer.test.mjs",
       "name": "^native-select-page: a plain-text"
     },
     "native-select-page-no-js": {
       "runner": "node",
-      "file": "testing/consumer.test.mjs",
+      "file": "src/components/select/select-consumer.test.mjs",
       "name": "^native-select-page: with scripts"
     },
     "forced-colors": {
       "runner": "node",
       "file": "testing/consumer.test.mjs",
       "name": "^forced-colors-reflow"
+    },
+    "controller-page-toggle": {
+      "runner": "node",
+      "file": "src/components/toggle/toggle-consumer.test.mjs",
+      "name": "^controller-page toggle.html:",
+      "matches": 1
+    },
+    "controller-page-toolbar": {
+      "runner": "node",
+      "file": "src/components/toolbar/toolbar-consumer.test.mjs",
+      "name": "^controller-page toolbar.html:",
+      "matches": 1
+    },
+    "no-js-toggle": {
+      "runner": "node",
+      "file": "src/components/toggle/toggle-consumer.test.mjs",
+      "name": "^no-js toggle.html:",
+      "matches": 1
+    },
+    "no-js-toolbar": {
+      "runner": "node",
+      "file": "src/components/toolbar/toolbar-consumer.test.mjs",
+      "name": "^no-js toolbar.html:",
+      "matches": 1
     }
   },
   "mutations": [
@@ -90,7 +102,7 @@
     {
       "id": "controller-relative-url",
       "criterion": "controller-page",
-      "file": "testing/data/toggle.html",
+      "file": "src/components/toggle/toggle.html",
       "find": "from './components/toggle/toggle.js'",
       "replace": "from '/components/toggle/toggle.js'",
       "test": "controller-page"
@@ -98,7 +110,7 @@
     {
       "id": "toolbar-relative-url",
       "criterion": "controller-page",
-      "file": "testing/data/toolbar.html",
+      "file": "src/components/toolbar/toolbar.html",
       "find": "from './components/toolbar/toolbar.js'",
       "replace": "from '/components/toolbar/toolbar.js'",
       "test": "controller-page"
@@ -122,7 +134,7 @@
     {
       "id": "no-js-toggle-state",
       "criterion": "no-js",
-      "file": "testing/data/toggle.html",
+      "file": "src/components/toggle/toggle.html",
       "find": "aria-pressed=\"false\"",
       "replace": "aria-pressed=\"true\"",
       "test": "no-js"
@@ -130,7 +142,7 @@
     {
       "id": "no-js-toolbar-state",
       "criterion": "no-js",
-      "file": "testing/data/toolbar.html",
+      "file": "src/components/toolbar/toolbar.html",
       "find": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
       "replace": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
       "test": "no-js"
@@ -170,7 +182,7 @@
     {
       "id": "native-select-required-removed",
       "criterion": "native-select-page: required blocks an empty value",
-      "file": "testing/data/select.html",
+      "file": "src/components/select/select.html",
       "find": " name=\"country\" required>",
       "replace": " name=\"country\">",
       "test": "native-select-page"
@@ -178,7 +190,7 @@
     {
       "id": "native-select-disabled-removed",
       "criterion": "native-select-page: a disabled select submits nothing",
-      "file": "testing/data/select.html",
+      "file": "src/components/select/select.html",
       "find": " id=\"carrier\" name=\"carrier\" disabled>",
       "replace": " id=\"carrier\" name=\"carrier\">",
       "test": "native-select-page"
@@ -186,7 +198,7 @@
     {
       "id": "native-select-controller-imported",
       "criterion": "native-select-page: no controller module is requested",
-      "file": "testing/data/select.html",
+      "file": "src/components/select/select.html",
       "find": "  <script>\n    // The page's own behavior",
       "replace": "  <script type=\"module\">import { createSelect } from './select/select.js'</script>\n  <script>\n    // The page's own behavior",
       "test": "native-select-page"

@@ -53,7 +53,7 @@ const plainDialog = `
 // only the controller to open the dialog, as in the browsers at the support floor (Chrome 130,
 // Firefox 132, Safari 18.2), which have no invoker commands.
 const pageHtml = (body, { invokerCommands }) => `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light">
+<html lang="en" data-palette="teal">
 <head>
   <meta charset="utf-8">
   <title>Alert dialog</title>

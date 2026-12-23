@@ -6,7 +6,7 @@ does not provide. No framework is needed to render it.
 
 The first theme is `retro`: windows with colored title bars, outlines, hard offset shadows and
 accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
-It has five color palettes, each in a light and a dark mode.
+It has five color palettes.
 
 The published Storybook at <https://y2.appsandtools.work> shows every component in every theme,
 palette and mode.
@@ -48,14 +48,14 @@ Write the markup, link the stylesheet once, and import only the controllers the 
 ```
 
 ```html
-<html data-palette="teal" data-mode="light">
+<html data-palette="teal">
 ```
 
 - Retro is the package's only theme
-  ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal light-mode values are the root
+  ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal values are the root
   tokens, and the `data-theme` attribute is gone. Consumers of 1.x that set `data-theme="retro"`
   drop the attribute; `[data-theme="default"]` restores nothing.
-- The axes go on `<html>`, or on any subtree. Overlays stay in the DOM where they are written, so a
+- The palette goes on `<html>`, or on any subtree. Overlays stay in the DOM where they are written, so a
   dialog inside a scoped subtree takes that scope.
 - The package root exports every controller; `./components/<family>` loads one family's module graph only.
   `retroPalettes` comes from the root.
@@ -63,17 +63,37 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   | Attribute | Values | Default |
   |---|---|---|
   | `data-palette` | `teal`, `blue`, `lavender`, `orange`, `brown` | `teal` |
-  | `data-mode` | `light`, `dark` | `light` |
 
-  The two axes must be on the same element, because the `--y2-color-*` tokens resolve their palette
-  values on the element that declares them.
+  The palette must be on the same element as the root tokens, because the `--y2-color-*` tokens
+  resolve their palette values on the element that declares them.
 
   ```html
-  <html data-palette="blue" data-mode="dark">
+  <html data-palette="blue">
   ```
 
-  `retroPalettes` exports the palette values. To follow the operating system's dark setting, set
-  `data-mode` from `matchMedia('(prefers-color-scheme: dark)')`.
+  `retroPalettes` exports the palette values. A palette is a complete scheme, so a consumer that
+  wants dark surfaces defines its own dark palette and sets `data-palette` from
+  `matchMedia('(prefers-color-scheme: dark)')` - the package keeps no storage and no dark axis of
+  its own (D-45).
+
+  A custom palette is data: the palette tokens as CSS colors (`PALETTE_TOKENS` lists them), applied
+  at runtime and saved wherever the consumer decides.
+
+  ```js
+  import { applyPalette, PALETTE_TOKENS, parsePalette, readPalette, serializePalette } from '@throw-if-null/yesteryear'
+
+  // The consumer owns the storage; the package never reads or writes it.
+  const saved = localStorage.getItem('my-palette')
+  if (saved) applyPalette(document.documentElement, parsePalette(saved))
+
+  // After an editor changes the palette:
+  applyPalette(document.documentElement, palette)
+  localStorage.setItem('my-palette', serializePalette(readPalette(document.documentElement)))
+  ```
+
+  `applyPalette` raises a `YesteryearError` (`invalid-argument`, `palette/missing-token`,
+  `palette/invalid-color`, `palette/unknown-token`, `palette/invalid-json`) for an incomplete
+  palette, and leaves the element unchanged.
 - Importing the JS loads no CSS. Only the explicit `styles.css` import does.
 - Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
   (`examples/htmx/`) and a React Strict Mode integration (`examples/react/`), each with its own
@@ -133,7 +153,7 @@ exports to this markup.
 ## Contract
 
 - The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/yesteryear/styles.css`,
-  the semantic token names, and the `data-palette` and `data-mode` values. The documented
+  the semantic token names, and the `data-palette` values. The documented
   `y2-*` classes, configuration attributes and custom properties — the ones each component page's
   Classes and attributes table lists — are public too: changing one afterwards is a deliberate
   contract revision, with a changeset and a migration note. Undocumented classes, internal custom
@@ -287,7 +307,7 @@ order whatever order the entries finish in.
 `.storybook-native/` is the Storybook, built with `@storybook/html-vite`
 ([D-09](docs/decisions/D-09-documentation-and-test-harness.md)). It loads the `*.stories.ts` files in
 `src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`. It has a palette and mode
-toolbar that sets `data-palette` and `data-mode` on `<html>`, and it fails a story on an
+toolbar that sets `data-palette` on `<html>`, and it fails a story on an
 accessibility violation anywhere in `<body>`.
 
 - `npm test` runs every story in the Vitest project `storybook`.

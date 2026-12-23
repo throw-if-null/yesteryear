@@ -45,19 +45,16 @@ test('palette-data: the entry exports the five retro palettes', () => {
   assert.deepEqual(native.retroPalettes, ['teal', 'blue', 'lavender', 'orange', 'brown'])
 })
 
-test('palette-data-equal: the native declarations export RetroPalette and ColorMode', () => {
+test('palette-data-equal: the native declarations export RetroPalette', () => {
   const errors = typeErrors(`
-    import { retroPalettes, type ColorMode, type RetroPalette } from './index.js'
+    import { retroPalettes, type RetroPalette } from './index.js'
 
     const palettes: readonly RetroPalette[] = retroPalettes
-    const modes: ColorMode[] = ['light', 'dark']
-    void [palettes, modes]
+    void palettes
 
     // @ts-expect-error Not a palette.
     const palette: RetroPalette = 'red'
-    // @ts-expect-error Not a mode.
-    const mode: ColorMode = 'dim'
-    void [palette, mode]
+    void palette
   `, { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext })
   assert.deepEqual(errors, [])
 })
@@ -152,13 +149,17 @@ for (const engine of ENGINES) {
       }
     })
 
-    test('modes-remain: data-mode="dark" applies exactly as today', async () => {
-      const page = await openPage(browser, ' data-mode="dark"')
-      const dark = await tokensOf(page)
-      assert.equal(dark.bg, 'rgb(21, 27, 24)', 'dark background')
-      assert.equal(dark.surface, 'rgb(31, 36, 34)', 'dark surface')
-      assert.equal(dark.border, '2px', 'dark outline width')
-      await page.context().close()
+    test('mode-axis-removed: a data-mode attribute has no effect on the root (D-45)', async () => {
+      const plain = await openPage(browser, '')
+      const folded = await tokensOf(plain)
+      await plain.context().close()
+
+      // A leftover 2.x axis, of either value, changes nothing.
+      for (const attributes of [' data-mode="dark"', ' data-mode="light"']) {
+        const themed = await openPage(browser, attributes)
+        assert.deepEqual(await tokensOf(themed), folded, `${attributes} changed the root tokens`)
+        await themed.context().close()
+      }
     })
   })
 }

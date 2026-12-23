@@ -21,7 +21,10 @@ export { createSlider } from './components/slider/slider.js'
 export type { SliderHandle } from './components/slider/slider.js'
 
 export { retroPalettes } from './themes/retro.js'
-export type { ColorMode, RetroPalette } from './themes/retro.js'
+export type { RetroPalette } from './themes/retro.js'
+
+export { applyPalette, PALETTE_TOKENS, parsePalette, readPalette, serializePalette } from './palette/palette.js'
+export type { Palette, PaletteToken } from './palette/palette.js'
 
 export { createToastManager } from './components/toast/toast.js'
 export type { ToastManagerHandle, ToastManagerOptions, ToastOptions, ToastRef } from './components/toast/toast.js'

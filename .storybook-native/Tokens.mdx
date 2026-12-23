@@ -11,8 +11,8 @@ Tokens are CSS custom properties with the `--y2-` prefix. They have two layers:
   components read. A component never reads a palette value.
 
 Retro is the package's only theme
-([D-39](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-39-retro-is-the-only-theme.md)): its teal light-mode values are the root
-tokens, so no theme attribute exists. Color has two axes instead, on `<html>` or any subtree:
+([D-39](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-39-retro-is-the-only-theme.md)): its teal values are the root
+tokens, so no theme attribute exists. Color has one axis instead, on `<html>` or any subtree:
 
 <table>
   <thead>
@@ -20,20 +20,19 @@ tokens, so no theme attribute exists. Color has two axes instead, on `<html>` or
   </thead>
   <tbody>
     <tr><td>`data-palette`</td><td>`teal`, `blue`, `lavender`, `orange`, `brown`</td><td>`teal`</td></tr>
-    <tr><td>`data-mode`</td><td>`light`, `dark`</td><td>`light`</td></tr>
   </tbody>
 </table>
 
-They must be on the same element, because the `--y2-color-*` tokens resolve their palette values on
-the element that declares them. Overlays stay in the DOM where they are written, so a dialog inside
+It must be on the same element as the root tokens, because the `--y2-color-*` tokens resolve
+their palette values on the element that declares them. Overlays stay in the DOM where they are written, so a dialog inside
 a scoped subtree takes that scope.
 
 Inside a title bar, `--y2-color-surface-hover` and `--y2-color-focus` take the title bar's hover
 and focus values, so controls stay visible on it.
 
-The toolbar's **Palette** and **Mode** switches set the axes of a story. This page does
-not follow them: its colors are those of the combination that the last story opened set.
-**Foundations/Palettes** shows every palette in both modes.
+The toolbar's **Palette** switch sets the palette of a story. This page does
+not follow it: its colors are those of the palette that the last story opened set.
+**Foundations/Palettes** shows every palette.
 
 ## Colors
 

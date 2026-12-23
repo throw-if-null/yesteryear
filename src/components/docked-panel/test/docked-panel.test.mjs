@@ -49,7 +49,7 @@ const selectMarkup = `
   </div>`
 
 const pageHtml = body => `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light">
+<html lang="en" data-palette="teal">
 <head>
   <meta charset="utf-8">
   <title>DockedPanel</title>

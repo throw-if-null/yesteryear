@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/html-vite'
 import { composeStory } from 'storybook/preview-api'
 import { describe, expect, inject, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { retroPalettes, type ColorMode, type RetroPalette } from '../src/index.js'
+import { retroPalettes, type RetroPalette } from '../src/index.js'
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -12,7 +12,6 @@ declare module 'vitest' {
 
 interface ThemeGlobals {
   palette: RetroPalette
-  mode: ColorMode
 }
 
 type CsfModule = { default: Meta } & Record<string, StoryObj>
@@ -22,14 +21,13 @@ const storyModules = import.meta.glob<CsfModule>(['../src/**/*.stories.ts', '../
   eager: true,
 })
 
-const modes: ColorMode[] = ['light', 'dark']
-
-// The ten retro combinations. Retro is the only theme (D-39): its teal light-mode values are the
-// root tokens, so the capture names keep their retro- prefix and the baselines stay continuous.
-const themes: Array<{ name: string; globals: ThemeGlobals }> = retroPalettes.flatMap(palette => modes.map(mode => ({
-  name: `retro-${palette}-${mode}`,
-  globals: { palette, mode },
-})))
+// The five retro palettes. Retro is the only theme (D-39) and a palette is its only color axis
+// (D-45): its teal values are the root tokens, so the capture names keep their retro- prefix and
+// the baselines stay continuous.
+const themes: Array<{ name: string; globals: ThemeGlobals }> = retroPalettes.map(palette => ({
+  name: `retro-${palette}`,
+  globals: { palette },
+}))
 
 // Every story, rendered without its play function: the play function is the story's test.
 const stories = Object.keys(storyModules).sort().flatMap(path => {
@@ -63,7 +61,7 @@ const EXCLUDED_STORIES: Record<string, string> = {
   'components-tooltip-escape-hides': 'identical pre-play render to components-tooltip-describes-the-trigger',
   'components-tooltip-shows-on-hover-and-focus': 'identical pre-play render to components-tooltip-describes-the-trigger',
   'components-tooltip-stays-while-hovered': 'identical pre-play render to components-tooltip-describes-the-trigger',
-  'foundations-palettes-palettes-differ': 'identical pre-play render to foundations-palettes-all-palettes-and-modes',
+  'foundations-palettes-palettes-differ': 'identical pre-play render to foundations-palettes-all-palettes',
 }
 
 // Every opening transition, popover toggle and animation finishes before the capture, so the

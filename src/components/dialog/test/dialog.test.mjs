@@ -69,7 +69,7 @@ const tallContent = '<div style="height: 3000px"></div>'
 // only the controller to open the dialog, as in the browsers at the support floor (Chrome 130,
 // Firefox 132, Safari 18.2), which have no invoker commands.
 const pageHtml = (body, { invokerCommands, duration }) => `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
+<html lang="en" data-palette="teal"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
 <head>
   <meta charset="utf-8">
   <title>Dialog</title>

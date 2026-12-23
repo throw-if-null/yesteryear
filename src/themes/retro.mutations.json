@@ -1,11 +1,30 @@
 {
   "tests": {
-    "node-palette-data": { "runner": "node", "file": "src/themes/retro.test.mjs", "name": "^palette-data" },
-    "node-theme-axis": { "runner": "node", "file": "src/themes/retro.test.mjs", "name": "^theme-axis-removed" },
-    "node-palettes-remain": { "runner": "node", "file": "src/themes/retro.test.mjs", "name": "^palettes-remain" },
-    "node-modes-remain": { "runner": "node", "file": "src/themes/retro.test.mjs", "name": "^modes-remain" },
-    "story-palettes-differ": { "runner": "story-native", "file": "src/themes/Palettes.stories.ts", "name": "Palettes Differ" },
-    "node-class-contract": { "runner": "node", "file": "src/index.test.mjs", "name": "^class-contract" }
+    "node-palette-data": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^palette-data"
+    },
+    "node-theme-axis": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^theme-axis-removed"
+    },
+    "node-palettes-remain": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^palettes-remain"
+    },
+    "story-palettes-differ": {
+      "runner": "story-native",
+      "file": "src/themes/Palettes.stories.ts",
+      "name": "Palettes Differ"
+    },
+    "node-class-contract": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^class-contract"
+    }
   },
   "mutations": [
     {
@@ -28,8 +47,8 @@
       "id": "theme-attribute-selector-reintroduced",
       "criterion": "theme-axis-removed: no stylesheet selector reads a theme attribute",
       "file": "src/tokens/tokens.css",
-      "find": ":root,\n[data-palette],\n[data-mode] {",
-      "replace": ":root,\n[data-palette],\n[data-mode],\n[data-theme=\"default\"] {",
+      "find": ":root,\n[data-palette] {",
+      "replace": ":root,\n[data-palette],\n[data-theme=\"default\"] {",
       "test": "node-class-contract"
     },
     {
@@ -41,19 +60,11 @@
       "test": "node-palettes-remain"
     },
     {
-      "id": "dark-mode-selector-dead",
-      "criterion": "modes-remain",
-      "file": "src/themes/retro.css",
-      "find": "[data-mode=\"dark\"] {",
-      "replace": "[data-mode-never] {",
-      "test": "node-modes-remain"
-    },
-    {
       "id": "palettes-story-scope-attribute-removed",
-      "criterion": "palettes-remain and modes-remain in the story's scopes",
+      "criterion": "palettes-remain in the story's scopes",
       "file": "src/themes/Palettes.stories.ts",
-      "find": "    <div data-palette=\"${palette}\" data-mode=\"${mode}\" data-testid=\"${palette}-${mode}\"",
-      "replace": "    <div data-testid=\"${palette}-${mode}\"",
+      "find": "    <div data-palette=\"${palette}\" data-testid=\"${palette}\"",
+      "replace": "    <div data-testid=\"${palette}\"",
       "test": "story-palettes-differ"
     }
   ]

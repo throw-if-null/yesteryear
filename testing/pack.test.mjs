@@ -73,7 +73,8 @@ const ROOT_EXPORTS = {
   values: [...new Set(COMPONENT_ENTRIES.flatMap(([, component]) => component.values)), 'YesteryearError', 'retroPalettes'],
   types: [
     ...new Set(COMPONENT_ENTRIES.flatMap(([, component]) => component.types)),
-    'ColorMode',
+    'Palette',
+    'PaletteToken',
     'RetroPalette',
     'YesteryearErrorCategory',
     'YesteryearErrorCode',

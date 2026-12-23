@@ -20,7 +20,7 @@ The native API keeps these parts of 0.7 as they are (D-01):
 - The root styling in [`src/tokens/tokens.css`](../src/tokens/tokens.css): the text color, background, body font and
   line height of the root element. It uses `:where(:root)`, which has zero specificity, so a consumer rule on `html`
   overrides it.
-- The palette and mode attributes `data-palette` and `data-mode`, with the values and defaults that README's
+- The palette attribute `data-palette`, with the values and defaults that README's
   [Use](../README.md#use) lists. The `data-theme` attribute of 1.x is gone: retro is the only theme, and its teal
   light-mode values are the root tokens ([D-39](decisions/D-39-retro-is-the-only-theme.md)).
 - The semantic token names that README's [Tokens and themes](../README.md#tokens-and-themes) lists.

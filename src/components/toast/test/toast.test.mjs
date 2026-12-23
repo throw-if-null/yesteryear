@@ -27,7 +27,7 @@ const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
 const pageHtml = (body, { duration } = {}) => `<!doctype html>
-<html lang="en" data-palette="teal"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
+<html lang="en" data-palette="pastel"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
 <head>
   <meta charset="utf-8">
   <title>Toast</title>

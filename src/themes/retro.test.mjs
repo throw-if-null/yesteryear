@@ -2,7 +2,7 @@
 // imports it, and the stylesheet's color axes loaded into a page of a real browser. Run
 // `npm run build` first.
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +14,61 @@ const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const native = await import(new URL('../../dist/index.js', import.meta.url).href)
+
+const ROLES = ['bg', 'surface', 'border', 'muted', 'text', 'primary', 'accent', 'danger']
+
+const PALETTE_ROLES = {
+  pastel: {
+    bg: 'rgb(253, 246, 227)',
+    surface: 'rgb(255, 255, 255)',
+    border: 'rgb(42, 157, 143)',
+    muted: 'rgb(138, 127, 114)',
+    text: 'rgb(43, 33, 24)',
+    primary: 'rgb(230, 57, 128)',
+    accent: 'rgb(244, 162, 89)',
+    danger: 'rgb(193, 68, 46)',
+  },
+  zine: {
+    bg: 'rgb(247, 246, 243)',
+    surface: 'rgb(255, 255, 255)',
+    border: 'rgb(87, 143, 148)',
+    muted: 'rgb(110, 97, 83)',
+    text: 'rgb(38, 28, 23)',
+    primary: 'rgb(132, 31, 48)',
+    accent: 'rgb(113, 90, 20)',
+    danger: 'rgb(140, 51, 33)',
+  },
+  vaporwave: {
+    bg: 'rgb(14, 15, 27)',
+    surface: 'rgb(26, 29, 46)',
+    border: 'rgb(80, 170, 162)',
+    muted: 'rgb(167, 162, 195)',
+    text: 'rgb(244, 238, 246)',
+    primary: 'rgb(234, 134, 200)',
+    accent: 'rgb(154, 244, 236)',
+    danger: 'rgb(229, 108, 128)',
+  },
+}
+
+// The exact recipe of D-46 and the UI-096 issue, written as CSS for the browser to resolve on the
+// same scope as the token it describes.
+const DERIVED_RECIPES = {
+  'neutral-0': 'var(--y2-palette-bg)',
+  'neutral-50': 'color-mix(in oklab, var(--y2-palette-bg), var(--y2-palette-surface))',
+  'neutral-100': 'var(--y2-palette-surface)',
+  'neutral-200': 'color-mix(in oklab, var(--y2-palette-surface), var(--y2-palette-border))',
+  'neutral-300': 'var(--y2-palette-border)',
+  'neutral-400': 'color-mix(in oklab, var(--y2-palette-border), var(--y2-palette-muted))',
+  'neutral-600': 'var(--y2-palette-muted)',
+  'neutral-700': 'color-mix(in oklab, var(--y2-palette-muted), var(--y2-palette-text))',
+  'neutral-800': 'var(--y2-palette-text)',
+  'primary-light': 'color-mix(in oklab, var(--y2-palette-primary) 20%, var(--y2-palette-bg))',
+  'accent-hover': 'color-mix(in oklab, var(--y2-palette-accent) 85%, var(--y2-palette-text))',
+  'red-200': 'color-mix(in oklab, var(--y2-palette-danger) 60%, var(--y2-palette-bg))',
+  'red-300': 'var(--y2-palette-danger)',
+  paper: 'var(--y2-palette-bg)',
+  'purple-600': 'color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent))',
+}
 
 // The type errors TypeScript reports in `source`, compiled as a consumer's module beside the native
 // entry. Errors inside the packages' declaration files are left out: an import that does not resolve
@@ -41,8 +96,8 @@ function typeErrors(source, moduleOptions) {
     .map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
 }
 
-test('palette-data: the entry exports the five retro palettes', () => {
-  assert.deepEqual(native.retroPalettes, ['teal', 'blue', 'lavender', 'orange', 'brown'])
+test('palette-data: the entry exports the three retro palettes', () => {
+  assert.deepEqual(native.retroPalettes, ['pastel', 'zine', 'vaporwave'])
 })
 
 test('palette-data-equal: the native declarations export RetroPalette', () => {
@@ -55,8 +110,25 @@ test('palette-data-equal: the native declarations export RetroPalette', () => {
     // @ts-expect-error Not a palette.
     const palette: RetroPalette = 'red'
     void palette
+
+    // @ts-expect-error A 2.x palette, removed by D-46.
+    const old: RetroPalette = 'teal'
+    void old
   `, { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext })
   assert.deepEqual(errors, [])
+})
+
+test('palette-blocks: every built-in block sets only the eight roles, plus Vaporwave on-primary', () => {
+  const css = readFileSync(new URL('./retro.css', import.meta.url), 'utf8')
+  const blocks = [...css.matchAll(/\[data-palette="([^"]+)"\]\s*\{([^}]*)\}/g)]
+  assert.deepEqual(blocks.map(([, name]) => name), ['pastel', 'zine', 'vaporwave'])
+  for (const [, name, body] of blocks) {
+    const declarations = [...body.matchAll(/--y2-palette-([a-z0-9-]+)\s*:/g)].map(([, token]) => token)
+    assert.deepEqual(declarations, name === 'vaporwave' ? [...ROLES, 'on-primary'] : ROLES, `${name} declarations`)
+    for (const line of body.split('\n').map(text => text.trim()).filter(Boolean)) {
+      assert.match(line, /^--y2-palette-[a-z0-9-]+: .+;$/, `${name} declares something other than a palette token: ${line}`)
+    }
+  }
 })
 
 const ORIGIN = 'http://ui.test'
@@ -104,6 +176,48 @@ const tokensOf = (page, selector = 'html') => page.evaluate(selector => {
   return tokens
 }, selector)
 
+const rolesOf = (page, selector = 'html') => page.evaluate(([selector, roles]) => {
+  const scope = document.querySelector(selector)
+  const probe = document.createElement('span')
+  scope.append(probe)
+  const read = token => {
+    probe.style.color = `var(--y2-palette-${token})`
+    return getComputedStyle(probe).color
+  }
+  const result = Object.fromEntries(roles.map(token => [token, read(token)]))
+  probe.remove()
+  return result
+}, [selector, ROLES])
+
+const derivedOf = (page, selector = 'html') => page.evaluate(([selector, recipes]) => {
+  const scope = document.querySelector(selector)
+  const measure = value => {
+    const probe = document.createElement('span')
+    scope.append(probe)
+    probe.style.color = value
+    const resolved = getComputedStyle(probe).color
+    probe.remove()
+    return resolved
+  }
+  return Object.fromEntries(Object.entries(recipes).map(([token, recipe]) => [
+    token,
+    { actual: measure(`var(--y2-palette-${token})`), expected: measure(recipe) },
+  ]))
+}, [selector, DERIVED_RECIPES])
+
+const onPrimaryOf = (page, selector = 'html') => page.evaluate(selector => {
+  const scope = document.querySelector(selector)
+  const probe = document.createElement('span')
+  scope.append(probe)
+  const read = token => {
+    probe.style.color = `var(--y2-palette-${token})`
+    return getComputedStyle(probe).color
+  }
+  const result = { onPrimary: read('on-primary'), primary: read('primary'), bg: read('bg'), text: read('text') }
+  probe.remove()
+  return result
+}, selector)
+
 for (const engine of ENGINES) {
   describe(engine, () => {
     let browser
@@ -136,17 +250,56 @@ for (const engine of ENGINES) {
 
     test('palettes-remain: each data-palette value applies exactly as the retro theme documents', async () => {
       const titlebars = {
-        teal: 'rgb(47, 122, 117)',
-        blue: 'rgb(51, 94, 137)',
-        lavender: 'rgb(103, 87, 147)',
-        orange: 'rgb(232, 143, 68)',
-        brown: 'rgb(114, 79, 55)',
+        pastel: 'rgb(230, 57, 128)',
+        zine: 'rgb(132, 31, 48)',
+        vaporwave: 'rgb(234, 134, 200)',
       }
       for (const [palette, titlebar] of Object.entries(titlebars)) {
         const page = await openPage(browser, ` data-palette="${palette}"`)
         assert.equal((await tokensOf(page)).titlebar, titlebar, `${palette} titlebar`)
+        assert.deepEqual(await rolesOf(page), PALETTE_ROLES[palette], `${palette} roles`)
         await page.context().close()
       }
+    })
+
+    test('palette-default: the root roles are the 80s pastel palette', async () => {
+      const page = await openPage(browser, '')
+      assert.deepEqual(await rolesOf(page), PALETTE_ROLES.pastel)
+      await page.context().close()
+    })
+
+    test('palette-derived: every derived token resolves by its color-mix recipe on the root and a subtree', async () => {
+      const root = await openPage(browser, '')
+      for (const [token, { actual, expected }] of Object.entries(await derivedOf(root))) {
+        assert.equal(actual, expected, `${token} differs from its recipe on the root`)
+      }
+      const rootOnPrimary = await onPrimaryOf(root)
+      assert.equal(rootOnPrimary.onPrimary, rootOnPrimary.text, 'on-primary defaults to text')
+      await root.context().close()
+
+      for (const palette of native.retroPalettes) {
+        const page = await openPage(browser, ` data-palette="${palette}"`)
+        for (const [token, { actual, expected }] of Object.entries(await derivedOf(page))) {
+          assert.equal(actual, expected, `${token} differs from its recipe in ${palette}`)
+        }
+        const onPrimary = await onPrimaryOf(page)
+        assert.equal(onPrimary.onPrimary, palette === 'vaporwave' ? onPrimary.bg : onPrimary.text, `${palette} on-primary`)
+        await page.context().close()
+      }
+
+      // A subtree palette re-resolves the derived tokens inside a differently painted root.
+      const nested = await openPage(browser, ' data-palette="zine"')
+      await nested.evaluate(() => {
+        const scope = document.createElement('div')
+        scope.id = 'nested'
+        scope.dataset.palette = 'vaporwave'
+        document.body.append(scope)
+      })
+      assert.deepEqual(await rolesOf(nested, '#nested'), PALETTE_ROLES.vaporwave)
+      for (const [token, { actual, expected }] of Object.entries(await derivedOf(nested, '#nested'))) {
+        assert.equal(actual, expected, `${token} differs from its recipe in a nested vaporwave scope`)
+      }
+      await nested.context().close()
     })
 
     test('mode-axis-removed: a data-mode attribute has no effect on the root (D-45)', async () => {

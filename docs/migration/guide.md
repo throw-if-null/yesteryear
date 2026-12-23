@@ -29,18 +29,39 @@ every name mechanically:
 | `data-variant`, `data-size`, `data-tone`, `data-side`, `data-type`, `data-value` | `data-y2-variant`, `data-y2-size`, `data-y2-tone`, `data-y2-side`, `data-y2-type`, `data-y2-value` |
 | `import … from '@throw-if-null/ui'` and `@throw-if-null/ui/styles.css` | `@throw-if-null/yesteryear` and `@throw-if-null/yesteryear/styles.css` |
 
-Unchanged: `data-palette` and `data-mode`
-([D-39](../decisions/D-39-retro-is-the-only-theme.md)), the `./components/*` subpath shape, the
-`styles.css` filename, and every category and code of the error model.
+`data-palette` keeps its name (its values changed in 3.0,
+[D-46](../decisions/D-46-eight-role-palettes-and-three-built-ins.md)), as do the `./components/*`
+subpath shape, the `styles.css` filename, and every category and code of the error model. The
+`data-mode` attribute and the `ColorMode` export of 2.x are removed: a palette is a complete
+scheme ([D-45](../decisions/D-45-a-palette-is-the-only-color-axis.md)).
 
 ## What stays
 
-The stylesheet, the cascade layer `y2`, the root styling, the palette and mode attributes
-(`data-palette`, `data-mode`), the semantic tokens, and the `retroPalettes` export. The `data-theme`
-attribute of 1.x is gone: retro is the only theme
-([D-39](../decisions/D-39-retro-is-the-only-theme.md)). Consumers that set `data-theme="retro"`
-drop the attribute; `[data-theme="default"]` restores nothing — a subtree scopes color with
-`data-palette` and `data-mode` instead.
+The stylesheet, the cascade layer `y2`, the root styling, the `data-palette` attribute, the
+semantic tokens, and the palette API. The `data-theme` attribute of 1.x is gone: retro is the only
+theme ([D-39](../decisions/D-39-retro-is-the-only-theme.md)). Consumers that set
+`data-theme="retro"` drop the attribute; `[data-theme="default"]` restores nothing — a subtree
+scopes color with `data-palette` instead.
+
+## Color palettes from 2.x to 3.0
+
+The 2.x palette set was `teal`, `blue`, `lavender`, `orange` and `brown`, with the orthogonal
+`data-mode` (`light` or `dark`) attribute. 3.0 removes `data-mode` and replaces the palette set with
+three built-ins: `pastel` (80s pastel, the default), `zine` (Zine) and `vaporwave` (Vaporwave,
+which has dark surfaces). `retroPalettes` is `['pastel', 'zine', 'vaporwave']` and `RetroPalette`
+is their union; `ColorMode` is gone.
+
+- Remove `data-mode`. For dark surfaces use `data-palette="vaporwave"` or define a custom palette
+  and apply it with `applyPalette`; the dark values of 2.x have no direct replacement.
+- Replace each 2.x `data-palette` value (`teal`, `blue`, `lavender`, `orange`, `brown`) with
+  `pastel`, `zine` or `vaporwave` — or omit the attribute for the default `pastel`. The old names
+  are no longer recognized and fall back to the root palette.
+- A palette now defines only eight role colors (`bg`, `surface`, `border`, `muted`, `text`,
+  `primary`, `accent`, `danger`), plus the optional `on-primary` key for text on `primary`
+  (default: `text`). The other palette tokens derive from the roles with `color-mix(in oklab, ...)`
+  in `src/tokens/tokens.css`; `PALETTE_TOKENS` and `DERIVED_TOKENS` list both sets. A 2.x custom
+  palette object with the 18 old tokens is rejected as `palette/unknown-token`; supply the eight
+  roles instead. The root tokens are the 80s pastel palette.
 
 ## Export map
 
@@ -209,8 +230,8 @@ The native controller types (`ToggleHandle`, `SelectOptions`, …) are exported 
 | 0.7 export | Native replacement |
 |---|---|
 | `Window` | `<section class="y2-chrome y2-window" aria-labelledby>` with the title bar and body |
-| `retroPalettes` | Unchanged |
-| Types: `WindowProps`, `ColorMode`, `RetroPalette` | `WindowProps` removed; `ColorMode` and `RetroPalette` unchanged |
+| `retroPalettes` | `['pastel', 'zine', 'vaporwave']`; `data-palette` values changed (D-46) |
+| Types: `WindowProps`, `ColorMode`, `RetroPalette` | `WindowProps` and `ColorMode` removed; `RetroPalette` is `'pastel' \| 'zine' \| 'vaporwave'`; `Palette`, `PaletteToken` and `DerivedPaletteToken` describe the 8-role palette API |
 
 ## Patterns in roach
 

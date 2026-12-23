@@ -1,0 +1,95 @@
+{
+  "tests": {
+    "palette-tokens": {
+      "runner": "node",
+      "file": "src/palette/palette.test.mjs",
+      "name": "^palette-tokens"
+    },
+    "apply-read": {
+      "runner": "node",
+      "file": "src/palette/palette.test.mjs",
+      "name": "^apply-read"
+    },
+    "serialize-parse": {
+      "runner": "node",
+      "file": "src/palette/palette.test.mjs",
+      "name": "^serialize-parse"
+    },
+    "invalid": {
+      "runner": "node",
+      "file": "src/palette/palette.test.mjs",
+      "name": "^invalid"
+    },
+    "no-storage": {
+      "runner": "node",
+      "file": "src/palette/palette.test.mjs",
+      "name": "^no-storage"
+    }
+  },
+  "mutations": [
+    {
+      "id": "palette-tokens-role-removed",
+      "criterion": "palette-eight-roles",
+      "file": "src/palette/palette.ts",
+      "find": "'accent', 'danger'] as const",
+      "replace": "'accent'] as const",
+      "test": "palette-tokens"
+    },
+    {
+      "id": "derived-token-renamed",
+      "criterion": "palette-derived",
+      "file": "src/palette/palette.ts",
+      "find": "  'purple-600',\n] as const",
+      "replace": "  'purple-700',\n] as const",
+      "test": "palette-tokens"
+    },
+    {
+      "id": "on-primary-not-cleared",
+      "criterion": "palette-on-primary",
+      "file": "src/palette/palette.ts",
+      "find": "  if (valid['on-primary'] === undefined) root.style.removeProperty(property('on-primary'))\n  else root.style.setProperty(property('on-primary'), valid['on-primary'])",
+      "replace": "  if (valid['on-primary'] !== undefined) root.style.setProperty(property('on-primary'), valid['on-primary'])",
+      "test": "apply-read"
+    },
+    {
+      "id": "serialize-omits-on-primary",
+      "criterion": "palette-on-primary",
+      "file": "src/palette/palette.ts",
+      "find": "  if (valid['on-primary'] !== undefined) entries.push(['on-primary', valid['on-primary']])\n",
+      "replace": "",
+      "test": "serialize-parse"
+    },
+    {
+      "id": "invalid-not-object-code-changed",
+      "criterion": "palette-validation",
+      "file": "src/palette/palette.ts",
+      "find": "'palette/not-an-object'",
+      "replace": "'palette/missing-token'",
+      "test": "invalid"
+    },
+    {
+      "id": "invalid-unknown-key-allowed",
+      "criterion": "palette-validation",
+      "file": "src/palette/palette.ts",
+      "find": "    if (!(PALETTE_TOKENS as readonly string[]).includes(key)) {",
+      "replace": "    if (false && !(PALETTE_TOKENS as readonly string[]).includes(key)) {",
+      "test": "invalid"
+    },
+    {
+      "id": "storage-added",
+      "criterion": "palette-no-storage",
+      "file": "src/palette/palette.ts",
+      "find": "export function parsePalette(json: string): Palette {",
+      "replace": "void localStorage.getItem('palette')\nexport function parsePalette(json: string): Palette {",
+      "test": "no-storage"
+    },
+    {
+      "id": "read-drops-explicit-on-primary",
+      "criterion": "palette-on-primary",
+      "file": "src/palette/palette.ts",
+      "find": "  if (inlineOnPrimary !== '' || (onPrimary !== '' && onPrimary !== palette.text)) {",
+      "replace": "  if (onPrimary !== '' && onPrimary !== palette.text) {",
+      "test": "apply-read"
+    }
+  ]
+}

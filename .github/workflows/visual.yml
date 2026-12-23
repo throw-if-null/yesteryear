@@ -142,7 +142,7 @@ jobs:
           git commit -m "Update the visual baselines" -m "Generated in CI's Linux Chromium by $RUN_URL."
           git push origin "$BRANCH"
           gh pr create --base "$BASE" --head "$BRANCH" --title "Update the visual baselines on $BASE" --body "$(cat <<EOF
-          Screenshots of every story in the default theme and the ten retro combinations, generated
+          Screenshots of every story in the three retro palettes, generated
           in CI's Linux Chromium by $RUN_URL.
 
           Review every added, changed and removed image before merging. This pull request has no checks:

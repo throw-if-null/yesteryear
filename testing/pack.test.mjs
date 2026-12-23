@@ -70,17 +70,33 @@ const COMPONENT_FAMILIES = new Set(Object.keys(COMPONENTS))
 
 // The root entry re-exports every family's values and types, and the package-wide ones.
 const ROOT_EXPORTS = {
-  values: [...new Set(COMPONENT_ENTRIES.flatMap(([, component]) => component.values)), 'YesteryearError', 'retroPalettes'],
+  values: [
+    ...new Set(COMPONENT_ENTRIES.flatMap(([, component]) => component.values)),
+    'YesteryearError',
+    'applyPalette',
+    'DERIVED_TOKENS',
+    'PALETTE_TOKENS',
+    'parsePalette',
+    'readPalette',
+    'retroPalettes',
+    'serializePalette',
+  ],
   types: [
     ...new Set(COMPONENT_ENTRIES.flatMap(([, component]) => component.types)),
+    'DerivedPaletteToken',
     'Palette',
     'PaletteToken',
     'RetroPalette',
     'YesteryearErrorCategory',
     'YesteryearErrorCode',
   ],
-  // Values that are not create functions: the error class and the palette list.
-  nonCallable: { YesteryearError: 'typeof YesteryearError', retroPalettes: 'readonly string[]' },
+  // Values that are not create functions: the error class and the palette data lists.
+  nonCallable: {
+    YesteryearError: 'typeof YesteryearError',
+    DERIVED_TOKENS: 'readonly string[]',
+    PALETTE_TOKENS: 'readonly string[]',
+    retroPalettes: 'readonly string[]',
+  },
 }
 
 // The crosscuts a controller family may load: they hold no component behavior of their own.
@@ -486,6 +502,8 @@ for (const [subpath, names] of Object.entries(components)) {
 const rootModule = await import('@throw-if-null/yesteryear')
 result['.'] = describe(rootModule, root)
 result['.'].retroPalettesIsArray = Array.isArray(rootModule.retroPalettes)
+result['.'].paletteTokensIsArray = Array.isArray(rootModule.PALETTE_TOKENS)
+result['.'].derivedTokensIsArray = Array.isArray(rootModule.DERIVED_TOKENS)
 writeFileSync('subpaths.json', JSON.stringify(result))
 `)
   const run = spawnSync(process.execPath, ['subpaths.mjs'], { cwd: installed.fixture, encoding: 'utf8' })
@@ -499,9 +517,11 @@ writeFileSync('subpaths.json', JSON.stringify(result))
   for (const value of new Set(COMPONENT_ENTRIES.flatMap(([, component]) => component.values))) {
     assert.equal(result['.'][value], 'function', `${value} of the root is ${result['.'][value]}`)
   }
-  // A class is a function; the palette list is an array.
+  // A class is a function; the palette lists are arrays.
   assert.equal(result['.'].YesteryearError, 'function')
   assert.equal(result['.'].retroPalettesIsArray, true, 'retroPalettes is not an array')
+  assert.equal(result['.'].paletteTokensIsArray, true, 'PALETTE_TOKENS is not an array')
+  assert.equal(result['.'].derivedTokensIsArray, true, 'DERIVED_TOKENS is not an array')
 })
 
 test('packed-browser-consumer: the installed package drives every component family in a browser', { skip: SKIP }, async () => {

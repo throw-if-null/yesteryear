@@ -58,14 +58,21 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-// Resolves a color token to rgb through a probe element, so any CSS color syntax works.
+// Resolves a color token to rgb through a probe element and a canvas pixel, so any CSS color
+// syntax works: color-mix(in oklab, ...) computes to oklab() in Chromium and Firefox.
 function resolve(scope: HTMLElement, token: string): number[] {
   const probe = document.createElement('span')
   probe.style.color = `var(${token})`
   scope.append(probe)
-  const rgb = getComputedStyle(probe).color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+  const computed = getComputedStyle(probe).color
   probe.remove()
-  return rgb
+  const canvas = document.createElement('canvas')
+  canvas.width = 1
+  canvas.height = 1
+  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  context.fillStyle = computed
+  context.fillRect(0, 0, 1, 1)
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
 }
 
 function luminance([r, g, b]: number[]) {
@@ -101,6 +108,10 @@ export const AllPalettes: Story = {
         const ratio = contrast(resolve(scope, `--y2-color-${fg}`), resolve(scope, `--y2-color-${bg}`))
         if (ratio < min) failures.push(`${palette}: ${fg} on ${bg} is ${ratio.toFixed(2)}, needs ${min}`)
       }
+      // The title bar carries the primary role and its text is the readable of black and white on
+      // it, which is the semantic on-primary color for a light or dark primary.
+      const onPrimary = contrast(resolve(scope, '--y2-color-titlebar-text'), resolve(scope, '--y2-color-titlebar'))
+      if (onPrimary < 4.5) failures.push(`${palette}: on-primary on primary is ${onPrimary.toFixed(2)}, needs 4.5`)
     }
     await expect(failures).toEqual([])
   },

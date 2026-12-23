@@ -24,7 +24,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { palette: 'teal' },
+  initialGlobals: { palette: 'pastel' },
   parameters: {
     layout: 'centered',
     // Accessibility violations fail the story's test. The check covers <body>, so elements outside

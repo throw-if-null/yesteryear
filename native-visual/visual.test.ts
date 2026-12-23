@@ -21,9 +21,9 @@ const storyModules = import.meta.glob<CsfModule>(['../src/**/*.stories.ts', '../
   eager: true,
 })
 
-// The five retro palettes. Retro is the only theme (D-39) and a palette is its only color axis
-// (D-45): its teal values are the root tokens, so the capture names keep their retro- prefix and
-// the baselines stay continuous.
+// The three retro palettes. Retro is the only theme (D-39) and a palette is its only color axis
+// (D-45): its 80s pastel values are the root tokens (D-46), so the capture names keep their retro-
+// prefix and the baselines stay continuous.
 const themes: Array<{ name: string; globals: ThemeGlobals }> = retroPalettes.map(palette => ({
   name: `retro-${palette}`,
   globals: { palette },

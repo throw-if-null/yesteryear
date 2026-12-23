@@ -1,5 +1,13 @@
 # @throw-if-null/ui
 
+## 2.2.0
+
+### Minor Changes
+
+- 7107b87: The package requires Node 22.12 or newer. Node 20 reached end of life in April 2026 and is no
+  longer supported (`DECISIONS.md` D-44). Node 22 (maintenance LTS until April 2027) and Node 24
+  (active LTS) are tested in CI.
+
 ## 2.1.0
 
 ### Minor Changes

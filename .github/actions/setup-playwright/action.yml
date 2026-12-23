@@ -8,19 +8,22 @@ inputs:
 runs:
   using: composite
   steps:
-    # The browser builds belong to the installed Playwright version, so the version is the key:
-    # a dependency bump misses the cache and installs the right build.
-    - name: Resolve the Playwright version
+    # The browser builds belong to the installed Playwright version, and a cache holds only the
+    # engines its job installed, so both the engine list and the version are in the key: a
+    # dependency bump or a different engine set misses the cache and installs the right browsers.
+    - name: Resolve the Playwright version and cache key
       id: version
       shell: bash
-      run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+        echo "browsers=$(printf '%s' "${{ inputs.browsers }}" | tr ' ' '-')" >> "$GITHUB_OUTPUT"
     - name: Cache the Playwright browsers
       id: cache
       uses: actions/cache@v4
       with:
         path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-playwright-${{ steps.version.outputs.version }}
-        restore-keys: ${{ runner.os }}-playwright-
+        key: ${{ runner.os }}-playwright-${{ steps.version.outputs.browsers }}-${{ steps.version.outputs.version }}
+        restore-keys: ${{ runner.os }}-playwright-${{ steps.version.outputs.browsers }}-
     # The system packages are installed fresh on every run (a runner starts clean), but the
     # browser binaries come from the cache when it hits.
     - name: Install the browsers and their system dependencies

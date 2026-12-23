@@ -30,7 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-playwright
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:scripts
@@ -91,7 +91,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: ${{ matrix.engine }}
       - run: npm run build
       - run: UI_ENGINES=${{ matrix.engine }} npm run test:native -- --test-shard=${{ matrix.shard }}/2
 
@@ -110,7 +112,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-playwright
       - run: npm test -- --shard=${{ matrix.shard }}/2
 
   # The required check (D-37). It passes only when every job above passed: a failing shard leaves
@@ -161,7 +163,7 @@ jobs:
           fi
       - run: npm ci
         if: steps.image.outputs.changed == 'true'
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-playwright
         if: steps.image.outputs.changed == 'true'
       - uses: actions/download-artifact@v8
         if: steps.image.outputs.changed == 'true'
@@ -207,7 +209,7 @@ jobs:
           fi
       - run: npm ci
         if: steps.changed.outputs.changed == 'true'
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-playwright
         if: steps.changed.outputs.changed == 'true'
       # Every story-bearing family has a list, so a new family cannot land uncovered.
       - name: Check the mutation inventory
@@ -263,7 +265,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The image test opens the image's stories in a real browser.
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v8
         with:
           name: storybook-static
@@ -274,7 +275,11 @@ jobs:
         run: |
           echo "$GITHUB_SHA" > storybook-static/version.txt
           docker build -f deploy/Dockerfile -t "$IMAGE:sha-$GITHUB_SHA" .
+      # The HTTP and version checks of the pushed image. The browser smoke already ran in the
+      # pull request's image job on the same tree, so deploy skips the duplicate pass.
       - name: Test the image
+        env:
+          IMAGE_BROWSER_SMOKE: 0
         run: IMAGE_UNDER_TEST="$IMAGE:sha-$GITHUB_SHA" EXPECTED_VERSION="$GITHUB_SHA" node --test deploy/image.test.mjs
       - name: Install Proton Pass CLI
         run: |

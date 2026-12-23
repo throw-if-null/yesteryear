@@ -5,41 +5,17 @@
 
 /*
  * Retro desktop: windows with colored title bars, outlines and hard offset shadows. Space Mono for
- * titles, labels and buttons; IBM Plex Sans for body text. Its teal light-mode values are the root
- * tokens in src/tokens/tokens.css (D-39); this file holds only the color axes:
+ * titles, labels and buttons; IBM Plex Sans for body text. Its teal values are the root
+ * tokens in src/tokens/tokens.css (D-39); this file holds only the color axis:
  *
  * - data-palette: teal (the default), blue, lavender, orange or brown. A palette sets the
  *   --y2-palette-* values below.
- * - data-mode: light (the default) or dark. A mode maps the palette values to the --y2-color-*
- *   tokens.
- * They must be on the same element because the --y2-color-* tokens resolve their palette values
- * on the element that declares them.
+ * It must be on the same element as the root tokens because the --y2-color-* tokens resolve their
+ * palette values on the element that declares them.
  *
- * In every palette and mode, text meets WCAG AA contrast (4.5:1) on every surface it is used on,
+ * In every palette, text meets WCAG AA contrast (4.5:1) on every surface it is used on,
  * and outlines and focus rings meet 3:1. The "Foundations/Palettes" story tests this.
  */
-
-/* Dark mode: dark tinted surfaces, light text and light outlines. Accents keep dark text. */
-[data-mode="dark"] {
-  color-scheme: dark;
-
-  --y2-color-bg: var(--y2-palette-neutral-950);
-  --y2-color-surface: var(--y2-palette-neutral-900);
-  --y2-color-surface-raised: var(--y2-palette-neutral-850);
-  --y2-color-surface-sunken: var(--y2-palette-neutral-950);
-  --y2-color-surface-hover: var(--y2-palette-neutral-800);
-  --y2-color-text: var(--y2-palette-neutral-100);
-  --y2-color-text-muted: var(--y2-palette-neutral-400);
-  --y2-color-border: var(--y2-palette-neutral-500);
-  --y2-color-divider: var(--y2-palette-neutral-700);
-  --y2-color-focus: var(--y2-palette-purple-300);
-  --y2-color-highlight: var(--y2-palette-primary-dark);
-  --y2-color-highlight-text: var(--y2-palette-neutral-100);
-  --y2-color-overlay: rgb(0 0 0 / 0.5);
-  --y2-color-tooltip: var(--y2-palette-neutral-100);
-  --y2-color-tooltip-text: var(--y2-palette-neutral-800);
-  --y2-color-track: var(--y2-palette-neutral-950);
-}
 
 /* Slate-blue title bars, amber accents. */
 [data-palette="blue"] {

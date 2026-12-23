@@ -23,8 +23,7 @@ Layout:
   positioning module places popups for the menu, select and tooltip.
 - `src/styles.css`: the package stylesheet. It imports every CSS file into the cascade layer `y2`.
 - `src/tokens/`: palette and semantic tokens with the root values of the one theme.
-- `src/themes/`: the palette and mode overrides of the one theme, under `[data-palette=…]` and
-  `[data-mode=…]`.
+- `src/themes/`: the palette overrides of the one theme, under `[data-palette=…]`.
 - `src/components/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts`, its `storybook/<Component>.mdx` page and, when the family
   needs behavior HTML does not provide, `<name>.ts` with its controller, `*.test.mjs` and its consumer page (`<name>.html`, `<name>-consumer.test.mjs`).
 - `src/window-chrome/`: the frame, title bar and overlay styles that every window-like family shares.

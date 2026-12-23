@@ -1,14 +1,13 @@
 /*
  * Design tokens. Components read only the semantic tokens below the palette, never a palette
- * value, so a palette or a dark mode changes semantic values and nothing else.
- * These values are the retro theme's teal light mode (D-39). The palettes and the dark mode
- * override them in src/themes/retro.css, under [data-palette] and [data-mode] on the same element.
- * The color mappings also apply to an element that declares an axis, because a custom property
+ * value, so a palette changes semantic values and nothing else.
+ * These values are the retro theme's teal palette (D-39). The other palettes override them in
+ * src/themes/retro.css, under [data-palette] on the same element.
+ * The color mappings also apply to an element that declares a palette, because a custom property
  * resolves its var() references on the element that declares it: a subtree scope re-resolves.
  */
 :root,
-[data-palette],
-[data-mode] {
+[data-palette] {
   color-scheme: light;
 
   /* Palette: shared by all palettes */

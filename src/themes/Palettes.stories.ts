@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
-import { retroPalettes, type ColorMode, type RetroPalette } from '../index.js'
-
-const modes: ColorMode[] = ['light', 'dark']
+import { retroPalettes, type RetroPalette } from '../index.js'
 
 const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
   <circle cx="7" cy="7" r="4.5"></circle>
@@ -12,13 +10,13 @@ const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" str
 // The markup that the legacy story renders (docs/migration/dom-baseline/foundations-palettes.html),
 // without what Base UI adds: no tabindex or generated id, and aria-pressed instead of data-pressed.
 // The buttons and the toggle have their native markup, which leaves out default values.
-function scope(palette: RetroPalette, mode: ColorMode): string {
-  const titleId = `palettes-${palette}-${mode}-title`
+function scope(palette: RetroPalette): string {
+  const titleId = `palettes-${palette}-title`
   return `
-    <div data-palette="${palette}" data-mode="${mode}" data-testid="${palette}-${mode}" style="padding: 12px; background: var(--y2-color-bg)">
+    <div data-palette="${palette}" data-testid="${palette}" style="padding: 12px; background: var(--y2-color-bg)">
       <section class="y2-chrome y2-window" aria-labelledby="${titleId}">
         <div class="y2-chrome-titlebar">
-          <span class="y2-chrome-title" id="${titleId}">${palette} ${mode}</span>
+          <span class="y2-chrome-title" id="${titleId}">${palette}</span>
         </div>
         <div class="y2-window-body">
           <div style="display: grid; gap: 8px">
@@ -29,7 +27,7 @@ function scope(palette: RetroPalette, mode: ColorMode): string {
             </div>
             <div class="y2-input-group">
               <span class="y2-input-group-icon" aria-hidden="true">${searchGlyph}</span>
-              <input class="y2-input" aria-label="Search ${palette} ${mode}" placeholder="Search location...">
+              <input class="y2-input" aria-label="Search ${palette}" placeholder="Search location...">
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px">
               <button type="button" class="y2-button" data-y2-variant="primary" data-y2-size="sm">Save</button>
@@ -44,11 +42,11 @@ function scope(palette: RetroPalette, mode: ColorMode): string {
     </div>`
 }
 
-// Every retro palette in both modes, each in its own scope. The a11y check covers the rendered
-// text; the play function also checks token pairs that need a hover or focus state to render.
+// Every retro palette, each in its own scope. The a11y check covers the rendered text; the play
+// function also checks token pairs that need a hover or focus state to render.
 const allPalettes = () => `
   <div style="display: grid; grid-template-columns: repeat(2, 300px); gap: 16px">
-    ${retroPalettes.flatMap(palette => modes.map(mode => scope(palette, mode))).join('')}
+    ${retroPalettes.map(palette => scope(palette)).join('')}
   </div>`
 
 const meta = {
@@ -94,16 +92,14 @@ const pairs: Array<[string, string, number]> = [
   ...['bg', 'surface', 'surface-sunken'].flatMap(s => [['border', s, 3], ['focus', s, 3]] as Array<[string, string, number]>),
 ]
 
-export const AllPalettesAndModes: Story = {
+export const AllPalettes: Story = {
   play: async ({ canvas }) => {
     const failures: string[] = []
     for (const palette of retroPalettes) {
-      for (const mode of modes) {
-        const scope = canvas.getByTestId(`${palette}-${mode}`)
-        for (const [fg, bg, min] of pairs) {
-          const ratio = contrast(resolve(scope, `--y2-color-${fg}`), resolve(scope, `--y2-color-${bg}`))
-          if (ratio < min) failures.push(`${palette} ${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}, needs ${min}`)
-        }
+      const scope = canvas.getByTestId(palette)
+      for (const [fg, bg, min] of pairs) {
+        const ratio = contrast(resolve(scope, `--y2-color-${fg}`), resolve(scope, `--y2-color-${bg}`))
+        if (ratio < min) failures.push(`${palette}: ${fg} on ${bg} is ${ratio.toFixed(2)}, needs ${min}`)
       }
     }
     await expect(failures).toEqual([])
@@ -112,10 +108,7 @@ export const AllPalettesAndModes: Story = {
 
 export const PalettesDiffer: Story = {
   play: async ({ canvas }) => {
-    const titlebars = retroPalettes.map(p => resolve(canvas.getByTestId(`${p}-light`), '--y2-color-titlebar').join())
+    const titlebars = retroPalettes.map(p => resolve(canvas.getByTestId(p), '--y2-color-titlebar').join())
     await expect(new Set(titlebars).size).toBe(retroPalettes.length)
-    const light = resolve(canvas.getByTestId('teal-light'), '--y2-color-surface')
-    const dark = resolve(canvas.getByTestId('teal-dark'), '--y2-color-surface')
-    await expect(luminance(dark)).toBeLessThan(luminance(light))
   },
 }

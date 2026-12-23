@@ -26,7 +26,7 @@ const list = count =>
 // The markup of the stories on a page that itself scrolls: a trusted wheel over the area scrolls
 // it, and the page takes the overscroll only if `overscroll-behavior` fails.
 const pageHtml = `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light">
+<html lang="en" data-palette="teal">
 <head>
   <meta charset="utf-8">
   <title>ScrollArea</title>

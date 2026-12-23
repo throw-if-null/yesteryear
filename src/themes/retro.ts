@@ -4,6 +4,3 @@
 export const retroPalettes = ['teal', 'blue', 'lavender', 'orange', 'brown'] as const
 
 export type RetroPalette = (typeof retroPalettes)[number]
-
-/** The `data-mode` values. Without `data-mode`, a theme is light. */
-export type ColorMode = 'light' | 'dark'

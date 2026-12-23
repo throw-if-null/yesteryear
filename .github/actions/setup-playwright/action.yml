@@ -1,0 +1,33 @@
+name: Setup Playwright
+description: Install this package's Playwright browsers, cached across runs by the installed Playwright version.
+inputs:
+  browsers:
+    description: One engine name, or a space-separated list (chromium, firefox, webkit).
+    required: false
+    default: chromium
+runs:
+  using: composite
+  steps:
+    # The browser builds belong to the installed Playwright version, so the version is the key:
+    # a dependency bump misses the cache and installs the right build.
+    - name: Resolve the Playwright version
+      id: version
+      shell: bash
+      run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+    - name: Cache the Playwright browsers
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-${{ steps.version.outputs.version }}
+        restore-keys: ${{ runner.os }}-playwright-
+    # The system packages are installed fresh on every run (a runner starts clean), but the
+    # browser binaries come from the cache when it hits.
+    - name: Install the browsers and their system dependencies
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: npx playwright install --with-deps ${{ inputs.browsers }}
+    - name: Install the system dependencies of the cached browsers
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: npx playwright install-deps ${{ inputs.browsers }}

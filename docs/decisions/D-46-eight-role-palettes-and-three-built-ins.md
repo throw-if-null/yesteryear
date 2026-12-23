@@ -16,14 +16,18 @@
   `neutral-800` = `text`, `primary-light` = 20% `primary` + `bg`, `accent-hover` = 85% `accent` +
   `text`, `red-200` = 60% `danger` + `bg`, `red-300` = `danger`, `paper` = `bg`, `purple-600` =
   mix(`primary`, `accent`); the recipe is documented beside `DERIVED_TOKENS` in
-  `src/palette/palette.ts`. The semantic layer resolves text on a single role background (`accent`,
-  `danger`, and the `primary` title bar) to the more contrasting of black and white with relative
-  color syntax, which is in the D-02 floor, so the adopted role values pass the contrast story; the
-  `on-primary` palette key still declares the palette's text on `primary`. The built-ins are
+  `src/palette/palette.ts`. The semantic layer resolves text on `accent` and `danger` to the more
+  contrasting of black and white with relative color syntax, which is in the D-02 floor, so the
+  adopted role values pass the contrast story. The `on-primary` key is the palette's text color
+  for `primary` (the title bar and its focus ring); it defaults to the palette's `text`, and a
+  built-in authors it when `text` fails contrast on `primary`: 80s pastel authors black, Zine and
+  Vaporwave author their `bg`. `applyPalette` always writes `on-primary` (the authored color or
+  the default `text`) so a custom palette on the root keeps its default rather than the pastel
+  root's black; `readPalette` reports `on-primary` when it differs from `text`. The built-ins are
   `retroPalettes = ['pastel', 'zine', 'vaporwave']`:
   80s pastel (`pastel`, the default and the root tokens), Zine (`zine`) and Vaporwave
-  (`vaporwave`). Each `[data-palette]` block in `src/themes/retro.css` sets only the eight roles,
-  plus Vaporwave's `on-primary`. The palette API stores nothing; consumer documentation shows
+  (`vaporwave`). Each `[data-palette]` block in `src/themes/retro.css` sets the eight roles and its
+  `on-primary`. The palette API stores nothing; consumer documentation shows
   persisting `serializePalette`'s text itself. The change is a major release because the shipped
   2.x `data-palette` values are public contract (D-01). Supersedes the palette list and the
   18-token list of D-45.

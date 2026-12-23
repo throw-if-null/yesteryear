@@ -58,10 +58,11 @@ is their union; `ColorMode` is gone.
   are no longer recognized and fall back to the root palette.
 - A palette now defines only eight role colors (`bg`, `surface`, `border`, `muted`, `text`,
   `primary`, `accent`, `danger`), plus the optional `on-primary` key for text on `primary`
-  (default: `text`). The other palette tokens derive from the roles with `color-mix(in oklab, ...)`
-  in `src/tokens/tokens.css`; `PALETTE_TOKENS` and `DERIVED_TOKENS` list both sets. A 2.x custom
-  palette object with the 18 old tokens is rejected as `palette/unknown-token`; supply the eight
-  roles instead. The root tokens are the 80s pastel palette.
+  (default: `text`; the built-ins author it where `text` fails contrast on `primary`). The other
+  palette tokens derive from the roles with `color-mix(in oklab, ...)` in `src/tokens/tokens.css`;
+  `PALETTE_TOKENS` and `DERIVED_TOKENS` list both sets. A 2.x custom palette object with the 18
+  old tokens is rejected as `palette/unknown-token`; supply the eight roles instead. The root
+  tokens are the 80s pastel palette.
 
 ## Export map
 

@@ -8,8 +8,8 @@
  * titles, labels and buttons; IBM Plex Sans for body text. Its 80s pastel role values are the root
  * tokens in src/tokens/tokens.css (D-46); this file holds only the palette overrides:
  *
- * - data-palette: pastel (the default), zine or vaporwave. Each block sets only the eight roles,
- *   plus vaporwave's optional on-primary.
+ * - data-palette: pastel (the default), zine or vaporwave. Each block sets the eight roles and the
+ *   optional on-primary where the palette's text does not contrast on primary.
  * It must be on the same element as the root tokens because the derived and --y2-color-* tokens
  * resolve their palette values on the element that declares them.
  *
@@ -17,7 +17,7 @@
  * and outlines and focus rings meet 3:1. The "Foundations/Palettes" story tests this.
  */
 
-/* 80s pastel: cream surfaces, teal outlines, pink title bars, peach accents. */
+/* 80s pastel: cream surfaces, teal outlines, pink title bars with black title text, peach accents. */
 [data-palette="pastel"] {
   --y2-palette-bg: #fdf6e3;
   --y2-palette-surface: #ffffff;
@@ -27,9 +27,11 @@
   --y2-palette-primary: #e63980;
   --y2-palette-accent: #f4a259;
   --y2-palette-danger: #c1442e;
+  --y2-palette-on-primary: #000000;
 }
 
-/* Zine: paper-white surfaces, slate-teal outlines, ink title bars, ochre accents. */
+/* Zine: paper-white surfaces, slate-teal outlines, ink title bars with cream title text, ochre
+   accents. */
 [data-palette="zine"] {
   --y2-palette-bg: #f7f6f3;
   --y2-palette-surface: #ffffff;
@@ -39,9 +41,11 @@
   --y2-palette-primary: #841f30;
   --y2-palette-accent: #715a14;
   --y2-palette-danger: #8c3321;
+  --y2-palette-on-primary: var(--y2-palette-bg);
 }
 
-/* Vaporwave: dark night surfaces, aqua outlines, light pink title bars, mint accents. */
+/* Vaporwave: dark night surfaces, aqua outlines, light pink title bars with dark title text, mint
+   accents. */
 [data-palette="vaporwave"] {
   --y2-palette-bg: #0e0f1b;
   --y2-palette-surface: #1a1d2e;

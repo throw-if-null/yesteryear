@@ -108,9 +108,9 @@ export const AllPalettes: Story = {
         const ratio = contrast(resolve(scope, `--y2-color-${fg}`), resolve(scope, `--y2-color-${bg}`))
         if (ratio < min) failures.push(`${palette}: ${fg} on ${bg} is ${ratio.toFixed(2)}, needs ${min}`)
       }
-      // The title bar carries the primary role and its text is the readable of black and white on
-      // it, which is the semantic on-primary color for a light or dark primary.
-      const onPrimary = contrast(resolve(scope, '--y2-color-titlebar-text'), resolve(scope, '--y2-color-titlebar'))
+      // The palette's on-primary on primary: pastel's black on pink, zine's cream and
+      // vaporwave's background on their title bars.
+      const onPrimary = contrast(resolve(scope, '--y2-palette-on-primary'), resolve(scope, '--y2-palette-primary'))
       if (onPrimary < 4.5) failures.push(`${palette}: on-primary on primary is ${onPrimary.toFixed(2)}, needs 4.5`)
     }
     await expect(failures).toEqual([])

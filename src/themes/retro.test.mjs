@@ -118,13 +118,13 @@ test('palette-data-equal: the native declarations export RetroPalette', () => {
   assert.deepEqual(errors, [])
 })
 
-test('palette-blocks: every built-in block sets only the eight roles, plus Vaporwave on-primary', () => {
+test('palette-blocks: every built-in block sets its eight roles and on-primary', () => {
   const css = readFileSync(new URL('./retro.css', import.meta.url), 'utf8')
   const blocks = [...css.matchAll(/\[data-palette="([^"]+)"\]\s*\{([^}]*)\}/g)]
   assert.deepEqual(blocks.map(([, name]) => name), ['pastel', 'zine', 'vaporwave'])
   for (const [, name, body] of blocks) {
     const declarations = [...body.matchAll(/--y2-palette-([a-z0-9-]+)\s*:/g)].map(([, token]) => token)
-    assert.deepEqual(declarations, name === 'vaporwave' ? [...ROLES, 'on-primary'] : ROLES, `${name} declarations`)
+    assert.deepEqual(declarations, [...ROLES, 'on-primary'], `${name} declarations`)
     for (const line of body.split('\n').map(text => text.trim()).filter(Boolean)) {
       assert.match(line, /^--y2-palette-[a-z0-9-]+: .+;$/, `${name} declares something other than a palette token: ${line}`)
     }
@@ -274,7 +274,7 @@ for (const engine of ENGINES) {
         assert.equal(actual, expected, `${token} differs from its recipe on the root`)
       }
       const rootOnPrimary = await onPrimaryOf(root)
-      assert.equal(rootOnPrimary.onPrimary, rootOnPrimary.text, 'on-primary defaults to text')
+      assert.equal(rootOnPrimary.onPrimary, 'rgb(0, 0, 0)', 'the default pastel root on-primary is black')
       await root.context().close()
 
       for (const palette of native.retroPalettes) {
@@ -283,7 +283,8 @@ for (const engine of ENGINES) {
           assert.equal(actual, expected, `${token} differs from its recipe in ${palette}`)
         }
         const onPrimary = await onPrimaryOf(page)
-        assert.equal(onPrimary.onPrimary, palette === 'vaporwave' ? onPrimary.bg : onPrimary.text, `${palette} on-primary`)
+        const expected = palette === 'pastel' ? 'rgb(0, 0, 0)' : onPrimary.bg
+        assert.equal(onPrimary.onPrimary, expected, `${palette} on-primary`)
         await page.context().close()
       }
 

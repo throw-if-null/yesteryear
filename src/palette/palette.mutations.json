@@ -44,11 +44,19 @@
       "test": "palette-tokens"
     },
     {
-      "id": "on-primary-not-cleared",
+      "id": "on-primary-not-applied",
       "criterion": "palette-on-primary",
       "file": "src/palette/palette.ts",
-      "find": "  if (valid['on-primary'] === undefined) root.style.removeProperty(property('on-primary'))\n  else root.style.setProperty(property('on-primary'), valid['on-primary'])",
-      "replace": "  if (valid['on-primary'] !== undefined) root.style.setProperty(property('on-primary'), valid['on-primary'])",
+      "find": "  root.style.setProperty(property('on-primary'), valid['on-primary'] ?? valid.text)\n",
+      "replace": "",
+      "test": "apply-read"
+    },
+    {
+      "id": "on-primary-default-not-text",
+      "criterion": "palette-on-primary",
+      "file": "src/palette/palette.ts",
+      "find": "valid['on-primary'] ?? valid.text",
+      "replace": "valid['on-primary'] ?? valid.bg",
       "test": "apply-read"
     },
     {
@@ -84,11 +92,11 @@
       "test": "no-storage"
     },
     {
-      "id": "read-drops-explicit-on-primary",
+      "id": "read-drops-on-primary",
       "criterion": "palette-on-primary",
       "file": "src/palette/palette.ts",
-      "find": "  if (inlineOnPrimary !== '' || (onPrimary !== '' && onPrimary !== palette.text)) {",
-      "replace": "  if (onPrimary !== '' && onPrimary !== palette.text) {",
+      "find": "  if (onPrimary !== '' && onPrimary !== palette.text) palette['on-primary'] = onPrimary\n",
+      "replace": "  void onPrimary\n",
       "test": "apply-read"
     }
   ]

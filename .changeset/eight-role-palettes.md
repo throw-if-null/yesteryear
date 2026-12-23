@@ -11,8 +11,9 @@ defaulting to `text`. Invalid palettes raise the documented `YesteryearError` co
 element unchanged. The package still stores nothing.
 
 The built-in palettes are now `pastel` (80s pastel, the default and the root tokens), `zine`
-(Zine) and `vaporwave` (Vaporwave, with dark surfaces and its `on-primary`). `retroPalettes` is
-`['pastel', 'zine', 'vaporwave']`.
+(Zine) and `vaporwave` (Vaporwave, with dark surfaces). Each authors `on-primary` where its `text`
+does not contrast on `primary` (80s pastel black, Zine and Vaporwave their `bg`).
+`retroPalettes` is `['pastel', 'zine', 'vaporwave']`.
 
 **Migration from 2.x:** Remove `data-mode` and the `ColorMode` export; a palette is a complete
 scheme (D-45), so use `data-palette="vaporwave"` for dark surfaces or define a custom palette.

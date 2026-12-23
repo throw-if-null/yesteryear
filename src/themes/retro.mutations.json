@@ -104,7 +104,23 @@
       "id": "vaporwave-on-primary-removed",
       "criterion": "palette-on-primary",
       "file": "src/themes/retro.css",
-      "find": "  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "find": "  --y2-palette-danger: #e56c80;\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "replace": "  --y2-palette-danger: #e56c80;\n",
+      "test": "node-palette-derived"
+    },
+    {
+      "id": "zine-on-primary-removed",
+      "criterion": "palette-on-primary",
+      "file": "src/themes/retro.css",
+      "find": "  --y2-palette-danger: #8c3321;\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "replace": "  --y2-palette-danger: #8c3321;\n",
+      "test": "node-palette-derived"
+    },
+    {
+      "id": "root-on-primary-defaults-to-text",
+      "criterion": "palette-on-primary",
+      "file": "src/tokens/tokens.css",
+      "find": ":root:not([data-palette]) {\n  --y2-palette-on-primary: #000000;\n}\n",
       "replace": "",
       "test": "node-palette-derived"
     },
@@ -135,9 +151,17 @@
     {
       "id": "palette-on-primary-contrast-broken",
       "criterion": "palette-contrast",
+      "file": "src/themes/retro.css",
+      "find": "  --y2-palette-on-primary: #000000;\n",
+      "replace": "  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "test": "story-all-palettes"
+    },
+    {
+      "id": "titlebar-text-ignores-on-primary",
+      "criterion": "palette-contrast",
       "file": "src/tokens/tokens.css",
-      "find": "--y2-color-titlebar-text: oklch(from var(--y2-palette-primary) clamp(0, (0.62 - l) * 1000, 1) 0 0);",
-      "replace": "--y2-color-titlebar-text: var(--y2-palette-on-primary);",
+      "find": "  --y2-color-titlebar-text: var(--y2-palette-on-primary);\n",
+      "replace": "  --y2-color-titlebar-text: var(--y2-palette-text);\n",
       "test": "story-all-palettes"
     },
     {

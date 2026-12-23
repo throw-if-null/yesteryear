@@ -43,12 +43,14 @@
   --y2-palette-purple-600: color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent));
   --y2-palette-on-primary: var(--y2-palette-text);
 
-  /* Color: semantic mappings. Text on a single role background (accent, danger, title bar) is
-     black or white, whichever contrasts more: the relative color syntax reads the background's
-     oklch lightness, clamp() turns the threshold into a step, and the result is black or white.
-     It stays in the D-02 floor, unlike contrast-color(). Text muted mixes neutral-700 toward
-     text so it also clears 4.5:1 on surface-hover, and danger-hover mixes danger toward text so
-     it keeps the polarity danger-text was chosen for. */
+  /* Color: semantic mappings. Text on accent and danger is black or white, whichever contrasts
+     more: the relative color syntax reads the background's oklch lightness, clamp() turns the
+     threshold into a step, and the result is black or white. It stays in the D-02 floor, unlike
+     contrast-color(). Text on primary (the title bar) is the palette's on-primary (D-46); the
+     default 80s pastel root authors black because its text does not contrast on the pink. A
+     palette scope derives its default from text, and applyPalette() writes the default inline.
+     Text muted mixes neutral-700 toward text so it also clears 4.5:1 on surface-hover, and
+     danger-hover mixes danger toward text so it keeps the polarity danger-text was chosen for. */
   --y2-color-bg: var(--y2-palette-bg);
   --y2-color-surface: var(--y2-palette-surface);
   --y2-color-surface-raised: var(--y2-palette-neutral-50);
@@ -69,9 +71,9 @@
   --y2-color-highlight-text: var(--y2-palette-neutral-800);
   --y2-color-overlay: rgb(47 52 55 / 0.25);
   --y2-color-titlebar: var(--y2-palette-primary);
-  --y2-color-titlebar-text: oklch(from var(--y2-palette-primary) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  --y2-color-titlebar-text: var(--y2-palette-on-primary);
   --y2-color-titlebar-hover: rgb(0 0 0 / 0.15);
-  --y2-color-titlebar-focus: oklch(from var(--y2-palette-primary) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  --y2-color-titlebar-focus: var(--y2-palette-on-primary);
   --y2-color-tooltip: var(--y2-palette-neutral-800);
   --y2-color-tooltip-text: var(--y2-palette-neutral-50);
   --y2-color-track: var(--y2-palette-neutral-0);
@@ -116,6 +118,11 @@
   --y2-z-popover: 60;
   --y2-z-toast: 65;
   --y2-z-tooltip: 70;
+}
+
+/* The default 80s pastel root authors black on-primary: its text does not contrast on primary. */
+:root:not([data-palette]) {
+  --y2-palette-on-primary: #000000;
 }
 
 :where(:root) {

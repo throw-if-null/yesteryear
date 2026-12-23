@@ -33,7 +33,12 @@ async function openPage(browser) {
   const context = await browser.newContext()
   await context.route(`${ORIGIN}/**`, route => {
     const { pathname } = new URL(route.request().url())
-    if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' })
+    if (pathname === '/') {
+      return route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/styles.css"></head><body></body></html>',
+      })
+    }
     const file = join(DIST, pathname.slice(1))
     const contentType = pathname.endsWith('.css') ? 'text/css' : 'text/javascript'
     return route.fulfill({ contentType, body: readFileSync(file) })
@@ -83,19 +88,26 @@ for (const engine of ENGINES) {
     test('apply-read: an applied palette reads back, two elements hold different palettes, and on-primary is optional', async () => {
       const { context, page } = await openPage(browser)
       const result = await page.evaluate(([first, second, withOnPrimary, withTextOnPrimary]) => {
-        const a = document.createElement('div')
-        const b = document.createElement('div')
-        const c = document.createElement('div')
-        const d = document.createElement('div')
-        document.body.append(a, b, c, d)
+        const scope = (palette) => {
+          const element = document.createElement('div')
+          element.dataset.palette = palette
+          document.body.append(element)
+          return element
+        }
+        const a = scope('first')
+        const b = scope('second')
+        const c = scope('third')
+        const d = scope('fourth')
         window.ui.applyPalette(a, first)
         window.ui.applyPalette(b, second)
         window.ui.applyPalette(c, withOnPrimary)
         window.ui.applyPalette(d, withTextOnPrimary)
         const withOptional = window.ui.readPalette(c)
         const equalToText = window.ui.readPalette(d)
-        // Applying a palette without on-primary clears the optional value from the element.
+        // Applying a palette without on-primary writes the default text, clearing the optional value.
         window.ui.applyPalette(c, first)
+        // A custom palette on the root keeps its own default rather than the pastel root's black.
+        window.ui.applyPalette(document.documentElement, second)
         return {
           first: window.ui.readPalette(a),
           second: window.ui.readPalette(b),
@@ -103,14 +115,16 @@ for (const engine of ENGINES) {
           equalToText,
           after: window.ui.readPalette(c),
           propertyAfter: c.style.getPropertyValue('--y2-palette-on-primary'),
+          root: window.ui.readPalette(document.documentElement),
         }
       }, [PALETTE, OTHER, WITH_ON_PRIMARY, WITH_TEXT_ON_PRIMARY])
       assert.deepEqual(result.first, PALETTE)
       assert.deepEqual(result.second, OTHER)
       assert.deepEqual(result.withOptional, WITH_ON_PRIMARY)
-      assert.deepEqual(result.equalToText, WITH_TEXT_ON_PRIMARY)
+      assert.deepEqual(result.equalToText, PALETTE)
       assert.deepEqual(result.after, PALETTE)
-      assert.equal(result.propertyAfter, '')
+      assert.equal(result.propertyAfter, PALETTE.text)
+      assert.deepEqual(result.root, OTHER)
       await context.close()
     })
 

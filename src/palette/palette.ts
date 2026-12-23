@@ -30,8 +30,8 @@ export type PaletteToken = (typeof PALETTE_TOKENS)[number]
  * - `paper` = `bg`
  * - `purple-600` = 50% `primary` + 50% `accent`
  *
- * `on-primary` is also derived: it is the palette's `text` unless the palette authors the optional
- * `on-primary` key, as Vaporwave does with its `bg`.
+ * `on-primary` is the palette's optional text color for `primary`; it defaults to the palette's
+ * `text`, and a palette authors it when `text` does not contrast on `primary` (the built-ins do).
  */
 export const DERIVED_TOKENS = [
   'neutral-0',
@@ -103,8 +103,10 @@ function checked(value: unknown): Palette {
 }
 
 /**
- * Applies a palette to an element by setting its eight role tokens as custom properties, and
- * `on-primary` when the palette authors it, so the element and its subtree render with it. The
+ * Applies a palette to an element by setting its eight role tokens and `on-primary` as custom
+ * properties, so the element and its subtree render with it. `on-primary` is written even when
+ * the palette omits it, as the palette's `text`: a custom palette then keeps its own default
+ * rather than the default of the element's palette (for example the pastel root's black). The
  * derived palette tokens resolve on the root and on an element that carries `data-palette`
  * (`src/tokens/tokens.css`, D-46), so apply a palette to `document.documentElement` or such an
  * element. It stores nothing: a consumer that wants to keep the palette saves the text of
@@ -115,25 +117,20 @@ function checked(value: unknown): Palette {
 export function applyPalette(root: HTMLElement, palette: Palette): void {
   const valid = checked(palette)
   for (const token of PALETTE_TOKENS) root.style.setProperty(property(token), valid[token])
-  if (valid['on-primary'] === undefined) root.style.removeProperty(property('on-primary'))
-  else root.style.setProperty(property('on-primary'), valid['on-primary'])
+  root.style.setProperty(property('on-primary'), valid['on-primary'] ?? valid.text)
 }
 
 /**
  * Reads the eight palette roles that apply to an element, as its computed style reports them,
- * plus `on-primary` when the element authors it explicitly (including a value equal to `text`)
- * or when it differs from `text`. An element with no applied palette returns the roles in force
- * there, from the stylesheet or a palette on an ancestor.
+ * plus `on-primary` when it differs from `text`. An element with no applied palette returns the
+ * roles in force there, from the stylesheet or a palette on an ancestor.
  */
 export function readPalette(root: Element): Palette {
   const style = getComputedStyle(root)
   const palette = {} as Palette
   for (const token of PALETTE_TOKENS) palette[token] = style.getPropertyValue(property(token)).trim()
   const onPrimary = style.getPropertyValue(property('on-primary')).trim()
-  const inlineOnPrimary = (root as HTMLElement).style?.getPropertyValue(property('on-primary')).trim() ?? ''
-  if (inlineOnPrimary !== '' || (onPrimary !== '' && onPrimary !== palette.text)) {
-    palette['on-primary'] = onPrimary || inlineOnPrimary
-  }
+  if (onPrimary !== '' && onPrimary !== palette.text) palette['on-primary'] = onPrimary
   return palette
 }
 

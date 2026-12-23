@@ -82,8 +82,10 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   `zine` or `vaporwave` (or omit it for `pastel`) and remove `data-mode`.
 
   A custom palette is data: the eight role colors as CSS colors, plus the optional `on-primary`
-  key for text on `primary` (it defaults to the palette's `text`). `PALETTE_TOKENS` lists the eight
-  roles. Pass a palette at runtime and save it wherever the consumer decides.
+  key for text on `primary` (it defaults to the palette's `text`). The built-ins author it because
+  their `text` does not contrast on `primary`: 80s pastel black, Zine and Vaporwave their `bg`.
+  `PALETTE_TOKENS` lists the eight roles. Pass a palette at runtime and save it wherever the
+  consumer decides.
 
   ```js
   import { applyPalette, PALETTE_TOKENS, parsePalette, readPalette, serializePalette } from '@throw-if-null/yesteryear'

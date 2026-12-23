@@ -30,7 +30,8 @@ Each palette defines eight role colors: `bg`, `surface`, `border`, `muted`, `tex
 The other palette tokens derive in `src/tokens/tokens.css` with `color-mix(in oklab, ...)`, in the
 `:root, [data-palette]` block so a subtree re-resolves them; `DERIVED_TOKENS` exports their names
 and the recipe is documented in `src/palette/palette.ts`. A palette may also author the optional
-`on-primary` color for text on `primary`; it defaults to the palette's `text`.
+`on-primary` color for text on `primary`; it defaults to the palette's `text`, and the built-ins
+author it where `text` fails contrast on `primary`.
 
 In 2.x the palette axis had five values (`teal`, `blue`, `lavender`, `orange`, `brown`) and an
 orthogonal `data-mode` (`light`, `dark`). Both are gone: `data-mode` is removed because a palette

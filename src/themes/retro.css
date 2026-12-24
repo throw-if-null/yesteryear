@@ -5,99 +5,55 @@
 
 /*
  * Retro desktop: windows with colored title bars, outlines and hard offset shadows. Space Mono for
- * titles, labels and buttons; IBM Plex Sans for body text. Its teal values are the root
- * tokens in src/tokens/tokens.css (D-39); this file holds only the color axis:
+ * titles, labels and buttons; IBM Plex Sans for body text. Its 80s pastel role values are the root
+ * tokens in src/tokens/tokens.css (D-46); this file holds only the palette overrides:
  *
- * - data-palette: teal (the default), blue, lavender, orange or brown. A palette sets the
- *   --y2-palette-* values below.
- * It must be on the same element as the root tokens because the --y2-color-* tokens resolve their
- * palette values on the element that declares them.
+ * - data-palette: pastel (the default), zine or vaporwave. Each block sets the eight roles and the
+ *   optional on-primary where the palette's text does not contrast on primary.
+ * It must be on the same element as the root tokens because the derived and --y2-color-* tokens
+ * resolve their palette values on the element that declares them.
  *
  * In every palette, text meets WCAG AA contrast (4.5:1) on every surface it is used on,
  * and outlines and focus rings meet 3:1. The "Foundations/Palettes" story tests this.
  */
 
-/* Slate-blue title bars, amber accents. */
-[data-palette="blue"] {
-  --y2-palette-neutral-50: #f2f9ff;
-  --y2-palette-neutral-100: #eaf1f8;
-  --y2-palette-neutral-200: #e0e7ee;
-  --y2-palette-neutral-300: #dce2e9;
-  --y2-palette-neutral-400: #acb2b9;
-  --y2-palette-neutral-500: #81878d;
-  --y2-palette-neutral-600: #5d6369;
-  --y2-palette-neutral-700: #41464c;
-  --y2-palette-neutral-800: #2f3439;
-  --y2-palette-neutral-850: #272c31;
-  --y2-palette-neutral-900: #1f2329;
-  --y2-palette-neutral-950: #151a1f;
-  --y2-palette-primary: #335e89;
-  --y2-palette-primary-light: #d0e0f2;
-  --y2-palette-primary-dark: #263c54;
-  --y2-palette-accent: #edb65c;
-  --y2-palette-accent-hover: #f4ca84;
+/* 80s pastel: cream surfaces, teal outlines, pink title bars with black title text, peach accents. */
+[data-palette="pastel"] {
+  --y2-palette-bg: #fdf6e3;
+  --y2-palette-surface: #ffffff;
+  --y2-palette-border: #2a9d8f;
+  --y2-palette-muted: #8a7f72;
+  --y2-palette-text: #2b2118;
+  --y2-palette-primary: #e63980;
+  --y2-palette-accent: #f4a259;
+  --y2-palette-danger: #c1442e;
+  --y2-palette-on-primary: #000000;
 }
 
-/* Violet title bars, rose accents. */
-[data-palette="lavender"] {
-  --y2-palette-neutral-50: #f8f6ff;
-  --y2-palette-neutral-100: #f0eef9;
-  --y2-palette-neutral-200: #e7e5ef;
-  --y2-palette-neutral-300: #e2e0ea;
-  --y2-palette-neutral-400: #b1afb9;
-  --y2-palette-neutral-500: #86858e;
-  --y2-palette-neutral-600: #626169;
-  --y2-palette-neutral-700: #46444c;
-  --y2-palette-neutral-800: #33323a;
-  --y2-palette-neutral-850: #2c2a32;
-  --y2-palette-neutral-900: #232229;
-  --y2-palette-neutral-950: #1a181f;
-  --y2-palette-primary: #675793;
-  --y2-palette-primary-light: #e3dbf4;
-  --y2-palette-primary-dark: #3e3656;
-  --y2-palette-accent: #efa1b2;
-  --y2-palette-accent-hover: #f6b7c4;
+/* Zine: paper-white surfaces, slate-teal outlines, ink title bars with cream title text, ochre
+   accents. */
+[data-palette="zine"] {
+  --y2-palette-bg: #f7f6f3;
+  --y2-palette-surface: #ffffff;
+  --y2-palette-border: #578f94;
+  --y2-palette-muted: #6e6153;
+  --y2-palette-text: #261c17;
+  --y2-palette-primary: #841f30;
+  --y2-palette-accent: #715a14;
+  --y2-palette-danger: #8c3321;
+  --y2-palette-on-primary: var(--y2-palette-bg);
 }
 
-/* Orange title bars with dark text, teal accents. */
-[data-palette="orange"] {
-  --y2-palette-neutral-50: #fdf7ef;
-  --y2-palette-neutral-100: #f6efe8;
-  --y2-palette-neutral-200: #ece5de;
-  --y2-palette-neutral-300: #e7e0d9;
-  --y2-palette-neutral-400: #b6b0a9;
-  --y2-palette-neutral-500: #8b857f;
-  --y2-palette-neutral-600: #67615b;
-  --y2-palette-neutral-700: #4a443f;
-  --y2-palette-neutral-800: #37322d;
-  --y2-palette-neutral-850: #2f2a25;
-  --y2-palette-neutral-900: #27221d;
-  --y2-palette-neutral-950: #1d1914;
-  --y2-palette-primary: #e88f44;
-  --y2-palette-primary-light: #f7dcc3;
-  --y2-palette-primary-dark: #513721;
-  --y2-palette-on-primary: var(--y2-palette-neutral-800);
-  --y2-palette-accent: #67bdb2;
-  --y2-palette-accent-hover: #89cdc3;
-}
-
-/* Brown title bars, mustard accents. */
-[data-palette="brown"] {
-  --y2-palette-neutral-50: #fff6ed;
-  --y2-palette-neutral-100: #f8eee5;
-  --y2-palette-neutral-200: #eee4dc;
-  --y2-palette-neutral-300: #e9dfd7;
-  --y2-palette-neutral-400: #b8afa7;
-  --y2-palette-neutral-500: #8d847c;
-  --y2-palette-neutral-600: #696059;
-  --y2-palette-neutral-700: #4c443d;
-  --y2-palette-neutral-800: #39322b;
-  --y2-palette-neutral-850: #312a23;
-  --y2-palette-neutral-900: #28211b;
-  --y2-palette-neutral-950: #1f1812;
-  --y2-palette-primary: #724f37;
-  --y2-palette-primary-light: #efdac6;
-  --y2-palette-primary-dark: #4b3726;
-  --y2-palette-accent: #ddbe5f;
-  --y2-palette-accent-hover: #e8cf83;
+/* Vaporwave: dark night surfaces, aqua outlines, light pink title bars with dark title text, mint
+   accents. */
+[data-palette="vaporwave"] {
+  --y2-palette-bg: #0e0f1b;
+  --y2-palette-surface: #1a1d2e;
+  --y2-palette-border: #50aaa2;
+  --y2-palette-muted: #a7a2c3;
+  --y2-palette-text: #f4eef6;
+  --y2-palette-primary: #ea86c8;
+  --y2-palette-accent: #9af4ec;
+  --y2-palette-danger: #e56c80;
+  --y2-palette-on-primary: var(--y2-palette-bg);
 }

@@ -98,7 +98,7 @@ const brokenTriggers = `
 const outsideButton = '<button type="button" class="y2-button" id="outside">Outside</button>'
 
 const pageHtml = (body, { viewport } = {}) => `<!doctype html>
-<html lang="en" data-palette="teal">
+<html lang="en" data-palette="pastel">
 <head>
   <meta charset="utf-8">
   <title>Select</title>

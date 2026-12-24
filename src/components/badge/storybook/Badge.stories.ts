@@ -2,11 +2,8 @@ import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
 import { retroPalettes } from '../../../index.js'
 
-// The theme attributes of the default theme and of the ten retro combinations.
-const themes = [
-  { theme: 'default' },
-  ...retroPalettes.flatMap(palette => ['light', 'dark'].map(mode => ({ theme: 'retro', palette, mode }))),
-]
+// The attributes of the three retro palettes.
+const themes = retroPalettes.map(palette => ({ theme: 'retro', palette }))
 
 // The computed value of `property` for `value`, such as a token, in the theme of `element`.
 function resolve(element: HTMLElement, property: string, value: string): string {
@@ -19,8 +16,8 @@ function resolve(element: HTMLElement, property: string, value: string): string 
 }
 
 // Runs `check` on a copy of `element` in each theme, inside a scope with the theme's attributes. In
-// one theme, two tokens can have the same value, such as --y2-color-text and
-// --y2-color-accent-text in retro light. A new copy has no transition running.
+// one palette, two tokens can have the same value, such as --y2-color-text and
+// --y2-color-accent-text. A new copy has no transition running.
 async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, theme: string) => Promise<void>) {
   for (const attributes of themes) {
     const scope = document.createElement('div')

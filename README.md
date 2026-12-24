@@ -4,12 +4,11 @@ Design tokens, themes and framework-free HTML components for throw-if-null proje
 plain HTML, the stylesheet styles it, and small controllers add the few interaction patterns HTML
 does not provide. No framework is needed to render it.
 
-The first theme is `retro`: windows with colored title bars, outlines, hard offset shadows and
-accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
-It has five color palettes.
+The theme is `retro`: windows with colored title bars, outlines, hard offset shadows and accent
+colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text. It has
+three color palettes: 80s pastel (the default), Zine and Vaporwave.
 
-The published Storybook at <https://y2.appsandtools.work> shows every component in every theme,
-palette and mode.
+The published Storybook at <https://y2.appsandtools.work> shows every component in every palette.
 
 ## Install
 
@@ -48,11 +47,11 @@ Write the markup, link the stylesheet once, and import only the controllers the 
 ```
 
 ```html
-<html data-palette="teal">
+<html data-palette="pastel">
 ```
 
 - Retro is the package's only theme
-  ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal values are the root
+  ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its 80s pastel role values are the root
   tokens, and the `data-theme` attribute is gone. Consumers of 1.x that set `data-theme="retro"`
   drop the attribute; `[data-theme="default"]` restores nothing.
 - The palette goes on `<html>`, or on any subtree. Overlays stay in the DOM where they are written, so a
@@ -62,22 +61,31 @@ Write the markup, link the stylesheet once, and import only the controllers the 
 
   | Attribute | Values | Default |
   |---|---|---|
-  | `data-palette` | `teal`, `blue`, `lavender`, `orange`, `brown` | `teal` |
+  | `data-palette` | `pastel`, `zine`, `vaporwave` | `pastel` |
 
-  The palette must be on the same element as the root tokens, because the `--y2-color-*` tokens
-  resolve their palette values on the element that declares them.
+  The palette must be on the same element as the root tokens, because the derived palette tokens
+  and the `--y2-color-*` tokens resolve their palette values on the element that declares them.
 
   ```html
-  <html data-palette="blue">
+  <html data-palette="zine">
   ```
 
-  `retroPalettes` exports the palette values. A palette is a complete scheme, so a consumer that
-  wants dark surfaces defines its own dark palette and sets `data-palette` from
-  `matchMedia('(prefers-color-scheme: dark)')` - the package keeps no storage and no dark axis of
-  its own (D-45).
+  `retroPalettes` exports the palette values. A palette defines eight role colors, `bg`, `surface`,
+  `border`, `muted`, `text`, `primary`, `accent` and `danger`
+  ([D-46](docs/decisions/D-46-eight-role-palettes-and-three-built-ins.md)). The remaining palette
+  tokens derive from the roles in `src/tokens/tokens.css` with `color-mix(in oklab, ...)`;
+  `DERIVED_TOKENS` lists them and the recipe is beside it in `src/palette/palette.ts`. A palette is
+  a complete scheme, so a consumer that wants dark surfaces defines its own dark palette and sets
+  `data-palette` from `matchMedia('(prefers-color-scheme: dark)')` - the package keeps no storage
+  and no dark axis of its own (D-45). The 2.x `data-mode` attribute and its five palette values
+  (`teal`, `blue`, `lavender`, `orange`, `brown`) are removed: replace the palette with `pastel`,
+  `zine` or `vaporwave` (or omit it for `pastel`) and remove `data-mode`.
 
-  A custom palette is data: the palette tokens as CSS colors (`PALETTE_TOKENS` lists them), applied
-  at runtime and saved wherever the consumer decides.
+  A custom palette is data: the eight role colors as CSS colors, plus the optional `on-primary`
+  key for text on `primary` (it defaults to the palette's `text`). The built-ins author it because
+  their `text` does not contrast on `primary`: 80s pastel black, Zine and Vaporwave their `bg`.
+  `PALETTE_TOKENS` lists the eight roles. Pass a palette at runtime and save it wherever the
+  consumer decides.
 
   ```js
   import { applyPalette, PALETTE_TOKENS, parsePalette, readPalette, serializePalette } from '@throw-if-null/yesteryear'
@@ -91,9 +99,11 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   localStorage.setItem('my-palette', serializePalette(readPalette(document.documentElement)))
   ```
 
-  `applyPalette` raises a `YesteryearError` (`invalid-argument`, `palette/missing-token`,
-  `palette/invalid-color`, `palette/unknown-token`, `palette/invalid-json`) for an incomplete
-  palette, and leaves the element unchanged.
+  A palette with a custom `on-primary` passes it as the same object's optional key:
+  `{ ...roles, 'on-primary': '#ffffff' }`. `applyPalette` raises a `YesteryearError`
+  (`invalid-argument`, `palette/not-an-object`, `palette/missing-token`, `palette/invalid-color`,
+  `palette/unknown-token`, `palette/invalid-json`) for an incomplete palette, and leaves the element
+  unchanged.
 - Importing the JS loads no CSS. Only the explicit `styles.css` import does.
 - Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
   (`examples/htmx/`) and a React Strict Mode integration (`examples/react/`), each with its own
@@ -117,17 +127,20 @@ v4, put this first in the main stylesheet so that utility classes override compo
 
 Tokens are CSS custom properties with the `--y2-` prefix, in two layers:
 
-- **Palette** (`--y2-palette-*`): raw values. The palettes define them.
+- **Palette** (`--y2-palette-*`): the eight role colors a palette defines and the tokens derived
+  from them.
 - **Semantic** (`--y2-color-*`, `--y2-border-width`, `--y2-radius*`, `--y2-shadow*`, `--y2-font-*`,
   `--y2-space-*`, `--y2-control-height*`, `--y2-icon-size`, `--y2-duration`, `--y2-z-*`): what
   components read. Components never read a palette value.
 
-Retro is the only theme ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal
-light-mode values are the root tokens, and the palettes and modes override them. A palette sets
-palette values, and a mode maps them to the semantic tokens. In every palette and mode, text
-meets WCAG AA contrast (4.5:1), and outlines and focus rings meet 3:1. A consuming project can
-adjust the theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page
-lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
+Retro is the only theme ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its 80s pastel
+role values are the root tokens, and the palettes override them
+([D-46](docs/decisions/D-46-eight-role-palettes-and-three-built-ins.md)). A palette defines only
+the eight roles; `src/tokens/tokens.css` derives the other palette tokens with
+`color-mix(in oklab, ...)` and maps them to the semantic tokens. In every palette, text meets WCAG
+AA contrast (4.5:1), and outlines and focus rings meet 3:1. A consuming project can adjust the
+theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page lists
+the tokens, and "Foundations/Palettes" shows every palette.
 
 ## Components
 
@@ -306,7 +319,7 @@ order whatever order the entries finish in.
 
 `.storybook-native/` is the Storybook, built with `@storybook/html-vite`
 ([D-09](docs/decisions/D-09-documentation-and-test-harness.md)). It loads the `*.stories.ts` files in
-`src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`. It has a palette and mode
+`src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`. It has a palette
 toolbar that sets `data-palette` on `<html>`, and it fails a story on an
 accessibility violation anywhere in `<body>`.
 
@@ -333,7 +346,7 @@ its purpose: `check` gates the behavior of every pull request, "Visual / compare
 of the pull requests D-15 scopes it to
 ([D-37](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md)).
 
-Each screenshot is taken in the default theme and the ten retro combinations, at 800×600. Font
+Each screenshot is taken in each of the three retro palettes, at 800×600. Font
 rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
 pixel fails, and so does a screenshot without a baseline. A failed comparison uploads the
 `visual-diffs` artifact with the reference, actual and diff images, and the screenshots that have no

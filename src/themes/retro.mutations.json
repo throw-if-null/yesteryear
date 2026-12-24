@@ -20,10 +20,35 @@
       "file": "src/themes/Palettes.stories.ts",
       "name": "Palettes Differ"
     },
+    "story-all-palettes": {
+      "runner": "story-native",
+      "file": "src/themes/Palettes.stories.ts",
+      "name": "All Palettes"
+    },
     "node-class-contract": {
       "runner": "node",
       "file": "src/index.test.mjs",
       "name": "^class-contract"
+    },
+    "node-palette-derived": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^palette-derived"
+    },
+    "node-palette-default": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^palette-default"
+    },
+    "node-palette-blocks": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^palette-blocks"
+    },
+    "node-mode-axis": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^mode-axis-removed"
     },
     "swatches": {
       "runner": "story-native",
@@ -36,8 +61,8 @@
       "id": "palette-exports-shortened",
       "criterion": "palette-data",
       "file": "src/themes/retro.ts",
-      "find": "export const retroPalettes = ['teal', 'blue', 'lavender', 'orange', 'brown'] as const",
-      "replace": "export const retroPalettes = ['teal', 'blue', 'lavender', 'orange'] as const",
+      "find": "export const retroPalettes = ['pastel', 'zine', 'vaporwave'] as const",
+      "replace": "export const retroPalettes = ['pastel', 'zine'] as const",
       "test": "node-palette-data"
     },
     {
@@ -57,10 +82,10 @@
       "test": "node-class-contract"
     },
     {
-      "id": "blue-palette-selector-dead",
+      "id": "vaporwave-palette-selector-dead",
       "criterion": "palettes-remain",
       "file": "src/themes/retro.css",
-      "find": "[data-palette=\"blue\"] {",
+      "find": "[data-palette=\"vaporwave\"] {",
       "replace": "[data-palette-never] {",
       "test": "node-palettes-remain"
     },
@@ -73,11 +98,99 @@
       "test": "story-palettes-differ"
     },
     {
+      "id": "palette-derived-recipe-broken",
+      "criterion": "palette-derived",
+      "file": "src/tokens/tokens.css",
+      "find": "--y2-palette-neutral-50: color-mix(in oklab, var(--y2-palette-bg), var(--y2-palette-surface));",
+      "replace": "--y2-palette-neutral-50: var(--y2-palette-bg);",
+      "test": "node-palette-derived"
+    },
+    {
+      "id": "vaporwave-on-primary-removed",
+      "criterion": "palette-on-primary",
+      "file": "src/themes/retro.css",
+      "find": "  --y2-palette-danger: #e56c80;\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "replace": "  --y2-palette-danger: #e56c80;\n",
+      "test": "node-palette-derived"
+    },
+    {
+      "id": "zine-on-primary-removed",
+      "criterion": "palette-on-primary",
+      "file": "src/themes/retro.css",
+      "find": "  --y2-palette-danger: #8c3321;\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "replace": "  --y2-palette-danger: #8c3321;\n",
+      "test": "node-palette-derived"
+    },
+    {
+      "id": "root-on-primary-defaults-to-text",
+      "criterion": "palette-on-primary",
+      "file": "src/tokens/tokens.css",
+      "find": ":root:not([data-palette]) {\n  --y2-palette-on-primary: #000000;\n}\n",
+      "replace": "",
+      "test": "node-palette-derived"
+    },
+    {
+      "id": "palette-default-highlight-changed",
+      "criterion": "palette-default",
+      "file": "src/tokens/tokens.css",
+      "find": "--y2-palette-bg: #fdf6e3;",
+      "replace": "--y2-palette-bg: #ffffff;",
+      "test": "node-palette-default"
+    },
+    {
+      "id": "zine-block-extra-token",
+      "criterion": "palette-blocks",
+      "file": "src/themes/retro.css",
+      "find": "[data-palette=\"zine\"] {\n",
+      "replace": "[data-palette=\"zine\"] {\n  --y2-palette-neutral-50: var(--y2-palette-bg);\n",
+      "test": "node-palette-blocks"
+    },
+    {
+      "id": "palette-accent-contrast-broken",
+      "criterion": "palette-contrast",
+      "file": "src/tokens/tokens.css",
+      "find": "--y2-color-accent-text: oklch(from var(--y2-palette-accent) clamp(0, (0.62 - l) * 1000, 1) 0 0);",
+      "replace": "--y2-color-accent-text: var(--y2-palette-text);",
+      "test": "story-all-palettes"
+    },
+    {
+      "id": "palette-on-primary-contrast-broken",
+      "criterion": "palette-contrast",
+      "file": "src/themes/retro.css",
+      "find": "  --y2-palette-on-primary: #000000;\n",
+      "replace": "  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "test": "story-all-palettes"
+    },
+    {
+      "id": "titlebar-text-ignores-on-primary",
+      "criterion": "palette-contrast",
+      "file": "src/tokens/tokens.css",
+      "find": "  --y2-color-titlebar-text: var(--y2-palette-on-primary);\n",
+      "replace": "  --y2-color-titlebar-text: var(--y2-palette-text);\n",
+      "test": "story-all-palettes"
+    },
+    {
+      "id": "mode-attribute-reintroduced",
+      "criterion": "mode-axis-removed",
+      "file": "src/tokens/tokens.css",
+      "find": ":where(:root) {",
+      "replace": "[data-mode=\"dark\"] {\n  --y2-color-bg: #ffffff;\n  --y2-color-surface: #ffffff;\n}\n\n:where(:root) {",
+      "test": "node-mode-axis"
+    },
+    {
       "id": "swatch-token-unresolved",
       "criterion": "swatches-distinct: every chip resolves to its palette value",
       "file": "src/themes/Palettes.stories.ts",
       "find": "background: var(--y2-palette-${token})",
       "replace": "background: var(--y2-palette-never-${token})",
+      "test": "swatches"
+    },
+    {
+      "id": "swatch-derived-tokens-dropped",
+      "criterion": "swatches-every-token",
+      "file": "src/themes/Palettes.stories.ts",
+      "find": "const SWATCH_TOKENS = [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS] as const",
+      "replace": "const SWATCH_TOKENS = PALETTE_TOKENS",
       "test": "swatches"
     }
   ]

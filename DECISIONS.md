@@ -62,4 +62,5 @@ D-01 to D-10 decide the native migration planned in
 | D-42 | [Controller realm and dynamic DOM mutation contract](docs/decisions/D-42-controller-realm-and-dom-mutation-contract.md) | 2026-12-19 |  |
 | D-43 | [Simple tier at 2 KB, composite tier at 5 KB](docs/decisions/D-43-simple-tier-at-2-kb-and-composite-tier-at-5-kb.md) | 2026-12-19 |  |
 | D-44 | [Node 22.12 is the minimum](docs/decisions/D-44-node-22-12-is-the-minimum.md) | 2026-12-21 |  |
-| D-45 | [A palette is the only color axis](docs/decisions/D-45-a-palette-is-the-only-color-axis.md) | 2026-12-23 |  |
+| D-45 | [A palette is the only color axis](docs/decisions/D-45-a-palette-is-the-only-color-axis.md) | 2026-12-23 | D-46 |
+| D-46 | [Eight role palettes and three built-ins](docs/decisions/D-46-eight-role-palettes-and-three-built-ins.md) | 2026-12-23 |  |

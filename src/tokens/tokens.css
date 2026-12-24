@@ -1,60 +1,72 @@
 /*
  * Design tokens. Components read only the semantic tokens below the palette, never a palette
- * value, so a palette changes semantic values and nothing else.
- * These values are the retro theme's teal palette (D-39). The other palettes override them in
- * src/themes/retro.css, under [data-palette] on the same element.
- * The color mappings also apply to an element that declares a palette, because a custom property
- * resolves its var() references on the element that declares it: a subtree scope re-resolves.
+ * value, so a palette changes semantic values and nothing else (D-45).
+ * A palette defines eight roles (D-46): bg, surface, border, muted, text, primary, accent and
+ * danger. The 80s pastel values are the root roles; the other palettes override them in
+ * src/themes/retro.css, under [data-palette] on the same element. The remaining palette tokens
+ * derive from the roles.
+ * The derived and semantic mappings also apply to an element that declares a palette, because a
+ * custom property resolves its var() references on the element that declares it: a subtree scope
+ * re-resolves.
  */
+:root {
+  /* Palette roles: 80s pastel (the default, D-46) */
+  --y2-palette-bg: #fdf6e3;
+  --y2-palette-surface: #ffffff;
+  --y2-palette-border: #2a9d8f;
+  --y2-palette-muted: #8a7f72;
+  --y2-palette-text: #2b2118;
+  --y2-palette-primary: #e63980;
+  --y2-palette-accent: #f4a259;
+  --y2-palette-danger: #c1442e;
+}
+
 :root,
 [data-palette] {
   color-scheme: light;
 
-  /* Palette: shared by all palettes */
-  --y2-palette-paper: #f7f7f2;
-  --y2-palette-red-200: #eea08c;
-  --y2-palette-red-300: #e9967f;
-  --y2-palette-purple-300: #a99cf2;
-  --y2-palette-purple-600: #5444b8;
+  /* Palette: derived from the eight roles (D-46, see DERIVED_TOKENS in src/palette/palette.ts) */
+  --y2-palette-neutral-0: var(--y2-palette-bg);
+  --y2-palette-neutral-50: color-mix(in oklab, var(--y2-palette-bg), var(--y2-palette-surface));
+  --y2-palette-neutral-100: var(--y2-palette-surface);
+  --y2-palette-neutral-200: color-mix(in oklab, var(--y2-palette-surface), var(--y2-palette-border));
+  --y2-palette-neutral-300: var(--y2-palette-border);
+  --y2-palette-neutral-400: color-mix(in oklab, var(--y2-palette-border), var(--y2-palette-muted));
+  --y2-palette-neutral-600: var(--y2-palette-muted);
+  --y2-palette-neutral-700: color-mix(in oklab, var(--y2-palette-muted), var(--y2-palette-text));
+  --y2-palette-neutral-800: var(--y2-palette-text);
+  --y2-palette-primary-light: color-mix(in oklab, var(--y2-palette-primary) 20%, var(--y2-palette-bg));
+  --y2-palette-accent-hover: color-mix(in oklab, var(--y2-palette-accent) 85%, var(--y2-palette-text));
+  --y2-palette-red-200: color-mix(in oklab, var(--y2-palette-danger) 60%, var(--y2-palette-bg));
+  --y2-palette-red-300: var(--y2-palette-danger);
+  --y2-palette-paper: var(--y2-palette-bg);
+  --y2-palette-purple-600: color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent));
+  --y2-palette-on-primary: var(--y2-palette-text);
 
-  /* Palette: teal */
-  --y2-palette-neutral-0: #ffffff;
-  --y2-palette-neutral-50: #f7f8f6;
-  --y2-palette-neutral-100: #eef1ee;
-  --y2-palette-neutral-200: #e2e8e4;
-  --y2-palette-neutral-300: #dde3df;
-  --y2-palette-neutral-400: #acb3af;
-  --y2-palette-neutral-500: #818885;
-  --y2-palette-neutral-600: #5a6468;
-  --y2-palette-neutral-700: #3f474a;
-  --y2-palette-neutral-800: #2f3437;
-  --y2-palette-neutral-850: #272d2a;
-  --y2-palette-neutral-900: #1f2422;
-  --y2-palette-neutral-950: #151b18;
-  --y2-palette-primary: #2f7a75;
-  --y2-palette-primary-light: #cfe3de;
-  --y2-palette-primary-dark: #1e4540;
-  --y2-palette-on-primary: var(--y2-palette-paper);
-  --y2-palette-accent: #eb9550;
-  --y2-palette-accent-hover: #f0a668;
-
-  /* Color: light mode */
-  --y2-color-bg: var(--y2-palette-neutral-300);
-  --y2-color-surface: var(--y2-palette-neutral-100);
+  /* Color: semantic mappings. Text on accent and danger is black or white, whichever contrasts
+     more: the relative color syntax reads the background's oklch lightness, clamp() turns the
+     threshold into a step, and the result is black or white. It stays in the D-02 floor, unlike
+     contrast-color(). Text on primary (the title bar) is the palette's on-primary (D-46); the
+     default 80s pastel root authors black because its text does not contrast on the pink. A
+     palette scope derives its default from text, and applyPalette() writes the default inline.
+     Text muted mixes neutral-700 toward text so it also clears 4.5:1 on surface-hover, and
+     danger-hover mixes danger toward text so it keeps the polarity danger-text was chosen for. */
+  --y2-color-bg: var(--y2-palette-bg);
+  --y2-color-surface: var(--y2-palette-surface);
   --y2-color-surface-raised: var(--y2-palette-neutral-50);
   --y2-color-surface-sunken: var(--y2-palette-neutral-0);
   --y2-color-surface-hover: var(--y2-palette-neutral-200);
   --y2-color-text: var(--y2-palette-neutral-800);
-  --y2-color-text-muted: var(--y2-palette-neutral-600);
-  --y2-color-border: var(--y2-palette-neutral-700);
+  --y2-color-text-muted: color-mix(in oklab, var(--y2-palette-neutral-700), var(--y2-palette-text) 30%);
+  --y2-color-border: var(--y2-palette-neutral-300);
   --y2-color-divider: var(--y2-palette-neutral-400);
   --y2-color-accent: var(--y2-palette-accent);
   --y2-color-accent-hover: var(--y2-palette-accent-hover);
-  --y2-color-accent-text: var(--y2-palette-neutral-800);
+  --y2-color-accent-text: oklch(from var(--y2-palette-accent) clamp(0, (0.62 - l) * 1000, 1) 0 0);
   --y2-color-danger: var(--y2-palette-red-300);
-  --y2-color-danger-hover: var(--y2-palette-red-200);
-  --y2-color-danger-text: var(--y2-palette-neutral-800);
-  --y2-color-focus: var(--y2-palette-purple-600);
+  --y2-color-danger-hover: color-mix(in oklab, var(--y2-palette-danger), var(--y2-palette-text) 15%);
+  --y2-color-danger-text: oklch(from var(--y2-palette-danger) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  --y2-color-focus: var(--y2-palette-primary);
   --y2-color-highlight: var(--y2-palette-primary-light);
   --y2-color-highlight-text: var(--y2-palette-neutral-800);
   --y2-color-overlay: rgb(47 52 55 / 0.25);
@@ -106,6 +118,11 @@
   --y2-z-popover: 60;
   --y2-z-toast: 65;
   --y2-z-tooltip: 70;
+}
+
+/* The default 80s pastel root authors black on-primary: its text does not contrast on primary. */
+:root:not([data-palette]) {
+  --y2-palette-on-primary: #000000;
 }
 
 :where(:root) {

@@ -62,7 +62,7 @@ const scroller = `
   </div>`
 
 const pageHtml = body => `<!doctype html>
-<html lang="en" data-palette="teal">
+<html lang="en" data-palette="pastel">
 <head>
   <meta charset="utf-8">
   <title>Tooltip</title>

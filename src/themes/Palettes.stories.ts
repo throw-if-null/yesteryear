@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
-import { PALETTE_TOKENS, retroPalettes, type RetroPalette } from '../index.js'
+import { DERIVED_TOKENS, PALETTE_TOKENS, retroPalettes, type RetroPalette } from '../index.js'
 
 const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
   <circle cx="7" cy="7" r="4.5"></circle>
@@ -58,14 +58,21 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-// Resolves a color token to rgb through a probe element, so any CSS color syntax works.
+// Resolves a color token to rgb through a probe element and a canvas pixel, so any CSS color
+// syntax works: color-mix(in oklab, ...) computes to oklab() in Chromium and Firefox.
 function resolve(scope: HTMLElement, token: string): number[] {
   const probe = document.createElement('span')
   probe.style.color = `var(${token})`
   scope.append(probe)
-  const rgb = getComputedStyle(probe).color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+  const computed = getComputedStyle(probe).color
   probe.remove()
-  return rgb
+  const canvas = document.createElement('canvas')
+  canvas.width = 1
+  canvas.height = 1
+  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  context.fillStyle = computed
+  context.fillRect(0, 0, 1, 1)
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
 }
 
 function luminance([r, g, b]: number[]) {
@@ -101,6 +108,10 @@ export const AllPalettes: Story = {
         const ratio = contrast(resolve(scope, `--y2-color-${fg}`), resolve(scope, `--y2-color-${bg}`))
         if (ratio < min) failures.push(`${palette}: ${fg} on ${bg} is ${ratio.toFixed(2)}, needs ${min}`)
       }
+      // The palette's on-primary on primary: pastel's black on pink, zine's cream and
+      // vaporwave's background on their title bars.
+      const onPrimary = contrast(resolve(scope, '--y2-palette-on-primary'), resolve(scope, '--y2-palette-primary'))
+      if (onPrimary < 4.5) failures.push(`${palette}: on-primary on primary is ${onPrimary.toFixed(2)}, needs 4.5`)
     }
     await expect(failures).toEqual([])
   },
@@ -113,8 +124,11 @@ export const PalettesDiffer: Story = {
   },
 }
 
-// One chip per palette token, per palette: every token is visible even where no component
-// reaches it, and the token name is text beside the chip, so the page is readable without color.
+// One chip per palette token, per palette: the eight roles, on-primary and every derived token,
+// so every token is visible even where no component reaches it, and the token name is text
+// beside the chip, so the page is readable without color.
+const SWATCH_TOKENS = [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS] as const
+
 function swatches(palette: RetroPalette): string {
   const chip = (token: string) => `
       <span style="display: inline-flex; align-items: center; gap: 6px; font-family: var(--y2-font-heading); font-size: var(--y2-font-size-xs)">
@@ -122,10 +136,10 @@ function swatches(palette: RetroPalette): string {
         ${token}
       </span>`
   return `
-    <div data-palette="${palette}" data-testid="swatches-${palette}" style="padding: 12px; background: var(--y2-color-bg); display: grid; gap: 8px">
+    <div data-palette="${palette}" data-testid="swatches-${palette}" style="padding: 12px; background: var(--y2-color-bg); color: var(--y2-color-text); display: grid; gap: 8px">
       <p class="y2-overline" style="margin: 0">${palette}</p>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px">
-        ${PALETTE_TOKENS.map(chip).join('')}
+        ${SWATCH_TOKENS.map(chip).join('')}
       </div>
     </div>`
 }
@@ -136,7 +150,7 @@ export const Swatches: Story = {
     const failures: string[] = []
     for (const palette of retroPalettes) {
       const scope = canvas.getByTestId(`swatches-${palette}`)
-      for (const token of PALETTE_TOKENS) {
+      for (const token of [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS]) {
         const property = `--y2-palette-${token}`
         const declared = getComputedStyle(scope).getPropertyValue(property).trim()
         if (declared === '') {
@@ -156,12 +170,19 @@ export const Swatches: Story = {
   },
 }
 
-// A literal color value resolved to rgb by the browser, as resolve() does for a token.
+// A literal color value resolved to rgb through a canvas pixel, as resolve() does for a token, so
+// a color-mix() value that computes to oklab() compares equal.
 function probeValue(scope: HTMLElement, value: string): number[] {
   const probe = document.createElement('span')
   probe.style.color = value
   scope.append(probe)
-  const rgb = getComputedStyle(probe).color.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+  const computed = getComputedStyle(probe).color
   probe.remove()
-  return rgb
+  const canvas = document.createElement('canvas')
+  canvas.width = 1
+  canvas.height = 1
+  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  context.fillStyle = computed
+  context.fillRect(0, 0, 1, 1)
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
 }

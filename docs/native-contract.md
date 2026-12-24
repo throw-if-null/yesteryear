@@ -21,8 +21,12 @@ The native API keeps these parts of 0.7 as they are (D-01):
   line height of the root element. It uses `:where(:root)`, which has zero specificity, so a consumer rule on `html`
   overrides it.
 - The palette attribute `data-palette`, with the values and defaults that README's
-  [Use](../README.md#use) lists. The `data-theme` attribute of 1.x is gone: retro is the only theme, and its teal
-  light-mode values are the root tokens ([D-39](decisions/D-39-retro-is-the-only-theme.md)).
+  [Use](../README.md#use) lists. The `data-theme` attribute of 1.x is gone: retro is the only theme
+  ([D-39](decisions/D-39-retro-is-the-only-theme.md)), and its eight 80s pastel role values are the
+  root tokens ([D-46](decisions/D-46-eight-role-palettes-and-three-built-ins.md)). The 2.x
+  `data-mode` attribute and five palettes (`teal`, `blue`, `lavender`, `orange`, `brown`) are
+  removed ([D-45](decisions/D-45-a-palette-is-the-only-color-axis.md)); the three built-ins are
+  `pastel`, `zine` and `vaporwave`, each defining the eight roles and deriving the rest.
 - The semantic token names that README's [Tokens and themes](../README.md#tokens-and-themes) lists.
 
 ## Custom events

@@ -54,6 +54,7 @@ Focal point:
 </table>
 
 - `--y2-figure-focal-point` may be set on the figure or any ancestor (the `--y2-icon-size` precedent). It is inert in the default intrinsic mode because nothing is cropped; it positions the crop in the frame variant.
+- `.y2-figure` resets all margins to zero; spacing around a figure is consumer-owned, or supplied by `.y2-article`'s composition rule.
 - In the frame variant the figure becomes a rounded, bordered frame. Its height or `aspect-ratio` is consumer-owned layout; document `aspect-ratio: 16 / 9` on the figure as the responsive way. The caption sits inside the frame below the image.
 - Alt guidance: meaningful images require a non-empty `alt` describing the image; decorative images use `alt=""`. The caption complements the alt text and must not duplicate it. The package enforces none of this — it is markup guidance.
 

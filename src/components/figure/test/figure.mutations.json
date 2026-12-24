@@ -135,6 +135,14 @@
       "find": ".y2-figure picture {\n  display: block;\n  inline-size: 100%;\n}",
       "replace": ".y2-figure picture {\n  display: block;\n  inline-size: 50%;\n}",
       "test": "picture-and-srcset"
+    },
+    {
+      "id": "figure-margin-reset",
+      "criterion": "plain-image",
+      "file": "src/components/figure/figure.css",
+      "find": "  margin: 0;",
+      "replace": "",
+      "test": "plain-image"
     }
   ]
 }

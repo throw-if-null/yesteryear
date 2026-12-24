@@ -1,10 +1,9 @@
 /* The figure family is CSS-only: semantic <figure> markup with a responsive image, an optional
    caption and credit, a focal point via --y2-figure-focal-point, and a framed crop variant. */
-/* Spacing is consumer-owned: no margins of our own. Only the block-start and inline axes are
-   reset so an ancestor (such as .y2-article) can still supply the block-end rhythm. */
+/* Spacing is consumer-owned: the family resets every margin to zero. Inside .y2-article the
+   article's composition rule supplies the bottom block margin by specificity. */
 .y2-figure {
-  margin-block-start: 0;
-  margin-inline: 0;
+  margin: 0;
 }
 
 /* Responsive images: no distortion, no overflow. The img (including one inside <picture>) is a

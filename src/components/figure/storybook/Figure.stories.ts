@@ -53,6 +53,13 @@ export const PlainImage: Story = {
       await expect(s.display).toBe('block')
       await expect(s.width).toBe(getComputedStyle(figure).width)
     })
+    await step('standalone margins reset', async () => {
+      const s = getComputedStyle(figure)
+      await expect(s.marginTop).toBe('0px')
+      await expect(s.marginBottom).toBe('0px')
+      await expect(s.marginLeft).toBe('0px')
+      await expect(s.marginRight).toBe('0px')
+    })
     await step('aspect ratio preserved', async () => {
       const rect = img.getBoundingClientRect()
       const ratio = rect.width / rect.height

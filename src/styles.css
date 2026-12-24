@@ -10,6 +10,7 @@
 @import "./window-chrome/window-chrome.css" layer(y2);
 
 @import "./components/alert-dialog/alert-dialog.css" layer(y2);
+@import "./components/article/article.css" layer(y2);
 @import "./components/badge/badge.css" layer(y2);
 @import "./components/button/button.css" layer(y2);
 @import "./components/dialog/dialog.css" layer(y2);

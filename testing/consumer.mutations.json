@@ -105,7 +105,7 @@
       "file": "src/components/toggle/test/toggle.html",
       "find": "from './components/toggle/toggle.js'",
       "replace": "from '/components/toggle/toggle.js'",
-      "test": "controller-page"
+      "test": "controller-page-toggle"
     },
     {
       "id": "toolbar-relative-url",
@@ -113,7 +113,7 @@
       "file": "src/components/toolbar/test/toolbar.html",
       "find": "from './components/toolbar/toolbar.js'",
       "replace": "from '/components/toolbar/toolbar.js'",
-      "test": "controller-page"
+      "test": "controller-page-toolbar"
     },
     {
       "id": "controller-selective-graph",
@@ -129,7 +129,7 @@
           "replace": "`createToggle needs a <button> element. (${typeof createSelect})`"
         }
       ],
-      "test": "controller-page"
+      "test": "controller-page-toggle"
     },
     {
       "id": "no-js-toggle-state",
@@ -137,7 +137,7 @@
       "file": "src/components/toggle/test/toggle.html",
       "find": "aria-pressed=\"false\"",
       "replace": "aria-pressed=\"true\"",
-      "test": "no-js"
+      "test": "no-js-toggle"
     },
     {
       "id": "no-js-toolbar-state",
@@ -145,7 +145,7 @@
       "file": "src/components/toolbar/test/toolbar.html",
       "find": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
       "replace": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
-      "test": "no-js"
+      "test": "no-js-toolbar"
     },
     {
       "id": "lifecycle-listener-cleanup",
@@ -210,6 +210,14 @@
       "find": "  <script>\n    // The page's own behavior",
       "replace": "  <script type=\"module\">import { createSelect } from './select/select.js'</script>\n  <script>\n    // The page's own behavior",
       "test": "native-select-page"
+    },
+    {
+      "id": "css-only-article",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "      <article class=\"y2-article\">\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

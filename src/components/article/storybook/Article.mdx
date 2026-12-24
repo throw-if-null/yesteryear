@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as ArticleStories from './Article.stories'
+
+<Meta of={ArticleStories} />
+
+# Article
+
+The `y2-article` class styles an `<article>` wrapper around rendered HTML (Markdown or otherwise). Article has no controller and is CSS-only.
+
+## Markup
+
+```html
+<article class="y2-article">
+  <h2>Heading</h2>
+  <p>A paragraph with a <a href="#">link</a>, <strong>strong</strong>, <em>em</em>, <code>code</code>.</p>
+</article>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-article`</td><td>`<article>`</td><td></td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+Width, background and tone are consumer-owned: the article fills its containing block and declares no custom property of its own.
+
+### Composition
+
+Independent `.y2-code-block`, `.y2-figure` and `.y2-callout` roots may sit inside `.y2-article`. The article gives such a root only its standard bottom block margin and its raw element rules never reach the root or any of its descendants, so each sibling family keeps ownership of its internals (D-48).
+
+## Accessible name and keyboard
+
+No roles, ids or `tabindex` are added by the stylesheet. The consumer owns the heading hierarchy, heading ids and anchors, table headers and captions, link text and image `alt` text. Links receive a `:focus-visible` ring (2px `--y2-color-focus`); `summary` keeps its native disclosure behavior and focus ring. In forced-colors mode native text, borders and focus indicators remain.
+
+## Without JavaScript
+
+Article works without JavaScript (CSS-only).
+
+## Browser caveats
+
+None beyond the D-02 floor: plain CSS. `tab-size`, logical properties and complex `:not()` are at the floor.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no article family. Consumers replace their own prose CSS with the single `y2-article` wrapper class.

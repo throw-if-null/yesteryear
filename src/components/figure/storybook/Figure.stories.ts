@@ -176,6 +176,10 @@ export const Frame: Story = {
         <img src="${SVG}" alt="A grey rectangle">
         <figcaption class="y2-figure-caption">Tall frame caption.</figcaption>
       </figure>
+      <figure class="y2-figure" data-y2-variant="frame">
+        <img src="${SVG}" alt="A grey rectangle">
+        <figcaption class="y2-figure-caption">Natural frame caption.</figcaption>
+      </figure>
     </div>`,
   play: async ({ canvasElement, step }) => {
     const figures = Array.from(canvasElement.querySelectorAll('.y2-figure')) as HTMLElement[]
@@ -192,8 +196,35 @@ export const Frame: Story = {
       await expect(s.borderTopWidth).toBe('2px')
       await expect(s.borderRadius).not.toBe('0px')
       await expect(s.overflow).toBe('hidden')
-      const img = figures[0].querySelector('img') as HTMLElement
-      await expect(getComputedStyle(img).height).toBe(getComputedStyle(figures[0]).height)
+    })
+    await step('wide frame caption not clipped', async () => {
+      const frame = figures[0]
+      const caption = frame.querySelector('.y2-figure-caption') as HTMLElement
+      const img = frame.querySelector('img') as HTMLElement
+      const frameRect = frame.getBoundingClientRect()
+      const captionRect = caption.getBoundingClientRect()
+      const imgRect = img.getBoundingClientRect()
+      await expect(captionRect.bottom).toBeLessThanOrEqual(frameRect.bottom + 0.5)
+      await expect(imgRect.height).toBeGreaterThan(0)
+      await expect(Math.abs(imgRect.bottom - captionRect.top)).toBeLessThanOrEqual(0.5)
+    })
+    await step('tall frame caption not clipped', async () => {
+      const frame = figures[1]
+      const caption = frame.querySelector('.y2-figure-caption') as HTMLElement
+      const img = frame.querySelector('img') as HTMLElement
+      const frameRect = frame.getBoundingClientRect()
+      const captionRect = caption.getBoundingClientRect()
+      const imgRect = img.getBoundingClientRect()
+      await expect(captionRect.bottom).toBeLessThanOrEqual(frameRect.bottom + 0.5)
+      await expect(imgRect.height).toBeGreaterThan(0)
+      await expect(Math.abs(imgRect.bottom - captionRect.top)).toBeLessThanOrEqual(0.5)
+    })
+    await step('natural frame caption not clipped', async () => {
+      const frame = figures[2]
+      const caption = frame.querySelector('.y2-figure-caption') as HTMLElement
+      const frameRect = frame.getBoundingClientRect()
+      const captionRect = caption.getBoundingClientRect()
+      await expect(captionRect.bottom).toBeLessThanOrEqual(frameRect.bottom + 0.5)
     })
     await step('frame caption in-frame', async () => {
       const caption = figures[0].querySelector('.y2-figure-caption') as HTMLElement

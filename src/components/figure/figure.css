@@ -21,15 +21,28 @@
   object-position: var(--y2-figure-focal-point, 50% 50%);
 }
 
-/* Focal point: any valid object-position value, settable on the figure or any ancestor. Inert in
-   the default (intrinsic) mode; it positions the crop in the frame variant. */
+/* The frame distributes a set height between the image and the caption: the image crops into the
+   space above the caption, so a height or aspect-ratio never clips the caption. */
 .y2-figure[data-y2-variant="frame"] {
+  display: flex;
+  flex-direction: column;
   border: var(--y2-border-width) solid var(--y2-color-border);
   border-radius: var(--y2-radius);
   overflow: hidden;
 }
 
 .y2-figure[data-y2-variant="frame"] img {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  object-fit: cover;
+}
+
+.y2-figure[data-y2-variant="frame"] picture {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.y2-figure[data-y2-variant="frame"] picture img {
   block-size: 100%;
   object-fit: cover;
 }

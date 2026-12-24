@@ -68,8 +68,8 @@
       "id": "figure-frame-object-fit",
       "criterion": "frame",
       "file": "src/components/figure/figure.css",
-      "find": "  object-fit: cover;",
-      "replace": "  object-fit: fill;",
+      "find": "  min-block-size: 0;\n  object-fit: cover;",
+      "replace": "  min-block-size: 0;\n  object-fit: fill;",
       "test": "frame"
     },
     {
@@ -143,6 +143,22 @@
       "find": "  margin: 0;",
       "replace": "",
       "test": "plain-image"
+    },
+    {
+      "id": "figure-frame-flex-root",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  display: flex;\n  flex-direction: column;\n",
+      "replace": "",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-img-flex",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  flex: 1 1 auto;\n  min-block-size: 0;\n  object-fit: cover;",
+      "replace": "  block-size: 100%;\n  object-fit: cover;",
+      "test": "frame"
     }
   ]
 }

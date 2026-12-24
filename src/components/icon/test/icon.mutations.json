@@ -1,0 +1,113 @@
+{
+  "tests": {
+    "every-icon": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "Every Icon"
+    },
+    "sizes": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "Sizes"
+    },
+    "inherited-color": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "Inherited Color"
+    },
+    "in-button": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "In Button"
+    },
+    "in-input-group": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "In Input Group"
+    },
+    "in-toolbar": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "In Toolbar"
+    },
+    "standalone-named": {
+      "runner": "story-native",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "name": "Standalone Named"
+    }
+  },
+  "mutations": [
+    {
+      "id": "icon-display",
+      "criterion": "every-icon",
+      "file": "src/components/icon/icon.css",
+      "find": "  display: inline-block;",
+      "replace": "  display: inline;",
+      "test": "every-icon"
+    },
+    {
+      "id": "icon-inline-size",
+      "criterion": "sizes",
+      "file": "src/components/icon/icon.css",
+      "find": "  inline-size: var(--y2-icon-size);",
+      "replace": "  inline-size: 2rem;",
+      "test": "sizes"
+    },
+    {
+      "id": "icon-block-size",
+      "criterion": "sizes",
+      "file": "src/components/icon/icon.css",
+      "find": "  block-size: var(--y2-icon-size);",
+      "replace": "  block-size: 2rem;",
+      "test": "sizes"
+    },
+    {
+      "id": "icon-flex-shrink",
+      "criterion": "every-icon",
+      "file": "src/components/icon/icon.css",
+      "find": "  flex-shrink: 0;",
+      "replace": "  flex-shrink: 1;",
+      "test": "every-icon"
+    },
+    {
+      "id": "icon-vertical-align",
+      "criterion": "every-icon",
+      "file": "src/components/icon/icon.css",
+      "find": "  vertical-align: middle;",
+      "replace": "  vertical-align: baseline;",
+      "test": "every-icon"
+    },
+    {
+      "id": "icon-color-override",
+      "criterion": "inherited-color",
+      "file": "src/components/icon/icon.css",
+      "find": ".y2-icon {",
+      "replace": ".y2-icon {\n  color: var(--y2-color-text);",
+      "test": "inherited-color"
+    },
+    {
+      "id": "icon-button-label-removed",
+      "criterion": "in-button",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "find": "aria-label=\"Close\"",
+      "replace": "aria-label=\"\"",
+      "test": "in-button"
+    },
+    {
+      "id": "icon-input-wrapper-exposed",
+      "criterion": "in-input-group",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "find": "<span class=\"y2-input-group-icon\" aria-hidden=\"true\">",
+      "replace": "<span class=\"y2-input-group-icon\">",
+      "test": "in-input-group"
+    },
+    {
+      "id": "icon-standalone-name-broken",
+      "criterion": "standalone-named",
+      "file": "src/components/icon/storybook/Icon.stories.ts",
+      "find": "<title id=\"calendar-title\">Calendar</title>",
+      "replace": "",
+      "test": "standalone-named"
+    }
+  ]
+}

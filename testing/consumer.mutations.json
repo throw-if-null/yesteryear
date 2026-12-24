@@ -196,6 +196,14 @@
       "test": "native-select-page"
     },
     {
+      "id": "css-only-icon",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "        <svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M5 12.5L9.5 17 19 7.5\"></path>\n        </svg>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
       "id": "native-select-controller-imported",
       "criterion": "native-select-page: no controller module is requested",
       "file": "src/components/select/test/select.html",

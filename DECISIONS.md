@@ -52,7 +52,7 @@ D-01 to D-10 decide the native migration planned in
 | D-32 | [Popup budget at 4 KB, combined ceiling at 16 KB, peer-referenced](docs/decisions/D-32-popup-budget-at-4-kb-combined-ceiling-at-16-kb-peer-referenced.md) | 2026-12-12 | D-34 |
 | D-33 | [Visual comparison tolerates antialiasing jitter, capped at 64 pixels](docs/decisions/D-33-visual-comparison-tolerates-antialiasing-jitter.md) | 2026-12-12 |  |
 | D-34 | [Popup tier at 4.5 KB, and Toolbar is a composite controller](docs/decisions/D-34-popup-tier-at-4-5-kb-and-toolbar-composite.md) | 2026-12-13 | D-36, D-43 |
-| D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 |  |
+| D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 | D-50 |
 | D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 |  |
 | D-37 | [Required checks on main, and the scoped admin bypass](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md) | 2026-12-18 |  |
 | D-38 | [Public classes and the `<prefix>__` private marker](docs/decisions/D-38-public-classes-and-the-private-marker.md) | 2026-12-18 |  |
@@ -66,3 +66,7 @@ D-01 to D-10 decide the native migration planned in
 | D-46 | [Eight role palettes and three built-ins](docs/decisions/D-46-eight-role-palettes-and-three-built-ins.md) | 2026-12-23 |  |
 | D-47 | [v3.0 release contract and no planned breaking changes](docs/decisions/D-47-v3-release-contract-and-no-planned-breaking-changes.md) | 2026-12-24 |  |
 | D-48 | [Article typography contract](docs/decisions/D-48-article-typography-contract.md) | 2026-12-24 |  |
+| D-49 | [CodeBlock markup, highlight tokens and copy/wrap contract](docs/decisions/D-49-code-block-markup-highlight-tokens-and-copy-wrap-contract.md) | 2026-12-24 |  |
+| D-50 | [Per-family CSS subpath exports and budgets](docs/decisions/D-50-per-family-css-subpath-exports-and-budgets.md) | 2026-12-24 |  |
+| D-51 | [Built-in icon set API and licensing](docs/decisions/D-51-built-in-icon-set-api-and-licensing.md) | 2026-12-24 |  |
+| D-52 | [Auth UI boundary and recipe deliverables](docs/decisions/D-52-auth-ui-boundary-and-recipe-deliverables.md) | 2026-12-24 |  |

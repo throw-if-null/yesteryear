@@ -135,6 +135,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     mkdirSync(join(dist, 'components', 'toggle'), { recursive: true })
     mkdirSync(join(dist, 'components', 'dialog'), { recursive: true })
     mkdirSync(join(dist, 'components', 'alert-dialog'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'code-block'), { recursive: true })
     mkdirSync(join(dist, 'components', 'toggle-group'), { recursive: true })
     mkdirSync(join(dist, 'components', 'toast'), { recursive: true })
     mkdirSync(join(dist, 'components', 'dropdown-menu'), { recursive: true })
@@ -154,6 +155,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'components', 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'code-block', 'code-block.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'toast', 'toast.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'dropdown-menu', 'dropdown-menu.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
@@ -184,6 +186,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'dist/styles/window-chrome.css (shared window chrome)',
       ...cssFamilies.map(family => `dist/components/${family}/style.css (${displayName(family)} styles)`),
       'AlertDialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)',
+      'CodeBlock graph (code-block.js, controller-lifecycle.js, yesteryear-error.js)',
       'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)',
       'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
       'DropdownMenu graph (dropdown-menu.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
@@ -195,7 +198,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
       'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'All 12 controllers, shared modules once',
+      'All 13 controllers, shared modules once',
     ])
     assert.deepEqual(report.rows.map(row => row.id).slice(0, 3 + cssFamilies.length), [
       'stylesheet', 'foundations', 'window-chrome', ...cssFamilies.map(family => `css:${family}`),
@@ -207,10 +210,10 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     const { fonts } = report
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
-    // The combined row counts every shared module once: twelve graphs whose union is fifteen
-    // modules (twelve controller entries, the lifecycle, ui-error, and the menu and select's
+    // The combined row counts every shared module once: thirteen graphs whose union is sixteen
+    // modules (thirteen controller entries, the lifecycle, ui-error, and the menu and select's
     // shared positioning).
-    assert.equal(report.rows.at(-1).files.length, 15)
+    assert.equal(report.rows.at(-1).files.length, 16)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }

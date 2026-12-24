@@ -1,0 +1,148 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as CodeBlockStories from './CodeBlock.stories'
+
+<Meta of={CodeBlockStories} />
+
+# CodeBlock
+
+A styled code block: a `<pre>` baseline, optional line numbers, highlighted lines, a language or
+filename label, and optional copy and wrap controls. Highlighting stays build-time; the consumer's
+pipeline emits `data-y2-token` spans, and the package ships no highlighter.
+
+## Markup
+
+```html
+<div class="y2-code-block" data-y2-line-numbers>
+  <div class="y2-code-block-header">
+    <span class="y2-code-block-title">example.ts</span>
+    <span class="y2-code-block-language">TypeScript</span>
+    <div class="y2-code-block-actions">
+      <button type="button" class="y2-button y2-code-block-wrap" data-y2-variant="ghost" data-y2-size="sm" aria-pressed="false">Wrap</button>
+      <button type="button" class="y2-button y2-code-block-copy" data-y2-variant="ghost" data-y2-size="sm">Copy</button>
+      <span class="y2-code-block-status" role="status" aria-live="polite" aria-atomic="true"></span>
+    </div>
+  </div>
+  <pre class="y2-code-block-pre"><code class="y2-code-block-code"><span class="y2-code-block-line"><span data-y2-token="keyword">const</span> x = <span data-y2-token="number">1</span></span>
+<span class="y2-code-block-line"><span data-y2-token="keyword">const</span> y = <span data-y2-token="number">2</span></span></code></pre>
+</div>
+```
+
+A minimal block:
+
+```html
+<div class="y2-code-block"><pre class="y2-code-block-pre"><code class="y2-code-block-code">…</code></pre></div>
+```
+
+The header, title, language, actions, status and both buttons are optional as a group: omit the header
+and controls for the plain baseline, or include only the parts needed. Line spans are required for line
+numbers and highlighted lines; plain code without line spans uses the raw `pre` baseline. The root
+carries `data-y2-wrap` when wrapping is enabled and `data-y2-line-numbers` to show line numbers; both
+are boolean attributes. Optional chrome is expressed by omitting markup, with no separate hide-chrome
+attribute. `data-y2-highlight` on a `.y2-code-block-line` marks a highlighted line. `data-y2-token`
+values are `keyword`, `string`, `number`, `comment`, `function`, `type` and `punctuation`; unknown
+values inherit the code text color.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-code-block`</td><td>root element</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-header`</td><td>header</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-title`</td><td>title span</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-language`</td><td>language span</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-actions`</td><td>actions container</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-copy`</td><td>copy button</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-wrap`</td><td>wrap button</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-status`</td><td>status span</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-pre`</td><td>pre</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-code`</td><td>code</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-code-block-line`</td><td>line span</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-line-numbers`</td><td>root</td><td>boolean</td><td>absent</td><td>consumer</td></tr>
+    <tr><td>`data-y2-wrap`</td><td>root</td><td>boolean</td><td>absent</td><td>consumer in markup; the controller from `createCodeBlock`</td></tr>
+    <tr><td>`data-y2-highlight`</td><td>`.y2-code-block-line`</td><td>boolean</td><td>absent</td><td>consumer</td></tr>
+    <tr><td>`data-y2-token`</td><td>span inside code</td><td>`keyword`, `string`, `number`, `comment`, `function`, `type`, `punctuation`</td><td></td><td>consumer's build pipeline</td></tr>
+    <tr><td>`aria-pressed`</td><td>wrap button</td><td>`true`, `false`</td><td>required when wrap button present</td><td>consumer in markup; the controller from `createCodeBlock`</td></tr>
+    <tr><td>`role`/`aria-live`/`aria-atomic`</td><td>status span</td><td>`status` / `polite` / `true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`type`</td><td>buttons</td><td>`button`</td><td>`submit`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The action buttons are `y2-button`s (ghost, sm). A selective CSS consumer also loads `button.css`.
+- The status region carries `role="status"`, `aria-live="polite"` and `aria-atomic="true"` so copied feedback is announced.
+
+## Accessible name and keyboard
+
+- The copy and wrap buttons are named by their text or by `aria-label` when they hold only an icon.
+- Tab reaches them. Enter and Space make the browser dispatch a click, and the controller handles each click.
+- The status region announces `Copied` or `Copy failed` politely.
+
+## Without JavaScript
+
+The `pre` stays readable and scrolls horizontally without the controller; line numbers, highlighted lines and
+initial `data-y2-wrap` are CSS-only. Copy and wrap buttons render as normal buttons and do nothing
+without the controller; consumers may omit them for a no-JS-only page.
+
+## Controller
+
+```js
+import { createCodeBlock } from '@throw-if-null/yesteryear'
+
+const block = document.querySelector('.y2-code-block')
+const handle = createCodeBlock(block)
+
+// Wrap programmatically:
+handle.setWrapped(true)
+console.log(handle.wrapped)
+
+// Before the block leaves the page:
+handle.destroy()
+```
+
+- Import: `import { createCodeBlock } from '@throw-if-null/yesteryear'` (or the `./components/code-block` subpath).
+- `createCodeBlock(root)`: `root` is an element carrying `y2-code-block`. It takes no options and returns a
+  `CodeBlockHandle`.
+- `handle.wrapped`: `true` while wrapping is enabled.
+- `handle.setWrapped(wrapped)`: writes `aria-pressed` on the wrap control and `data-y2-wrap` on the root. It
+  dispatches no event.
+- `handle.destroy()`: removes the controller. `aria-pressed` and `data-y2-wrap` keep their values.
+
+There are no `y2:` events: the native button click and `aria-pressed` expose the wrap transition, and copy
+feedback is written into the status region. This follows D-24 and D-49.
+
+The attributes the controller writes: `data-y2-wrap` on the root, the `aria-pressed` flip on the wrap button,
+and the status text (`Copied` / `Copy failed`).
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Raised when</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`code-block/not-a-code-block`</td><td>`invalid-markup`</td><td>`root` is not an element carrying `y2-code-block`.</td></tr>
+    <tr><td>`yesteryear/unsupported-realm`</td><td>`invalid-markup`</td><td>the element belongs to an unsupported realm (D-42).</td></tr>
+    <tr><td>`code-block/missing-code`</td><td>`invalid-markup`</td><td>the required `.y2-code-block-pre > .y2-code-block-code` part is missing.</td></tr>
+    <tr><td>`code-block/not-a-button`</td><td>`invalid-markup`</td><td>a copy or wrap control is not a `<button type="button">`.</td></tr>
+    <tr><td>`code-block/missing-status`</td><td>`invalid-markup`</td><td>a copy button is present without `.y2-code-block-status`.</td></tr>
+    <tr><td>`code-block/invalid-pressed`</td><td>`invalid-markup`</td><td>a wrap button's `aria-pressed` is missing or neither `true` nor `false`.</td></tr>
+    <tr><td>`code-block/already-enhanced`</td><td>`invalid-state`</td><td>`root` already has a code-block controller.</td></tr>
+    <tr><td>`code-block/not-a-boolean`</td><td>`invalid-argument`</td><td>`setWrapped()` gets a value that is not a boolean.</td></tr>
+    <tr><td>`code-block/destroyed`</td><td>`invalid-state`</td><td>`wrapped` or `setWrapped()` is used after `destroy()`.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- The Clipboard API is secure-context-only, so an insecure page gets `Copy failed` rather than a fallback;
+  a rejected write also happens when the browser denies clipboard permission. There is no `execCommand`
+  fallback.
+- `::before` line numbers use CSS counters and the `content: counter(...) / ""` alt-text form in the D-02
+  floor; the web platform handles the disclosure, and no runtime highlighter or polyfill is required.
+- The action buttons are `y2-button`s; a selective CSS consumer also loads `button.css`.
+
+## Migrating from 0.7
+
+New in v3; there is no 0.7 export. Consumers replace their own highlighted-`pre` CSS with this family.

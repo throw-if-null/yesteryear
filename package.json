@@ -20,6 +20,10 @@
       "types": "./dist/components/alert-dialog/alert-dialog.d.ts",
       "import": "./dist/components/alert-dialog/alert-dialog.js"
     },
+    "./components/code-block": {
+      "types": "./dist/components/code-block/code-block.d.ts",
+      "import": "./dist/components/code-block/code-block.js"
+    },
     "./components/dialog": {
       "types": "./dist/components/dialog/dialog.d.ts",
       "import": "./dist/components/dialog/dialog.js"
@@ -71,6 +75,7 @@
     "./components/article/style.css": "./dist/components/article/style.css",
     "./components/badge/style.css": "./dist/components/badge/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
+    "./components/code-block/style.css": "./dist/components/code-block/style.css",
     "./components/dialog/style.css": "./dist/components/dialog/style.css",
     "./components/docked-panel/style.css": "./dist/components/docked-panel/style.css",
     "./components/dropdown-menu/style.css": "./dist/components/dropdown-menu/style.css",

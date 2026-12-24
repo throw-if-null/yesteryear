@@ -1,0 +1,266 @@
+{
+  "tests": {
+    "wrap-story": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Wrap Toggle"
+    },
+    "copy-success-story": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Copy Success"
+    },
+    "copy-failure-story": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Copy Failure"
+    },
+    "line-numbers-story": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Line Numbers"
+    },
+    "highlight-story": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Highlighted Lines"
+    },
+    "tokens-story": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Syntax Tokens"
+    },
+    "copy-source": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^copy: status feedback"
+    },
+    "copy-minimal": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^copy: minimal block"
+    },
+    "copy-failed": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^copy: missing clipboard"
+    },
+    "wrap-click": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^wrap: click flips"
+    },
+    "destroy-restore": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^destroy: restores status"
+    },
+    "destroyed-handle": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^destroy: handle methods"
+    },
+    "setWrapped-type": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^setWrapped: raises invalid-argument"
+    },
+    "invalid-markup": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^lifecycle: invalid markup"
+    },
+    "duplicate": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^lifecycle: a second createCodeBlock"
+    },
+    "post-destroy-write": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^copy: promise settling after destroy"
+    },
+    "recreate": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^re-create after destroy"
+    },
+    "declarations": {
+      "runner": "node",
+      "file": "src/components/code-block/test/code-block.test.mjs",
+      "name": "^the declarations type"
+    }
+  },
+  "mutations": [
+    {
+      "id": "copy-join-removed",
+      "criterion": "copy-source",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "lines.map((line) => line.textContent ?? '').join('\\n')",
+      "replace": "lines.map((line) => line.textContent ?? '').join('')",
+      "test": "copy-source"
+    },
+    {
+      "id": "copy-minimal-raw",
+      "criterion": "copy-minimal",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "lines.length > 0\n        ? lines.map((line) => line.textContent ?? '').join('\\n')\n        : (code.textContent ?? '')",
+      "replace": "lines.length > 0\n        ? lines.map((line) => line.textContent ?? '').join('\\n')\n        : ''",
+      "test": "copy-minimal"
+    },
+    {
+      "id": "wrap-flip-constant",
+      "criterion": "wrap-click",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "const next = wrapButton.getAttribute('aria-pressed') !== 'true'",
+      "replace": "const next = false",
+      "test": "wrap-click"
+    },
+    {
+      "id": "not-a-code-block-check-removed",
+      "criterion": "invalid-markup",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "if (!root || typeof root.getAttribute !== 'function' || !String(root.getAttribute('class') ?? '').split(/\\s+/).includes('y2-code-block')) {",
+      "replace": "if (false) {",
+      "test": "invalid-markup"
+    },
+    {
+      "id": "missing-code-check-removed",
+      "criterion": "invalid-markup",
+      "file": "src/components/code-block/code-block.ts",
+      "edits": [
+        { "find": "if (!code) {", "replace": "if (false) {" },
+        { "find": "(code.textContent ?? '')", "replace": "(code!.textContent ?? '')" }
+      ],
+      "test": "invalid-markup"
+    },
+    {
+      "id": "not-a-button-check-removed",
+      "criterion": "invalid-markup",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "if (copyButton && !(copyButton.localName === 'button' && copyButton.getAttribute('type') === 'button')) {",
+      "replace": "if (false) {",
+      "test": "invalid-markup"
+    },
+    {
+      "id": "missing-status-check-removed",
+      "criterion": "invalid-markup",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "if (copyButton && !status) {",
+      "replace": "if (false) {",
+      "test": "invalid-markup"
+    },
+    {
+      "id": "invalid-pressed-check-removed",
+      "criterion": "invalid-markup",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "if (initial !== 'true' && initial !== 'false') {",
+      "replace": "if (initial !== 'true' && initial !== 'false' && false) {",
+      "test": "invalid-markup"
+    },
+    {
+      "id": "destroyed-getter-unchecked",
+      "criterion": "destroyed-handle",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "      lifecycle.assertLive()\n      return isWrapped()",
+      "replace": "      return isWrapped()",
+      "test": "destroyed-handle"
+    },
+    {
+      "id": "destroyed-setWrapped-unchecked",
+      "criterion": "destroyed-handle",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "      lifecycle.assertLive()\n      if (typeof wrapped !== 'boolean') {",
+      "replace": "      if (typeof wrapped !== 'boolean') {",
+      "test": "destroyed-handle"
+    },
+    {
+      "id": "setWrapped-type-unchecked",
+      "criterion": "setWrapped-type",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "      if (typeof wrapped !== 'boolean') {",
+      "replace": "      if (false) {",
+      "test": "setWrapped-type"
+    },
+    {
+      "id": "destroy-restore-status-removed",
+      "criterion": "destroy-restore",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "      realm.window.clearTimeout(timer)\n      timer = null\n    }\n    if (status) status.textContent = originalStatusText",
+      "replace": "      realm.window.clearTimeout(timer)\n      timer = null\n    }",
+      "test": "destroy-restore"
+    },
+    {
+      "id": "destroy-timer-clear-removed",
+      "criterion": "destroy-restore",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "      realm.window.clearTimeout(timer)\n      timer = null",
+      "replace": "",
+      "test": "destroy-restore"
+    },
+    {
+      "id": "post-destroy-write-guard-removed",
+      "criterion": "post-destroy-write",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "          if (destroyedFlag) return\n          if (status) status.textContent = 'Copied'",
+      "replace": "          if (status) status.textContent = 'Copied'",
+      "test": "post-destroy-write"
+    },
+    {
+      "id": "duplicate-check-removed",
+      "criterion": "duplicate",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "  if (Object.hasOwn(root, mark)) {",
+      "replace": "  if (false) {",
+      "test": "duplicate"
+    },
+    {
+      "id": "recreate-destroy-not-idempotent",
+      "criterion": "recreate",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      if (destroyed) return",
+      "replace": "",
+      "test": "recreate"
+    },
+    {
+      "id": "token-keyword-color-removed",
+      "criterion": "tokens-story",
+      "file": "src/components/code-block/code-block.css",
+      "find": ".y2-code-block [data-y2-token=\"keyword\"] { color: var(--y2-color-code-keyword); }",
+      "replace": "",
+      "test": "tokens-story"
+    },
+    {
+      "id": "highlight-background-removed",
+      "criterion": "highlight-story",
+      "file": "src/components/code-block/code-block.css",
+      "find": "  background: var(--y2-color-highlight);",
+      "replace": "  background: transparent;",
+      "test": "highlight-story"
+    },
+    {
+      "id": "line-number-content-removed",
+      "criterion": "line-numbers-story",
+      "file": "src/components/code-block/code-block.css",
+      "find": "  content: counter(y2-line) / \"\";",
+      "replace": "  content: \"\";",
+      "test": "line-numbers-story"
+    },
+    {
+      "id": "wrap-css-prewrap-removed",
+      "criterion": "wrap-story",
+      "file": "src/components/code-block/code-block.css",
+      "find": "  white-space: pre-wrap;",
+      "replace": "  white-space: pre;",
+      "test": "wrap-story"
+    },
+    {
+      "id": "declarations-wrapped-writable",
+      "criterion": "declarations",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "  readonly wrapped: boolean",
+      "replace": "  wrapped: boolean",
+      "test": "declarations"
+    }
+  ]
+}

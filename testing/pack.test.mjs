@@ -43,6 +43,7 @@ after(() => {
 // types the declarations name. A new subpath or export adds itself here, or the probe fails.
 const COMPONENTS = {
   'alert-dialog': { values: ['createAlertDialog'], types: ['AlertDialogHandle'] },
+  'code-block': { values: ['createCodeBlock'], types: ['CodeBlockHandle'] },
   'dialog': { values: ['createDialog'], types: ['DialogHandle', 'DialogOptions'] },
   'docked-panel': {
     values: ['createDockedPanel'],

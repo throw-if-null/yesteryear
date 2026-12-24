@@ -45,6 +45,69 @@ exception event OTel's `recordException` adds.
   <tbody>
     <tr><td>`<component>`</td><td>`<component>/already-enhanced`, `<component>/destroyed`</td></tr>
     <tr><td>`alert-dialog`</td><td>`alert-dialog/not-a-dialog`, `alert-dialog/not-an-alert-dialog`</td></tr>
+    <tr><td>`code-block`</td><td>`code-block/invalid-pressed`, `code-block/missing-code`, `code-block/missing-status`, `code-block/not-a-boolean`, `code-block/not-a-button`, `code-block/not-a-code-block`</td></tr>
+    <tr><td>`dialog`</td><td>`dialog/invalid-option`, `dialog/not-a-dialog`</td></tr>
+    <tr><td>`docked-panel`</td><td>`docked-panel/invalid-option`, `docked-panel/not-a-section`</td></tr>
+    <tr><td>`dropdown-menu`</td><td>`dropdown-menu/invalid-option`, `dropdown-menu/no-menu`, `dropdown-menu/not-a-button`, `dropdown-menu/not-a-trigger`</td></tr>
+    <tr><td>`palette`</td><td>`palette/invalid-color`, `palette/invalid-json`, `palette/missing-token`, `palette/not-an-object`, `palette/unknown-token`</td></tr>
+    <tr><td>`select`</td><td>`select/duplicate-value`, `select/invalid-option`, `select/invalid-selected`, `select/invalid-value`, `select/no-listbox`, `select/not-a-button`, `select/not-a-trigger`, `select/without-option`</td></tr>
+    <tr><td>`sheet`</td><td>`sheet/invalid-option`, `sheet/not-a-dialog`</td></tr>
+    <tr><td>`slider`</td><td>`slider/not-a-range`</td></tr>
+    <tr><td>`toast`</td><td>`toast/invalid-option`, `toast/invalid-toast`, `toast/not-an-element`, `toast/unknown-id`</td></tr>
+    <tr><td>`toggle-group`</td><td>`toggle-group/invalid-option`, `toggle-group/invalid-pressed`, `toggle-group/invalid-value`, `toggle-group/not-a-group`, `toggle-group/without-toggle`</td></tr>
+    <tr><td>`toggle`</td><td>`toggle/invalid-pressed`, `toggle/not-a-boolean`, `toggle/not-a-button`</td></tr>
+    <tr><td>`toolbar`</td><td>`toolbar/invalid-option`, `toolbar/not-a-toolbar`, `toolbar/without-item`</td></tr>
+    <tr><td>`tooltip`</td><td>`tooltip/invalid-option`, `tooltip/no-tooltip`, `tooltip/not-a-button`, `tooltip/not-a-trigger`</td></tr>
+    <tr><td>`yesteryear`</td><td>`yesteryear/unsupported-realm`</td></tr>
+  </tbody>
+</table>
+
+### Attribute names
+
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2.component`</td><td>The component of the event, such as `toggle-group`.</td></tr>
+    <tr><td>`y2.transition`</td><td>The transition, such as `change` or `close-request`.</td></tr>
+    <tr><td>`y2.detail.<field>`</td><td>One attribute per `detail` field: a primitive as is, an array or object as JSON.</td></tr>
+    <tr><td>`y2.category`</td><td>The error model category of a recorded error, such as `invalid-markup`.</td></tr>
+    <tr><td>`y2.code`</td><td>The error model code, such as `toggle/not-a-button`.</td></tr>
+    <tr><td>`y2.trigger`</td><td>The id of the element whose activation announced a toast.</td></tr>
+  </tbody>
+</table>
+
+### Events
+
+One span per `y2:` transition, named `y2.<component>.<transition>`.
+
+<table>
+  <thead>
+    <tr><th>Event</th><th>Component</th><th>Transition</th><th>Detail attributes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2:docked-panel-close-request`</td><td>`docked-panel`</td><td>`close-request`</td><td>`y2.component`, `y2.transition`, `y2.detail.reason`</td></tr>
+    <tr><td>`y2:dropdown-menu-change`</td><td>`dropdown-menu`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:select-change`</td><td>`select`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+    <tr><td>`y2:toggle-change`</td><td>`toggle`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.pressed`</td></tr>
+    <tr><td>`y2:toggle-group-change`</td><td>`toggle-group`</td><td>`change`</td><td>`y2.component`, `y2.transition`, `y2.detail.value`</td></tr>
+  </tbody>
+</table>
+
+### Error model
+
+The categories are `invalid-markup`, `invalid-argument`, `invalid-state`. A recorded
+error span carries the category and the code of the `YesteryearError` the consumer caught, and the
+exception event OTel's `recordException` adds.
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>Codes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`<component>`</td><td>`<component>/already-enhanced`, `<component>/destroyed`</td></tr>
+    <tr><td>`alert-dialog`</td><td>`alert-dialog/not-a-dialog`, `alert-dialog/not-an-alert-dialog`</td></tr>
     <tr><td>`dialog`</td><td>`dialog/invalid-option`, `dialog/not-a-dialog`</td></tr>
     <tr><td>`docked-panel`</td><td>`docked-panel/invalid-option`, `docked-panel/not-a-section`</td></tr>
     <tr><td>`dropdown-menu`</td><td>`dropdown-menu/invalid-option`, `dropdown-menu/no-menu`, `dropdown-menu/not-a-button`, `dropdown-menu/not-a-trigger`</td></tr>

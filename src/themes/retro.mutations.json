@@ -24,6 +24,11 @@
       "runner": "node",
       "file": "src/index.test.mjs",
       "name": "^class-contract"
+    },
+    "swatches": {
+      "runner": "story-native",
+      "file": "src/themes/Palettes.stories.ts",
+      "name": "Swatches"
     }
   },
   "mutations": [
@@ -66,6 +71,14 @@
       "find": "    <div data-palette=\"${palette}\" data-testid=\"${palette}\"",
       "replace": "    <div data-testid=\"${palette}\"",
       "test": "story-palettes-differ"
+    },
+    {
+      "id": "swatch-token-unresolved",
+      "criterion": "swatches-distinct: every chip resolves to its palette value",
+      "file": "src/themes/Palettes.stories.ts",
+      "find": "background: var(--y2-palette-${token})",
+      "replace": "background: var(--y2-palette-never-${token})",
+      "test": "swatches"
     }
   ]
 }

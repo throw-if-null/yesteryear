@@ -198,13 +198,28 @@ export const NativeSelect: Story = {
         <option>US</option>
         <option>GB</option>
       </select>
+    </div>
+    <div class="y2-field">
+      <label class="y2-label" for="country2">Country2</label>
+      <select class="y2-select" id="country2" aria-invalid="true">
+        <option>US</option>
+        <option>GB</option>
+      </select>
+      <p class="y2-field-error" id="country2-error">Pick a country.</p>
     </div>`,
   play: async ({ canvasElement, step }) => {
-    const field = canvasElement.querySelector('.y2-field') as HTMLElement
-    const select = field.querySelector('select') as HTMLElement
+    const fields = Array.from(canvasElement.querySelectorAll('.y2-field')) as HTMLElement[]
+    const validSelect = fields[0].querySelector('select') as HTMLElement
+    const invalidSelect = fields[1].querySelector('select') as HTMLElement
     await step('renders', async () => {
-      await expect(getComputedStyle(field).display).toBe('grid')
-      await expect(select).toBeTruthy()
+      await expect(getComputedStyle(fields[0]).display).toBe('grid')
+      await expect(validSelect).toBeTruthy()
+    })
+    await step('valid keeps border color', async () => {
+      await expect(getComputedStyle(validSelect).borderColor).toBe(resolve(validSelect, 'border-color', 'var(--y2-color-border)'))
+    })
+    await step('invalid accent on native select', async () => {
+      await expect(getComputedStyle(invalidSelect).borderColor).toBe(resolve(invalidSelect, 'border-color', 'var(--y2-color-danger)'))
     })
   },
 }

@@ -1,7 +1,7 @@
 {
   "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
   "rows": {
-    "stylesheet": 6820,
+    "stylesheet": 6824,
     "foundations": 1843,
     "window-chrome": 468,
     "css:alert-dialog": 461,
@@ -14,7 +14,7 @@
     "css:docked-panel": 437,
     "css:dropdown-menu": 689,
     "css:figure": 363,
-    "css:form-field": 341,
+    "css:form-field": 349,
     "css:icon": 124,
     "css:input": 472,
     "css:label": 165,

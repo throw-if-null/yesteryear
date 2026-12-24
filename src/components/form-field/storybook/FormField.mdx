@@ -45,11 +45,11 @@ Fieldset/legend group recipe:
     <tr><td>`aria-invalid="true"`</td><td>the control</td><td>`true`</td><td></td><td>consumer</td></tr>
     <tr><td>`required` / `aria-required`</td><td>the control</td><td>native vs ARIA</td><td></td><td>consumer</td></tr>
     <tr><td>generated required marker</td><td>`.y2-label::after` (when the field has a required control)</td><td>`*` (visual only, alt text empty)</td><td></td><td>stylesheet</td></tr>
-    <tr><td>`:has([aria-invalid="true"])` accent</td><td>`.y2-input`, `.y2-textarea` inside an invalid field</td><td>danger border color</td><td></td><td>stylesheet</td></tr>
+    <tr><td>`:has([aria-invalid="true"])` accent</td><td>`.y2-input`, `.y2-textarea`, native `select.y2-select` inside an invalid field</td><td>danger border color</td><td></td><td>stylesheet</td></tr>
   </tbody>
 </table>
 
-- The invalid accent targets `.y2-input` and `.y2-textarea` only; a native `select.y2-select` carries its own border and is not restyled by the field.
+- The invalid accent targets `.y2-input`, `.y2-textarea` and the native `select.y2-select`; the custom `.y2-select-trigger` combobox is not accented by the field (the select family owns its invalid presentation).
 - `.y2-field` fills its container; width is consumer-owned.
 - Readonly controls get no extra styling.
 

@@ -136,6 +136,14 @@
       "find": "  font-weight: var(--y2-font-weight-semibold);\n  overflow-wrap: break-word;",
       "replace": "  font-weight: var(--y2-font-weight-semibold);\n  overflow-wrap: normal;",
       "test": "long-messages"
+    },
+    {
+      "id": "form-field-invalid-accent-native-select",
+      "criterion": "native-select",
+      "file": "src/components/form-field/form-field.css",
+      "find": ".y2-field:has([aria-invalid=\"true\"]) :where(.y2-input, .y2-textarea, select.y2-select) {",
+      "replace": ".y2-field:has([aria-invalid=\"true\"]) :where(.y2-input, .y2-textarea) {",
+      "test": "native-select"
     }
   ]
 }

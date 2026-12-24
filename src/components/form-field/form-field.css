@@ -31,7 +31,7 @@
 }
 
 /* Invalid control accent, delegated to the field wrapper so the control families stay untouched. */
-.y2-field:has([aria-invalid="true"]) :where(.y2-input, .y2-textarea) {
+.y2-field:has([aria-invalid="true"]) :where(.y2-input, .y2-textarea, select.y2-select) {
   border-color: var(--y2-color-danger);
 }
 

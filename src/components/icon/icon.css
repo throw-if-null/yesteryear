@@ -1,0 +1,9 @@
+/* The icon family is CSS-only: the class sizes the <svg>; color comes from currentColor in the
+   markup, never from here (D-51). */
+.y2-icon {
+  display: inline-block;
+  inline-size: var(--y2-icon-size);
+  block-size: var(--y2-icon-size);
+  flex-shrink: 0;
+  vertical-align: middle;
+}

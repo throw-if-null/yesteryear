@@ -15,6 +15,7 @@
 @import "./components/dialog/dialog.css" layer(y2);
 @import "./components/docked-panel/docked-panel.css" layer(y2);
 @import "./components/dropdown-menu/dropdown-menu.css" layer(y2);
+@import "./components/icon/icon.css" layer(y2);
 @import "./components/input/input.css" layer(y2);
 @import "./components/label/label.css" layer(y2);
 @import "./components/overline/overline.css" layer(y2);

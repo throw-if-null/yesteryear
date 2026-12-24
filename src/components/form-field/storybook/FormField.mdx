@@ -1,0 +1,74 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as FormFieldStories from './FormField.stories'
+
+<Meta of={FormFieldStories} />
+
+# FormField
+
+The `y2-field` family wraps a native form control with its label, optional hint and optional error. FormField has no controller and is CSS-only.
+
+## Markup
+
+```html
+<div class="y2-field">
+  <label class="y2-label" for="email">Email</label>
+  <p class="y2-field-hint" id="email-hint">We only use this to reply to you.</p>
+  <input class="y2-input" id="email" type="email" aria-describedby="email-hint email-error" aria-invalid="true" required>
+  <p class="y2-field-error" id="email-error">Enter an email address, like name@example.com.</p>
+</div>
+```
+
+Order: label, optional hint, control, optional error. The label reuses the existing `y2-label` class; the control is any native control (`Input`, `Textarea`, native `Select`, `Checkbox`, later `PasswordInput`/`TagInput`/`FileUpload`).
+
+Fieldset/legend group recipe:
+
+```html
+<fieldset class="y2-field">
+  <legend class="y2-label">Notifications</legend>
+  <p class="y2-field-hint" id="notif-hint">Choose at least one.</p>
+  <label class="y2-label"><input type="checkbox" name="notif" value="email" required> Email</label>
+  <label class="y2-label"><input type="checkbox" name="notif" value="sms"> SMS</label>
+</fieldset>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-field`</td><td>`<div>` or `<fieldset>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-field-hint`</td><td>`<p>` or `<span>` with an `id`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-field-error`</td><td>`<p>` with an `id`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-describedby`</td><td>the control</td><td>hint and error ids</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-invalid="true"`</td><td>the control</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`required` / `aria-required`</td><td>the control</td><td>native vs ARIA</td><td></td><td>consumer</td></tr>
+    <tr><td>generated required marker</td><td>`.y2-label::after` (when the field has a required control)</td><td>`*` (visual only, alt text empty)</td><td></td><td>stylesheet</td></tr>
+    <tr><td>`:has([aria-invalid="true"])` accent</td><td>`.y2-input`, `.y2-textarea` inside an invalid field</td><td>danger border color</td><td></td><td>stylesheet</td></tr>
+  </tbody>
+</table>
+
+- The invalid accent targets `.y2-input` and `.y2-textarea` only; a native `select.y2-select` carries its own border and is not restyled by the field.
+- `.y2-field` fills its container; width is consumer-owned.
+- Readonly controls get no extra styling.
+
+## Accessible name and keyboard
+
+The control keeps its own role, name and keys; the field adds nothing focusable. The legend names a group (`getByRole('group', { name })`). The required marker is visual-only and is not part of the accessible name. The error text is announced through the description, not a live region (it appears on re-render or interaction, so no `role="status"`).
+
+## Forms
+
+The ARIA wiring end to end: the label uses `for` pointing at the control; hint and error elements carry ids; `aria-describedby` references both ids when both exist; `aria-invalid="true"` is set only while the error is shown; the required marker is visual-only (not in the accessible name); native validation stays consumer-owned (the package ships no validation controller).
+
+## Without JavaScript
+
+Pure CSS layout; the states are attributes.
+
+## Browser caveats
+
+`:has()` and the `content: … / ""` alt form are at the D-02 floor.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no form-field family. Consumers replace their own label/hint/error wrapper CSS with the `y2-field` family.

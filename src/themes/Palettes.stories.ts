@@ -94,6 +94,10 @@ const pairs: Array<[string, string, number]> = [
   ['accent-text', 'accent-hover', 4.5],
   ['danger-text', 'danger', 4.5],
   ['danger-text', 'danger-hover', 4.5],
+  ['danger', 'bg', 4.5],
+  ['danger', 'surface', 4.5],
+  ['danger', 'surface-raised', 4.5],
+  ['danger', 'surface-sunken', 3],
   ['titlebar-text', 'titlebar', 4.5],
   ['tooltip-text', 'tooltip', 4.5],
   ...['keyword', 'string', 'number', 'comment', 'function', 'type', 'punctuation'].map(

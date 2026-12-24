@@ -229,6 +229,14 @@
       "find": "  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 65%, var(--y2-palette-text));",
       "replace": "  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 75%, var(--y2-palette-text));",
       "test": "story-all-palettes"
+    },
+    {
+      "id": "palette-danger-contrast-broken",
+      "criterion": "palette-contrast",
+      "file": "src/tokens/tokens.css",
+      "find": "  --y2-palette-red-300: var(--y2-palette-danger);",
+      "replace": "  --y2-palette-red-300: var(--y2-palette-red-200);",
+      "test": "story-all-palettes"
     }
   ]
 }

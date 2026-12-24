@@ -64,3 +64,4 @@ D-01 to D-10 decide the native migration planned in
 | D-44 | [Node 22.12 is the minimum](docs/decisions/D-44-node-22-12-is-the-minimum.md) | 2026-12-21 |  |
 | D-45 | [A palette is the only color axis](docs/decisions/D-45-a-palette-is-the-only-color-axis.md) | 2026-12-23 | D-46 |
 | D-46 | [Eight role palettes and three built-ins](docs/decisions/D-46-eight-role-palettes-and-three-built-ins.md) | 2026-12-23 |  |
+| D-47 | [v3.0 release contract and no planned breaking changes](docs/decisions/D-47-v3-release-contract-and-no-planned-breaking-changes.md) | 2026-12-24 |  |

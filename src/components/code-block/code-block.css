@@ -1,0 +1,80 @@
+.y2-code-block {
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius);
+  background: var(--y2-color-surface-raised);
+  color: var(--y2-color-text);
+}
+
+.y2-code-block-header {
+  background: var(--y2-color-surface);
+  border-bottom: var(--y2-border-width) solid var(--y2-color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--y2-space-2);
+  padding: var(--y2-space-2) var(--y2-space-4);
+}
+
+.y2-code-block-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--y2-space-2);
+  margin-inline-start: auto;
+}
+
+.y2-code-block-pre {
+  margin: 0;
+  padding: var(--y2-space-4);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.y2-code-block[data-y2-wrap] .y2-code-block-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.y2-code-block-code {
+  font-family: inherit;
+}
+
+.y2-code-block-line {
+  display: block;
+}
+
+.y2-code-block[data-y2-line-numbers] .y2-code-block-code {
+  counter-reset: y2-line;
+}
+
+.y2-code-block[data-y2-line-numbers] .y2-code-block-line {
+  counter-increment: y2-line;
+  padding-inline-start: 0;
+}
+
+.y2-code-block[data-y2-line-numbers] .y2-code-block-line::before {
+  content: counter(y2-line) / "";
+  color: var(--y2-color-text-muted);
+  user-select: none;
+  display: inline-block;
+  width: 2ch;
+  margin-inline-end: var(--y2-space-2);
+  text-align: right;
+}
+
+.y2-code-block-line[data-y2-highlight] {
+  background: var(--y2-color-highlight);
+  color: var(--y2-color-highlight-text);
+  border-inline-start: 2px solid var(--y2-color-focus);
+}
+
+.y2-code-block [data-y2-token="keyword"] { color: var(--y2-color-code-keyword); }
+.y2-code-block [data-y2-token="string"] { color: var(--y2-color-code-string); }
+.y2-code-block [data-y2-token="number"] { color: var(--y2-color-code-number); }
+.y2-code-block [data-y2-token="comment"] { color: var(--y2-color-code-comment); font-style: italic; }
+.y2-code-block [data-y2-token="function"] { color: var(--y2-color-code-function); }
+.y2-code-block [data-y2-token="type"] { color: var(--y2-color-code-type); }
+.y2-code-block [data-y2-token="punctuation"] { color: var(--y2-color-code-punctuation); }

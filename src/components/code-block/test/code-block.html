@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CodeBlock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="y2-code-block" data-y2-line-numbers id="full">
+    <div class="y2-code-block-header">
+      <span class="y2-code-block-title">example.ts</span>
+      <span class="y2-code-block-language">TypeScript</span>
+      <div class="y2-code-block-actions">
+        <button type="button" class="y2-button y2-code-block-wrap" data-y2-variant="ghost" data-y2-size="sm" aria-pressed="false">Wrap</button>
+        <button type="button" class="y2-button y2-code-block-copy" data-y2-variant="ghost" data-y2-size="sm">Copy</button>
+        <span class="y2-code-block-status" role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>
+    </div>
+    <pre class="y2-code-block-pre"><code class="y2-code-block-code"><span class="y2-code-block-line"><span data-y2-token="keyword">const</span> x = <span data-y2-token="number">1</span></span>
+<span class="y2-code-block-line"><span data-y2-token="keyword">const</span> y = <span data-y2-token="number">2</span></span></code></pre>
+  </div>
+
+  <div class="y2-code-block" id="minimal">
+    <pre class="y2-code-block-pre"><code class="y2-code-block-code">plain code</code></pre>
+  </div>
+
+  <script type="module">
+    import { createCodeBlock } from './components/code-block/code-block.js'
+    window.codeBlockReady = false
+    const full = document.getElementById('full')
+    window.codeBlockHandle = createCodeBlock(full)
+    window.codeBlockReady = true
+  </script>
+</body>
+</html>

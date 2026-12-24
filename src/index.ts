@@ -3,6 +3,9 @@
 export { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
 export type { AlertDialogHandle } from './components/alert-dialog/alert-dialog.js'
 
+export { createCodeBlock } from './components/code-block/code-block.js'
+export type { CodeBlockHandle } from './components/code-block/code-block.js'
+
 export { createDialog } from './components/dialog/dialog.js'
 export type { DialogHandle, DialogOptions } from './components/dialog/dialog.js'
 

@@ -117,13 +117,13 @@ export function markupGaps(pages) {
 }
 
 /**
- * The `./components/<family>` subpaths without a page: a page of the same name, letters and case
+ * The `./components/<family>` JavaScript subpaths without a page: a page of the same name, letters and case
  * aside (`toggle-group` is `ToggleGroup.mdx`), that has a `## Controller` section.
  */
 export function controllerGaps(subpaths, pages) {
   const normalizeName = name => name.replace(/\.mdx$/, '').replace(/-/g, '').toLowerCase()
   const gaps = []
-  for (const subpath of subpaths) {
+  for (const subpath of subpaths.filter(path => /^\.\/components\/[^/]+$/.test(path))) {
     const family = subpath.replace('./components/', '')
     const page = pages.find(({ page }) => normalizeName(page) === normalizeName(family))
     if (!page) gaps.push({ family, error: 'has no page' })
@@ -172,7 +172,7 @@ function main() {
   ]
   const components = pages.filter(({ page }) => !NON_COMPONENT_PAGES.includes(page))
   const { exports } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-  const subpaths = Object.keys(exports).filter(subpath => subpath.startsWith('./components/'))
+  const subpaths = Object.keys(exports).filter(subpath => /^\.\/components\/[^/]+$/.test(subpath))
   const tokensPage = pages.find(({ page }) => page === 'Tokens.mdx')
   assertExists(tokensPage, 'Tokens.mdx is missing')
 

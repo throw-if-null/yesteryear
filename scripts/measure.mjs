@@ -6,16 +6,18 @@
 //   npm run measure -- --update
 //
 // It reports the raw and the `gzip -9` size (D-04: no new dependency, so zlib at level 9) of
-// dist/styles.css, of the selective module graph of every controller the package exports (its
-// entry module plus every module its relative imports reach), of all those graphs combined with
-// their shared modules counted once, and of the shipped fonts.
+// dist/styles.css, of the selective CSS exports (foundations, window chrome and each family
+// stylesheet), of the selective module graph of every controller the package exports (its entry
+// module plus every module its relative imports reach), of all those graphs combined with their
+// shared modules counted once, and of the shipped fonts.
 //
 // The numbers are a conservative sum of separately gzipped modules, not a network payload: each
 // module is compressed alone and the sizes are added, so the figure overstates what a consumer
 // downloads (one HTTP response gzips the whole concatenation better), and the combined figure
-// counts each shared module once. A tier budget is D-43's (simple 2 KB, composite or popup 5 KB),
-// the combined ceiling is D-36's (20 KB) and the stylesheet's is D-35's (6.5 KB); `--check` exits
-// non-zero when a scenario is over its budget, and CI runs it.
+// counts each shared module once. D-50's budgets are the complete stylesheet 16 KB, foundations
+// 3 KB, window chrome 1.5 KB and each family stylesheet 2 KB. A controller tier budget is D-43's
+// (simple 2 KB, composite or popup 5 KB) and the combined ceiling is D-36's (20 KB); `--check`
+// exits non-zero when a scenario is over its budget, and CI runs it.
 //
 // Beside the hard ceiling, D-10's regression warning compares each row with the approved baseline
 // in scripts/measure-baseline.json and reports growth over both 5% and 0.5 KB, without failing.
@@ -55,22 +57,37 @@ export function moduleGraph(entry) {
 }
 
 /**
- * The gzip budget of each kind of scenario, in bytes: D-43 for the controllers (a simple one
- * 2 KB, a composite or popup one 5 KB), D-36 for the combined set (20 KB) and D-35 for the
- * stylesheet (6.5 KB).
+ * The gzip budget of each kind of scenario, in bytes: D-50 for the complete stylesheet (16 KB),
+ * foundations (3 KB), window chrome (1.5 KB) and each family stylesheet (2 KB); D-43 for the
+ * controllers (a simple one 2 KB, a composite or popup one 5 KB) and D-36 for the combined set
+ * (20 KB).
  */
 export const BUDGETS = {
-  stylesheet: 6.5 * 1024,
+  stylesheet: 16 * 1024,
+  foundations: 3 * 1024,
+  windowChrome: 1.5 * 1024,
+  familyCss: 2 * 1024,
   simple: 2 * 1024,
   composite: 5 * 1024,
   combined: 20 * 1024,
 }
 
-/** The family names of the exports map's `./components/*` subpaths: the controller set. */
+const CONTROLLER_SUBPATH = /^\.\/components\/([^/]+)$/
+const CSS_FAMILY_SUBPATH = /^\.\/components\/([^/]+)\/style\.css$/
+
+/** The family names of the exports map's `./components/<family>` JS subpaths: the controller set. */
 export function controllerSubpaths(exports) {
   return Object.keys(exports)
-    .filter(subpath => subpath.startsWith('./components/'))
-    .map(subpath => subpath.slice('./components/'.length))
+    .map(subpath => subpath.match(CONTROLLER_SUBPATH)?.[1])
+    .filter(family => family !== undefined)
+    .sort()
+}
+
+/** The family names of the exports map's `./components/<family>/style.css` CSS subpaths. */
+export function cssFamilySubpaths(exports) {
+  return Object.keys(exports)
+    .map(subpath => subpath.match(CSS_FAMILY_SUBPATH)?.[1])
+    .filter(family => family !== undefined)
     .sort()
 }
 
@@ -109,8 +126,9 @@ function packageExports() {
 /**
  * The payload report of a built package: one row per scenario, and the font payload. Each row
  * carries an `id`, the raw and the gzip size of the scenario's files, minified builds, in bytes,
- * and its gzip budget. Every `./components/*` export of `exports` is one scenario, plus the
- * stylesheet and the combined set.
+ * and its gzip budget. Every selective CSS export of `exports` is one scenario, every
+ * `./components/<family>` JS export is one controller graph, plus the complete stylesheet and the
+ * combined set.
  */
 export function measure(dist, exports = packageExports()) {
   const subpaths = controllerSubpaths(exports)
@@ -118,10 +136,16 @@ export function measure(dist, exports = packageExports()) {
   if (untiered.length > 0) {
     throw new Error(`no tier declared for ${untiered.join(', ')}: add it to TIERS (simple or composite, D-31, D-43)`)
   }
+  const cssFamilies = cssFamilySubpaths(exports)
   // The entry is the subpath's export target, so a moved source tree needs no list here.
   const entryOf = family => {
     const target = exports[`./components/${family}`]?.import
     if (typeof target !== 'string') throw new Error(`the exports map has no import target for ./components/${family}`)
+    return join(dist, target.replace(/^\.\/dist\//, ''))
+  }
+  const cssPath = subpath => {
+    const target = exports[subpath]
+    if (typeof target !== 'string') throw new Error(`the exports map has no string target for ${subpath}`)
     return join(dist, target.replace(/^\.\/dist\//, ''))
   }
   const graphs = subpaths.map(family => moduleGraph(entryOf(family)))
@@ -131,6 +155,14 @@ export function measure(dist, exports = packageExports()) {
   return {
     rows: [
       row('stylesheet', 'stylesheet', 'dist/styles.css (tokens, all palettes, all components)', sizes([join(dist, 'styles.css')])),
+      row('foundations', 'foundations', 'dist/styles/foundations.css (tokens, palettes and fonts)', sizes([cssPath('./styles/foundations.css')])),
+      row('windowChrome', 'window-chrome', 'dist/styles/window-chrome.css (shared window chrome)', sizes([cssPath('./styles/window-chrome.css')])),
+      ...cssFamilies.map(family => row(
+        'familyCss',
+        `css:${family}`,
+        `dist/components/${family}/style.css (${displayName(family)} styles)`,
+        sizes([cssPath(`./components/${family}/style.css`)]),
+      )),
       ...subpaths.map((family, index) => row(
         TIERS[family],
         family,

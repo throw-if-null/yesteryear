@@ -1,0 +1,142 @@
+{
+  "tests": {
+    "hero": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Hero"
+    },
+    "hero-with-caption-and-credit": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Hero With Caption And Credit"
+    },
+    "thumbnail": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Thumbnail"
+    },
+    "picture-and-srcset": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Picture And Srcset"
+    },
+    "focal-point": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Focal Point"
+    },
+    "custom-ratio": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Custom Ratio"
+    },
+    "narrow-and-wide": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Narrow And Wide"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "name": "Each Palette"
+    }
+  },
+  "mutations": [
+    {
+      "id": "cover-image-margin-reset",
+      "criterion": "hero",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  margin: 0;",
+      "replace": "",
+      "test": "hero"
+    },
+    {
+      "id": "cover-image-hero-aspect-ratio",
+      "criterion": "hero",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  aspect-ratio: var(--y2-cover-image-ratio, 21 / 9);",
+      "replace": "  aspect-ratio: var(--y2-cover-image-ratio, 16 / 9);",
+      "test": "hero"
+    },
+    {
+      "id": "cover-image-thumbnail-aspect-ratio",
+      "criterion": "thumbnail",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  aspect-ratio: var(--y2-cover-image-ratio, 16 / 9);",
+      "replace": "  aspect-ratio: var(--y2-cover-image-ratio, 21 / 9);",
+      "test": "thumbnail"
+    },
+    {
+      "id": "cover-image-ratio-override",
+      "criterion": "custom-ratio",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  aspect-ratio: var(--y2-cover-image-ratio, 21 / 9);",
+      "replace": "  aspect-ratio: 21 / 9;",
+      "test": "custom-ratio"
+    },
+    {
+      "id": "cover-image-focal-point",
+      "criterion": "focal-point",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  object-position: var(--y2-cover-image-focal-point, 50% 50%);",
+      "replace": "  object-position: 50% 50%;",
+      "test": "focal-point"
+    },
+    {
+      "id": "cover-image-object-fit",
+      "criterion": "hero",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  object-fit: cover;",
+      "replace": "  object-fit: fill;",
+      "test": "hero"
+    },
+    {
+      "id": "cover-image-img-block-size",
+      "criterion": "hero",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  inline-size: 100%;\n  block-size: 100%;\n  object-fit: cover;",
+      "replace": "  inline-size: 100%;\n  block-size: auto;\n  object-fit: cover;",
+      "test": "hero"
+    },
+    {
+      "id": "cover-image-picture-block",
+      "criterion": "picture-and-srcset",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": ".y2-cover-image picture {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n}",
+      "replace": ".y2-cover-image picture {\n  display: inline;\n  inline-size: 100%;\n  block-size: 100%;\n}",
+      "test": "picture-and-srcset"
+    },
+    {
+      "id": "cover-image-caption-style",
+      "criterion": "hero-with-caption-and-credit",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  margin-block-start: var(--y2-space-2);\n  font-size: var(--y2-font-size-sm);\n  color: var(--y2-color-text-muted);",
+      "replace": "  margin-block-start: var(--y2-space-2);\n  font-size: var(--y2-font-size-md);\n  color: var(--y2-color-text-muted);",
+      "test": "hero-with-caption-and-credit"
+    },
+    {
+      "id": "cover-image-credit-style",
+      "criterion": "hero-with-caption-and-credit",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  font-size: var(--y2-font-size-xs);",
+      "replace": "  font-size: var(--y2-font-size-md);",
+      "test": "hero-with-caption-and-credit"
+    },
+    {
+      "id": "cover-image-narrow-overflow",
+      "criterion": "narrow-and-wide",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": ".y2-cover-image {\n  margin: 0;\n  display: block;\n  inline-size: 100%;",
+      "replace": ".y2-cover-image {\n  margin: 0;\n  display: block;\n  inline-size: 120%;",
+      "test": "narrow-and-wide"
+    },
+    {
+      "id": "cover-image-caption-color",
+      "criterion": "each-palette",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  color: var(--y2-color-text-muted);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "each-palette"
+    }
+  ]
+}

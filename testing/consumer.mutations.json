@@ -226,6 +226,14 @@
       "find": "      <figure class=\"y2-figure\">\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-cover-image",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "      <figure class=\"y2-cover-image\" data-y2-variant=\"thumbnail\" style=\"max-width: 320px\">\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

@@ -1,0 +1,89 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as CoverImageStories from './CoverImage.stories'
+
+<Meta of={CoverImageStories} />
+
+# CoverImage
+
+The `y2-cover-image` family styles a semantic `<figure>` as a cropping cover image with hero and thumbnail variants, an optional caption and credit, a focal point, and a ratio override. CoverImage has no controller and is CSS-only.
+
+## Markup
+
+```html
+<figure class="y2-cover-image" data-y2-variant="hero">
+  <img src="…" alt="What the cover shows">
+  <figcaption class="y2-cover-image-caption">
+    Optional caption
+    <span class="y2-cover-image-credit">Photo: roach</span>
+  </figcaption>
+</figure>
+```
+
+A `<picture>` (with consumer-supplied `<source>`/`srcset`/`sizes`) replaces `<img>` freely. The caption and credit are optional; the credit is a `.y2-cover-image-credit` element inside the caption.
+
+Thumbnail variant:
+
+```html
+<figure class="y2-cover-image" data-y2-variant="thumbnail">
+  <img src="…" alt="What the cover shows">
+</figure>
+```
+
+Focal point:
+
+```html
+<figure class="y2-cover-image" style="--y2-cover-image-focal-point: 25% 75%">
+  <img src="…" alt="What the cover shows">
+</figure>
+```
+
+Custom ratio:
+
+```html
+<figure class="y2-cover-image" style="--y2-cover-image-ratio: 3 / 1">
+  <img src="…" alt="What the cover shows">
+</figure>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-cover-image`</td><td>`<figure>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-cover-image-caption`</td><td>`<figcaption>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-cover-image-credit`</td><td>an element inside the caption</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>`.y2-cover-image`</td><td>`hero`, `thumbnail`</td><td>`hero`</td><td>consumer</td></tr>
+    <tr><td>`--y2-cover-image-focal-point`</td><td>the cover image or any ancestor</td><td>any `object-position` value</td><td>`50% 50%`</td><td>consumer</td></tr>
+    <tr><td>`--y2-cover-image-ratio`</td><td>the cover image or any ancestor</td><td>any `aspect-ratio` value</td><td>`21 / 9` (hero), `16 / 9` (thumbnail)</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `--y2-cover-image-focal-point` may be set on the cover image or any ancestor (the `--y2-icon-size` precedent). It positions the crop inside the cover box.
+- `--y2-cover-image-ratio` overrides the variant default ratio.
+- `.y2-cover-image` resets all margins to zero; spacing around a cover image is consumer-owned.
+- Both variants always crop: the root carries an `aspect-ratio` and the image fills it with `object-fit: cover`.
+- Alt guidance: meaningful covers require a non-empty `alt` describing what the cover shows; a purely decorative cover whose meaning is already the post title uses `alt=""`. The caption complements, never duplicates, the alt. Credits go in the caption's credit element. None of this is JS-enforced.
+- Title-below layout: the cover carries no title or meta overlay and needs no scrim. The cover is the header image; the post title and meta sit below it in the page layout. The cover is page-header content placed above the post title and outside `.y2-article`.
+
+### Composition
+
+Inside `.y2-article` the article's raw `figure`/`figcaption` rules also apply to a cover image placed there (the values agree by design), but the cover is intended to sit above the post title and outside `.y2-article`; D-48's composition list does not include cover images and `article.css` is not changed.
+
+## Accessible name and keyboard
+
+The figure and figcaption carry their native roles. Nothing is focusable; the cover image adds no ARIA roles, ids or `tabindex`. Forced colors keeps text and layout.
+
+## Without JavaScript
+
+CoverImage works without JavaScript (CSS-only).
+
+## Browser caveats
+
+None beyond the D-02 floor: `aspect-ratio`, `object-fit` and `object-position` are at the floor.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no cover-image family. Consumers replace their own cover image CSS with the `y2-cover-image` family.

@@ -1,0 +1,43 @@
+/* The cover-image family is CSS-only: a semantic <figure> that crops its image to a cover box
+   with hero (21/9) and thumbnail (16/9) variants, an optional caption and credit, a focal point
+   via --y2-cover-image-focal-point, and a ratio override via --y2-cover-image-ratio. */
+/* Spacing is consumer-owned: the family resets every margin to zero. The cover is page-header
+   content placed above the post title and outside .y2-article; it carries no title or meta
+   overlay. */
+.y2-cover-image {
+  margin: 0;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--y2-cover-image-ratio, 21 / 9);
+}
+
+.y2-cover-image[data-y2-variant="thumbnail"] {
+  aspect-ratio: var(--y2-cover-image-ratio, 16 / 9);
+}
+
+/* The image fills the cover box and crops. <picture> is block-level so the img fills it. */
+.y2-cover-image picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.y2-cover-image img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--y2-cover-image-focal-point, 50% 50%);
+}
+
+.y2-cover-image-caption {
+  margin-block-start: var(--y2-space-2);
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text-muted);
+}
+
+.y2-cover-image-credit {
+  display: block;
+  margin-block-start: var(--y2-space-1);
+  font-size: var(--y2-font-size-xs);
+}

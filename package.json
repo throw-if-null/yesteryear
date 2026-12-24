@@ -76,6 +76,7 @@
     "./components/badge/style.css": "./dist/components/badge/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
     "./components/code-block/style.css": "./dist/components/code-block/style.css",
+    "./components/cover-image/style.css": "./dist/components/cover-image/style.css",
     "./components/dialog/style.css": "./dist/components/dialog/style.css",
     "./components/docked-panel/style.css": "./dist/components/docked-panel/style.css",
     "./components/dropdown-menu/style.css": "./dist/components/dropdown-menu/style.css",

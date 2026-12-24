@@ -167,7 +167,7 @@ the tokens, and "Foundations/Palettes" shows every palette.
 ## Components
 
 The markup-only families need no JavaScript: `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
-`Badge`, `Separator`, `Text`, `Overline`, `Article`, `Window`, `ScrollArea`, `Icon` and `Figure`. The others have a controller:
+`Badge`, `Separator`, `Text`, `Overline`, `Article`, `Window`, `ScrollArea`, `Icon`, `Figure` and `CoverImage`. The others have a controller:
 `Dialog`, `AlertDialog`, `Sheet`, `CodeBlock`, `DockedPanel`, `DropdownMenu`, `Select`, `Slider`,
 `Toast`, `Toggle`, `ToggleGroup`, `Toolbar` and `Tooltip`.
 

@@ -68,6 +68,7 @@
     "./styles/foundations.css": "./dist/styles/foundations.css",
     "./styles/window-chrome.css": "./dist/styles/window-chrome.css",
     "./components/alert-dialog/style.css": "./dist/components/alert-dialog/style.css",
+    "./components/article/style.css": "./dist/components/article/style.css",
     "./components/badge/style.css": "./dist/components/badge/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
     "./components/dialog/style.css": "./dist/components/dialog/style.css",

@@ -1,0 +1,237 @@
+{
+  "tests": {
+    "rendered-markdown": {
+      "runner": "story-native",
+      "file": "src/components/article/storybook/Article.stories.ts",
+      "name": "Rendered Markdown"
+    },
+    "wide-content": {
+      "runner": "story-native",
+      "file": "src/components/article/storybook/Article.stories.ts",
+      "name": "Wide Content"
+    },
+    "composition": {
+      "runner": "story-native",
+      "file": "src/components/article/storybook/Article.stories.ts",
+      "name": "Composition"
+    }
+  },
+  "mutations": [
+    {
+      "id": "article-root-font-size",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  font-size: var(--y2-font-size-md);\n  line-height: 1.65;",
+      "replace": "  font-size: var(--y2-font-size-sm);\n  line-height: 1.65;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-root-overflow-wrap",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  overflow-wrap: break-word;",
+      "replace": "  overflow-wrap: normal;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-heading-scale",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  font-size: 1.75rem;",
+      "replace": "  font-size: 1rem;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-root-rhythm",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  margin-block: 0 var(--y2-space-4);\n}\n\n.y2-article > :first-child",
+      "replace": "  margin-block: 0 0;\n}\n\n.y2-article > :first-child",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-first-child-margin",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article > :first-child {\n  margin-block-start: 0;\n}",
+      "replace": ".y2-article > :first-child {\n  margin-block-start: var(--y2-space-4);\n}",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-last-child-margin",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article > :last-child {\n  margin-block-end: 0;\n}",
+      "replace": ".y2-article > :last-child {\n  margin-block-end: var(--y2-space-4);\n}",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-nested-list-margin",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  margin-block: var(--y2-space-2) 0;",
+      "replace": "  margin-block: var(--y2-space-6) 0;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-list-marker-color",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "li:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *)::marker {\n  color: var(--y2-color-text-muted);\n}",
+      "replace": "li:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *)::marker {\n  color: var(--y2-color-text);\n}",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-link-thickness",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  text-decoration-thickness: 2px;",
+      "replace": "  text-decoration-thickness: 4px;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-link-color",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  text-decoration-color: var(--y2-color-focus);",
+      "replace": "  text-decoration-color: var(--y2-color-text);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-link-focus-ring",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article a:focus-visible:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {\n  outline: 2px solid var(--y2-color-focus);\n  outline-offset: 2px;\n  border-radius: var(--y2-radius-sm);\n}",
+      "replace": "",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-blockquote-border",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  border-inline-start: 4px solid var(--y2-color-border);",
+      "replace": "  border-inline-start: 0;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-inline-code-chip",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  background-color: var(--y2-color-surface-raised);\n  border: 1px solid var(--y2-color-border);",
+      "replace": "  background-color: transparent;\n  border: 1px solid var(--y2-color-border);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-pre-code-reset",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  background-color: transparent;\n  border: 0;\n  padding: 0;\n  font-size: inherit;\n  white-space: pre;",
+      "replace": "  background-color: var(--y2-color-surface-raised);\n  border: 0;\n  padding: 0;\n  font-size: inherit;\n  white-space: pre;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-pre-overflow",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  overflow-x: auto;",
+      "replace": "  overflow-x: hidden;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-table-cell-wrap",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  overflow-wrap: anywhere;",
+      "replace": "  overflow-wrap: normal;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-table-header-surface",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  background-color: var(--y2-color-surface-raised);\n  font-weight: var(--y2-font-weight-semibold);",
+      "replace": "  background-color: transparent;\n  font-weight: var(--y2-font-weight-semibold);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-img-responsive",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  display: block;\n  block-size: auto;",
+      "replace": "  display: inline;\n  block-size: auto;",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-figcaption-style",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  margin-block-start: var(--y2-space-2);\n  font-size: var(--y2-font-size-sm);\n  color: var(--y2-color-text-muted);",
+      "replace": "  margin-block-start: var(--y2-space-2);\n  font-size: var(--y2-font-size-md);\n  color: var(--y2-color-text-muted);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-summary-focus",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article summary:focus-visible:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {\n  outline: 2px solid var(--y2-color-focus);\n  outline-offset: 2px;\n  border-radius: var(--y2-radius-sm);\n}",
+      "replace": "",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-mark-colors",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  background-color: var(--y2-color-highlight);\n  color: var(--y2-color-highlight-text);",
+      "replace": "  background-color: var(--y2-color-text);\n  color: var(--y2-color-highlight-text);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-kbd-chip",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  border: 2px solid var(--y2-color-border);\n  background-color: var(--y2-color-surface-raised);\n  padding: var(--y2-space-1);",
+      "replace": "  border: 0;\n  background-color: var(--y2-color-surface-raised);\n  padding: var(--y2-space-1);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-details-open-summary",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article details[open] > summary:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {\n  margin-block-end: var(--y2-space-2);\n}",
+      "replace": ".y2-article details[open] > summary:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {\n  margin-block-end: 0;\n}",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-hr-margin",
+      "criterion": "rendered-markdown",
+      "file": "src/components/article/article.css",
+      "find": "  border-block-start: 1px solid var(--y2-color-divider);\n  margin-block: var(--y2-space-5);",
+      "replace": "  border-block-start: 1px solid var(--y2-color-divider);\n  margin-block: var(--y2-space-2);",
+      "test": "rendered-markdown"
+    },
+    {
+      "id": "article-composition-root-margin",
+      "criterion": "composition",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article > :where(.y2-code-block, .y2-figure, .y2-callout) {\n  margin-block: 0 var(--y2-space-4);\n}",
+      "replace": ".y2-article > :where(.y2-code-block, .y2-figure, .y2-callout) {\n  margin-block: 0 0;\n}",
+      "test": "composition"
+    },
+    {
+      "id": "article-composition-figcaption",
+      "criterion": "composition",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article figcaption:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {",
+      "replace": ".y2-article figcaption {",
+      "test": "composition"
+    },
+    {
+      "id": "article-composition-code",
+      "criterion": "composition",
+      "file": "src/components/article/article.css",
+      "find": ".y2-article code:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {",
+      "replace": ".y2-article code {",
+      "test": "composition"
+    }
+  ]
+}

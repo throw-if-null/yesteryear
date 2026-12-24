@@ -1,0 +1,230 @@
+/* The article family is CSS-only: one class on an <article> wrapper that styles the plain HTML a
+   Markdown or HTML renderer produces (D-48). Width, background and tone stay consumer-owned; the
+   article fills its containing block. */
+.y2-article {
+  color: var(--y2-color-text);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-md);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+/* Composition roots keep their own internals: the article gives them only the bottom block margin. */
+.y2-article > :where(.y2-code-block, .y2-figure, .y2-callout) {
+  margin-block: 0 var(--y2-space-4);
+}
+
+/* Rhythm: block-level descendants carry a bottom block margin. */
+.y2-article :where(p, ul, ol, blockquote, pre, table, figure, details):not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-block: 0 var(--y2-space-4);
+}
+
+.y2-article > :first-child {
+  margin-block-start: 0;
+}
+
+.y2-article > :last-child {
+  margin-block-end: 0;
+}
+
+/* Headings. */
+.y2-article :where(h1, h2, h3, h4, h5, h6):not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-family: var(--y2-font-heading);
+  font-weight: var(--y2-font-weight-bold);
+  line-height: 1.2;
+  margin-block: var(--y2-space-6) var(--y2-space-3);
+}
+
+.y2-article h1:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-size: 2.25rem;
+}
+
+.y2-article h2:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-size: 1.75rem;
+}
+
+.y2-article h3:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-size: 1.375rem;
+}
+
+.y2-article h4:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-size: 1.125rem;
+}
+
+.y2-article h5:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-size: var(--y2-font-size-md);
+}
+
+.y2-article h6:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-size: var(--y2-font-size-sm);
+}
+
+.y2-article strong:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-weight: var(--y2-font-weight-bold);
+}
+
+.y2-article em:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-style: italic;
+}
+
+/* Lists. */
+.y2-article :where(ul, ol):not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  padding-inline-start: var(--y2-space-5);
+}
+
+.y2-article li:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *)::marker {
+  color: var(--y2-color-text-muted);
+}
+
+.y2-article :where(ul, ol) :where(ul, ol):not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-block: var(--y2-space-2) 0;
+}
+
+.y2-article li + li:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-block-start: var(--y2-space-2);
+}
+
+/* Links. */
+.y2-article a:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  color: var(--y2-color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--y2-color-focus);
+  text-underline-offset: 0.15em;
+}
+
+.y2-article a:focus-visible:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+  border-radius: var(--y2-radius-sm);
+}
+
+/* Inline code. */
+.y2-article code:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-family: var(--y2-font-heading);
+  font-size: 0.9em;
+  background-color: var(--y2-color-surface-raised);
+  border: 1px solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  padding: 0.1em 0.3em;
+}
+
+/* kbd. */
+.y2-article kbd:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-xs);
+  border: 2px solid var(--y2-color-border);
+  background-color: var(--y2-color-surface-raised);
+  padding: var(--y2-space-1);
+  border-radius: var(--y2-radius-sm);
+}
+
+/* mark and abbr. */
+.y2-article mark:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  background-color: var(--y2-color-highlight);
+  color: var(--y2-color-highlight-text);
+}
+
+.y2-article abbr:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  text-decoration: underline dotted;
+}
+
+/* Blockquote. */
+.y2-article blockquote:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-inline: 0;
+  padding-inline: var(--y2-space-4);
+  border-inline-start: 4px solid var(--y2-color-border);
+  color: var(--y2-color-text-muted);
+}
+
+/* hr. */
+.y2-article hr:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  border-block-start: 1px solid var(--y2-color-divider);
+  margin-block: var(--y2-space-5);
+}
+
+/* details / summary. */
+.y2-article summary:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  cursor: pointer;
+  font-weight: var(--y2-font-weight-semibold);
+}
+
+.y2-article summary:focus-visible:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+  border-radius: var(--y2-radius-sm);
+}
+
+.y2-article details[open] > summary:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-block-end: var(--y2-space-2);
+}
+
+/* pre. */
+.y2-article pre:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  background-color: var(--y2-color-surface-raised);
+  border-radius: var(--y2-radius);
+  padding: var(--y2-space-4);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  line-height: 1.5;
+  tab-size: 2;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.y2-article pre > code:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+/* Tables. */
+.y2-article table:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.y2-article caption:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  text-align: start;
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text-muted);
+  padding-block-end: var(--y2-space-2);
+}
+
+.y2-article :where(th, td):not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  border: 1px solid var(--y2-color-border);
+  padding: var(--y2-space-2) var(--y2-space-3);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.y2-article th:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  background-color: var(--y2-color-surface-raised);
+  font-weight: var(--y2-font-weight-semibold);
+}
+
+/* Images and figures. */
+.y2-article :where(img, picture):not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  max-inline-size: 100%;
+}
+
+.y2-article img:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  display: block;
+  block-size: auto;
+}
+
+.y2-article figure:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-inline: 0;
+}
+
+.y2-article figcaption:not(:where(.y2-code-block, .y2-figure, .y2-callout), :where(.y2-code-block, .y2-figure, .y2-callout) *) {
+  margin-block-start: var(--y2-space-2);
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text-muted);
+}
+
+/* li::marker exclusion already handled by li selector? marker color global to article; keep as is. */

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
-import { retroPalettes, type RetroPalette } from '../index.js'
+import { DERIVED_TOKENS, PALETTE_TOKENS, retroPalettes, type RetroPalette } from '../index.js'
 
 const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
   <circle cx="7" cy="7" r="4.5"></circle>
@@ -122,4 +122,67 @@ export const PalettesDiffer: Story = {
     const titlebars = retroPalettes.map(p => resolve(canvas.getByTestId(p), '--y2-color-titlebar').join())
     await expect(new Set(titlebars).size).toBe(retroPalettes.length)
   },
+}
+
+// One chip per palette token, per palette: the eight roles, on-primary and every derived token,
+// so every token is visible even where no component reaches it, and the token name is text
+// beside the chip, so the page is readable without color.
+const SWATCH_TOKENS = [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS] as const
+
+function swatches(palette: RetroPalette): string {
+  const chip = (token: string) => `
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-family: var(--y2-font-heading); font-size: var(--y2-font-size-xs)">
+        <span data-token="${token}" aria-hidden="true" style="width: 16px; height: 16px; border: var(--y2-border-width) solid var(--y2-color-border); background: var(--y2-palette-${token})"></span>
+        ${token}
+      </span>`
+  return `
+    <div data-palette="${palette}" data-testid="swatches-${palette}" style="padding: 12px; background: var(--y2-color-bg); color: var(--y2-color-text); display: grid; gap: 8px">
+      <p class="y2-overline" style="margin: 0">${palette}</p>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px">
+        ${SWATCH_TOKENS.map(chip).join('')}
+      </div>
+    </div>`
+}
+
+export const Swatches: Story = {
+  render: () => `<div style="display: grid; grid-template-columns: repeat(2, 320px); gap: 16px">${retroPalettes.map(swatches).join('')}</div>`,
+  play: async ({ canvas }) => {
+    const failures: string[] = []
+    for (const palette of retroPalettes) {
+      const scope = canvas.getByTestId(`swatches-${palette}`)
+      for (const token of [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS]) {
+        const property = `--y2-palette-${token}`
+        const declared = getComputedStyle(scope).getPropertyValue(property).trim()
+        if (declared === '') {
+          failures.push(`${palette}: ${token} resolves empty`)
+          continue
+        }
+        // The probe read, compared with the declared value resolved the same way.
+        const probed = resolve(scope, property)
+        const expected = probeValue(scope, declared)
+        if (probed.join() !== expected.join()) failures.push(`${palette}: ${token} probes ${probed.join()} but is ${declared}`)
+        // The chip itself carries the same token.
+        const chip = scope.querySelector<HTMLElement>(`[data-token="${token}"]`)
+        if (!chip || !chip.getAttribute('style')?.includes(`var(${property})`)) failures.push(`${palette}: ${token} has no chip`)
+      }
+    }
+    await expect(failures).toEqual([])
+  },
+}
+
+// A literal color value resolved to rgb through a canvas pixel, as resolve() does for a token, so
+// a color-mix() value that computes to oklab() compares equal.
+function probeValue(scope: HTMLElement, value: string): number[] {
+  const probe = document.createElement('span')
+  probe.style.color = value
+  scope.append(probe)
+  const computed = getComputedStyle(probe).color
+  probe.remove()
+  const canvas = document.createElement('canvas')
+  canvas.width = 1
+  canvas.height = 1
+  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  context.fillStyle = computed
+  context.fillRect(0, 0, 1, 1)
+  return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
 }

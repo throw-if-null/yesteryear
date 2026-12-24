@@ -8,6 +8,11 @@ import { execFileSync } from 'node:child_process'
 import { after, before, test } from 'node:test'
 import * as playwright from 'playwright'
 
+// The browser smoke runs where a rendering change is reviewed (the pull request's image job).
+// Deploy keeps the HTTP and version checks against the pushed image and skips the duplicate
+// browser pass, which the same tree already had.
+const BROWSER_SMOKE = process.env.IMAGE_BROWSER_SMOKE !== '0'
+
 const cli = process.env.CONTAINER_CLI || 'docker'
 const image = process.env.IMAGE_UNDER_TEST
 const expectedVersion = process.env.EXPECTED_VERSION
@@ -138,14 +143,14 @@ async function assertStoriesRender(family, stories) {
   assert.deepEqual(importErrors, [], `${family}: a story imported a Vitest-only module`)
 }
 
-test('image-opens-slider-stories: every Slider story renders its content with no error', async () => {
+test('image-opens-slider-stories: every Slider story renders its content with no error', { skip: BROWSER_SMOKE ? false : 'the browser smoke runs on pull requests; deploy keeps the HTTP checks' }, async () => {
   await assertStoriesRender('Slider', SLIDER_STORIES)
 })
 
-test('image-opens-sheet-stories: every Sheet story renders its content with no error', async () => {
+test('image-opens-sheet-stories: every Sheet story renders its content with no error', { skip: BROWSER_SMOKE ? false : 'the browser smoke runs on pull requests; deploy keeps the HTTP checks' }, async () => {
   await assertStoriesRender('Sheet', SHEET_STORIES)
 })
 
-test('image-opens-docked-stories: every DockedPanel story renders its content with no error', async () => {
+test('image-opens-docked-stories: every DockedPanel story renders its content with no error', { skip: BROWSER_SMOKE ? false : 'the browser smoke runs on pull requests; deploy keeps the HTTP checks' }, async () => {
   await assertStoriesRender('DockedPanel', DOCKED_STORIES)
 })

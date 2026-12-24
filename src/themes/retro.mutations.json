@@ -49,6 +49,11 @@
       "runner": "node",
       "file": "src/themes/retro.test.mjs",
       "name": "^mode-axis-removed"
+    },
+    "swatches": {
+      "runner": "story-native",
+      "file": "src/themes/Palettes.stories.ts",
+      "name": "Swatches"
     }
   },
   "mutations": [
@@ -171,6 +176,22 @@
       "find": ":where(:root) {",
       "replace": "[data-mode=\"dark\"] {\n  --y2-color-bg: #ffffff;\n  --y2-color-surface: #ffffff;\n}\n\n:where(:root) {",
       "test": "node-mode-axis"
+    },
+    {
+      "id": "swatch-token-unresolved",
+      "criterion": "swatches-distinct: every chip resolves to its palette value",
+      "file": "src/themes/Palettes.stories.ts",
+      "find": "background: var(--y2-palette-${token})",
+      "replace": "background: var(--y2-palette-never-${token})",
+      "test": "swatches"
+    },
+    {
+      "id": "swatch-derived-tokens-dropped",
+      "criterion": "swatches-every-token",
+      "file": "src/themes/Palettes.stories.ts",
+      "find": "const SWATCH_TOKENS = [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS] as const",
+      "replace": "const SWATCH_TOKENS = PALETTE_TOKENS",
+      "test": "swatches"
     }
   ]
 }

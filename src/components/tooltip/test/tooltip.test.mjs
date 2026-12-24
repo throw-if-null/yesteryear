@@ -183,21 +183,26 @@ async function instrument(page, id) {
   }, id)
 }
 
+// The page's `toggle` event is queued, so `:popover-open` can already match when the time is read.
+// Wait for the recorded transition, then measure the page's own clock: a pending task must not read
+// as a missing transition or as an instant one.
+const transitionAfter = (page, id, from, to) =>
+  page.evaluate(async ([id, from, to]) => {
+    const times = window.timing[id]
+    const deadline = performance.now() + 1000
+    while (times[from] !== null && times[to] === null && performance.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 0))
+    }
+    return times[from] === null || times[to] === null ? null : times[to] - times[from]
+  }, [id, from, to])
+
 // The milliseconds between the pointer entering a trigger and its tooltip opening, as the page saw
 // them, or null while the tooltip has not opened.
-const openedAfter = (page, id) =>
-  page.evaluate(id => {
-    const { enter, open } = window.timing[id]
-    return enter === null || open === null ? null : open - enter
-  }, id)
+const openedAfter = (page, id) => transitionAfter(page, id, 'enter', 'open')
 
 // The milliseconds between the pointer leaving a trigger and its tooltip closing, as the page saw
 // them, or null while the tooltip has not closed.
-const closedAfter = (page, id) =>
-  page.evaluate(id => {
-    const { leave, close } = window.timing[id]
-    return leave === null || close === null ? null : close - leave
-  }, id)
+const closedAfter = (page, id) => transitionAfter(page, id, 'leave', 'close')
 
 const geometry = (page, selector) => page.evaluate(elementSelector => {
   const element = document.querySelector(elementSelector)

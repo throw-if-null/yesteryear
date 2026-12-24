@@ -64,9 +64,8 @@ jobs:
           cache: npm
       - if: steps.baselines.outputs.native == 'true'
         run: npm ci
-      - id: browser
-        if: steps.baselines.outputs.native == 'true'
-        run: npx playwright install --with-deps chromium
+      - if: steps.baselines.outputs.native == 'true'
+        uses: ./.github/actions/setup-playwright
       - if: steps.baselines.outputs.native == 'true'
         run: npm run test:visual
       # The reference, actual and diff image of every screenshot that differs, and the screenshot of
@@ -89,7 +88,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-playwright
       # Starts from an empty folder, so a removed story or state loses its screenshots.
       - run: |
           rm -rf native-visual/__screenshots__

@@ -1,0 +1,140 @@
+{
+  "tests": {
+    "plain-image": {
+      "runner": "story-native",
+      "file": "src/components/figure/storybook/Figure.stories.ts",
+      "name": "Plain Image"
+    },
+    "picture-and-srcset": {
+      "runner": "story-native",
+      "file": "src/components/figure/storybook/Figure.stories.ts",
+      "name": "Picture And Srcset"
+    },
+    "focal-point": {
+      "runner": "story-native",
+      "file": "src/components/figure/storybook/Figure.stories.ts",
+      "name": "Focal Point"
+    },
+    "frame": {
+      "runner": "story-native",
+      "file": "src/components/figure/storybook/Figure.stories.ts",
+      "name": "Frame"
+    },
+    "wide-and-tall": {
+      "runner": "story-native",
+      "file": "src/components/figure/storybook/Figure.stories.ts",
+      "name": "Wide And Tall"
+    },
+    "in-article": {
+      "runner": "story-native",
+      "file": "src/components/figure/storybook/Figure.stories.ts",
+      "name": "In Article"
+    }
+  },
+  "mutations": [
+    {
+      "id": "figure-img-inline-size",
+      "criterion": "plain-image",
+      "file": "src/components/figure/figure.css",
+      "find": "  inline-size: 100%;\n  block-size: auto;",
+      "replace": "  inline-size: 50%;\n  block-size: auto;",
+      "test": "plain-image"
+    },
+    {
+      "id": "figure-img-block-size-auto",
+      "criterion": "plain-image",
+      "file": "src/components/figure/figure.css",
+      "find": "  block-size: auto;",
+      "replace": "  block-size: 100%;",
+      "test": "plain-image"
+    },
+    {
+      "id": "figure-focal-default",
+      "criterion": "focal-point",
+      "file": "src/components/figure/figure.css",
+      "find": "var(--y2-figure-focal-point, 50% 50%)",
+      "replace": "var(--y2-figure-focal-point, 0% 0%)",
+      "test": "focal-point"
+    },
+    {
+      "id": "figure-frame-border",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  border: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "  border: 0;",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-object-fit",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  object-fit: cover;",
+      "replace": "  object-fit: fill;",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-overflow",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  overflow: hidden;",
+      "replace": "  overflow: visible;",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-radius",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  border-radius: var(--y2-radius);",
+      "replace": "  border-radius: 0;",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-caption-padding",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  padding: var(--y2-space-2) var(--y2-space-3);",
+      "replace": "  padding: 0;",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-caption-border",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  border-block-start: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "  border-block-start: 0;",
+      "test": "frame"
+    },
+    {
+      "id": "figure-frame-caption-margin",
+      "criterion": "frame",
+      "file": "src/components/figure/figure.css",
+      "find": "  margin-block-start: 0;\n  padding: var(--y2-space-2) var(--y2-space-3);",
+      "replace": "  margin-block-start: var(--y2-space-2);\n  padding: var(--y2-space-2) var(--y2-space-3);",
+      "test": "frame"
+    },
+    {
+      "id": "figure-caption-style",
+      "criterion": "plain-image",
+      "file": "src/components/figure/figure.css",
+      "find": "  margin-block-start: var(--y2-space-2);\n  font-size: var(--y2-font-size-sm);\n  color: var(--y2-color-text-muted);",
+      "replace": "  margin-block-start: var(--y2-space-2);\n  font-size: var(--y2-font-size-md);\n  color: var(--y2-color-text-muted);",
+      "test": "plain-image"
+    },
+    {
+      "id": "figure-credit-style",
+      "criterion": "plain-image",
+      "file": "src/components/figure/figure.css",
+      "find": "  font-size: var(--y2-font-size-xs);",
+      "replace": "  font-size: var(--y2-font-size-md);",
+      "test": "plain-image"
+    },
+    {
+      "id": "figure-picture-inline-size",
+      "criterion": "picture-and-srcset",
+      "file": "src/components/figure/figure.css",
+      "find": ".y2-figure picture {\n  display: block;\n  inline-size: 100%;\n}",
+      "replace": ".y2-figure picture {\n  display: block;\n  inline-size: 50%;\n}",
+      "test": "picture-and-srcset"
+    }
+  ]
+}

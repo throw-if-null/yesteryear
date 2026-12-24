@@ -218,6 +218,14 @@
       "find": "      <article class=\"y2-article\">\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-figure",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "      <figure class=\"y2-figure\">\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

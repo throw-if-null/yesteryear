@@ -1,0 +1,55 @@
+/* The figure family is CSS-only: semantic <figure> markup with a responsive image, an optional
+   caption and credit, a focal point via --y2-figure-focal-point, and a framed crop variant. */
+/* Spacing is consumer-owned: no margins of our own. Only the block-start and inline axes are
+   reset so an ancestor (such as .y2-article) can still supply the block-end rhythm. */
+.y2-figure {
+  margin-block-start: 0;
+  margin-inline: 0;
+}
+
+/* Responsive images: no distortion, no overflow. The img (including one inside <picture>) is a
+   block that fills its container's inline size while keeping its intrinsic aspect ratio. */
+.y2-figure picture {
+  display: block;
+  inline-size: 100%;
+}
+
+.y2-figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 100%;
+  object-position: var(--y2-figure-focal-point, 50% 50%);
+}
+
+/* Focal point: any valid object-position value, settable on the figure or any ancestor. Inert in
+   the default (intrinsic) mode; it positions the crop in the frame variant. */
+.y2-figure[data-y2-variant="frame"] {
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius);
+  overflow: hidden;
+}
+
+.y2-figure[data-y2-variant="frame"] img {
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Frame caption sits inside the frame, below the image. */
+.y2-figure[data-y2-variant="frame"] .y2-figure-caption {
+  margin-block-start: 0;
+  padding: var(--y2-space-2) var(--y2-space-3);
+  border-block-start: var(--y2-border-width) solid var(--y2-color-border);
+}
+
+.y2-figure-caption {
+  margin-block-start: var(--y2-space-2);
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text-muted);
+}
+
+.y2-figure-credit {
+  display: block;
+  margin-block-start: var(--y2-space-1);
+  font-size: var(--y2-font-size-xs);
+}

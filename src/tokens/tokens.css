@@ -78,6 +78,16 @@
   --y2-color-tooltip-text: var(--y2-palette-neutral-50);
   --y2-color-track: var(--y2-palette-neutral-0);
 
+  /* Syntax highlighting (D-49, D-53): code text on --y2-color-surface-raised, derived from the
+     palette roles so every built-in and custom palette re-resolves them. */
+  --y2-color-code-keyword: color-mix(in oklab, var(--y2-palette-primary) 70%, var(--y2-palette-text));
+  --y2-color-code-string: color-mix(in oklab, var(--y2-palette-accent) 55%, var(--y2-palette-text));
+  --y2-color-code-number: color-mix(in oklab, var(--y2-palette-danger) 85%, var(--y2-palette-text));
+  --y2-color-code-comment: var(--y2-color-text-muted);
+  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 65%, var(--y2-palette-text));
+  --y2-color-code-type: color-mix(in oklab, var(--y2-palette-border) 60%, var(--y2-palette-text));
+  --y2-color-code-punctuation: var(--y2-color-text);
+
   /* Shape */
   --y2-border-width: 2px;
   --y2-radius: 6px;

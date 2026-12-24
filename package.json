@@ -79,6 +79,7 @@
     "./components/dialog/style.css": "./dist/components/dialog/style.css",
     "./components/docked-panel/style.css": "./dist/components/docked-panel/style.css",
     "./components/dropdown-menu/style.css": "./dist/components/dropdown-menu/style.css",
+    "./components/figure/style.css": "./dist/components/figure/style.css",
     "./components/icon/style.css": "./dist/components/icon/style.css",
     "./components/input/style.css": "./dist/components/input/style.css",
     "./components/label/style.css": "./dist/components/label/style.css",

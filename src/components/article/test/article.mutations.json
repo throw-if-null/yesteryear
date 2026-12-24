@@ -213,7 +213,7 @@
       "id": "article-composition-root-margin",
       "criterion": "composition",
       "file": "src/components/article/article.css",
-      "find": ".y2-article > :where(.y2-code-block, .y2-figure, .y2-callout) {\n  margin-block: 0 var(--y2-space-4);\n}",
+      "find": ".y2-article > :is(.y2-code-block, .y2-figure, .y2-callout) {\n  margin-block: 0 var(--y2-space-4);\n}",
       "replace": ".y2-article > :where(.y2-code-block, .y2-figure, .y2-callout) {\n  margin-block: 0 0;\n}",
       "test": "composition"
     },

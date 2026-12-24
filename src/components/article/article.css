@@ -10,7 +10,7 @@
 }
 
 /* Composition roots keep their own internals: the article gives them only the bottom block margin. */
-.y2-article > :where(.y2-code-block, .y2-figure, .y2-callout) {
+.y2-article > :is(.y2-code-block, .y2-figure, .y2-callout) {
   margin-block: 0 var(--y2-space-4);
 }
 

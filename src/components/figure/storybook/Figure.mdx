@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as FigureStories from './Figure.stories'
+
+<Meta of={FigureStories} />
+
+# Figure
+
+The `y2-figure` family styles a semantic `<figure>` with a responsive image, an optional caption and credit, a focal point, and a framed crop variant. Figure has no controller and is CSS-only.
+
+## Markup
+
+```html
+<figure class="y2-figure">
+  <img src="…" alt="What the image shows">
+  <figcaption class="y2-figure-caption">
+    The caption complements the alt text, it does not repeat it.
+    <span class="y2-figure-credit">Photo: roach</span>
+  </figcaption>
+</figure>
+```
+
+A `<picture>` (with consumer-supplied `<source>`/`srcset`) replaces `<img>` freely. The caption and credit are optional; the credit is a `.y2-figure-credit` element inside the caption.
+
+Frame variant:
+
+```html
+<figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 16 / 9">
+  <img src="…" alt="What the image shows">
+  <figcaption class="y2-figure-caption">Caption inside the frame.</figcaption>
+</figure>
+```
+
+Focal point:
+
+```html
+<figure class="y2-figure" style="--y2-figure-focal-point: 20% 30%">
+  <img src="…" alt="What the image shows">
+</figure>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-figure`</td><td>`<figure>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-figure-caption`</td><td>`<figcaption>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-figure-credit`</td><td>an element inside the caption</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>`.y2-figure`</td><td>`frame`</td><td>intrinsic (default)</td><td>consumer</td></tr>
+    <tr><td>`--y2-figure-focal-point`</td><td>the figure or any ancestor</td><td>any `object-position` value</td><td>`50% 50%`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `--y2-figure-focal-point` may be set on the figure or any ancestor (the `--y2-icon-size` precedent). It is inert in the default intrinsic mode because nothing is cropped; it positions the crop in the frame variant.
+- `.y2-figure` resets all margins to zero; spacing around a figure is consumer-owned, or supplied by `.y2-article`'s composition rule.
+- In the frame variant the figure becomes a rounded, bordered frame. Its height or `aspect-ratio` is consumer-owned layout; document `aspect-ratio: 16 / 9` on the figure as the responsive way. The caption sits inside the frame below the image.
+- Alt guidance: meaningful images require a non-empty `alt` describing the image; decorative images use `alt=""`. The caption complements the alt text and must not duplicate it. The package enforces none of this — it is markup guidance.
+
+### Composition
+
+Inside `.y2-article` the figure gets the article's bottom block margin and keeps its own internals (D-48).
+
+## Accessible name and keyboard
+
+The figure and figcaption carry their native roles. Nothing is focusable; the figure adds no ARIA roles, ids or `tabindex`. Forced colors keeps borders and text.
+
+## Without JavaScript
+
+Figure works without JavaScript (CSS-only).
+
+## Browser caveats
+
+None beyond the D-02 floor: `object-fit`, `object-position` and `aspect-ratio` are at the floor.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no figure family. Consumers replace their own figure CSS with the `y2-figure` family.

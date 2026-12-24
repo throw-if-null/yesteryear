@@ -96,6 +96,9 @@ const pairs: Array<[string, string, number]> = [
   ['danger-text', 'danger-hover', 4.5],
   ['titlebar-text', 'titlebar', 4.5],
   ['tooltip-text', 'tooltip', 4.5],
+  ...['keyword', 'string', 'number', 'comment', 'function', 'type', 'punctuation'].map(
+    token => [`code-${token}`, 'surface-raised', 4.5] as [string, string, number],
+  ),
   ...['bg', 'surface', 'surface-sunken'].flatMap(s => [['border', s, 3], ['focus', s, 3]] as Array<[string, string, number]>),
 ]
 

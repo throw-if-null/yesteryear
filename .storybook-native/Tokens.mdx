@@ -91,6 +91,19 @@ not follow it: its colors are those of the palette that the last story opened se
     subtitle="--y2-color-highlight, -highlight-text"
     colors={{ highlight: 'var(--y2-color-highlight)', text: 'var(--y2-color-highlight-text)' }}
   />
+  <ColorItem
+    title="Syntax highlighting"
+    subtitle="--y2-color-code-keyword, -string, -number, -comment, -function, -type, -punctuation: code text on -surface-raised"
+    colors={{
+      keyword: 'var(--y2-color-code-keyword)',
+      string: 'var(--y2-color-code-string)',
+      number: 'var(--y2-color-code-number)',
+      comment: 'var(--y2-color-code-comment)',
+      function: 'var(--y2-color-code-function)',
+      type: 'var(--y2-color-code-type)',
+      punctuation: 'var(--y2-color-code-punctuation)',
+    }}
+  />
   <ColorItem title="Focus" subtitle="--y2-color-focus" colors={{ focus: 'var(--y2-color-focus)' }} />
   <ColorItem title="Overlay" subtitle="--y2-color-overlay: the backdrop behind a modal surface" colors={{ overlay: 'var(--y2-color-overlay)' }} />
   <ColorItem

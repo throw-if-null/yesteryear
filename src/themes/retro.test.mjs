@@ -70,6 +70,18 @@ const DERIVED_RECIPES = {
   'purple-600': 'color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent))',
 }
 
+// The exact highlight-token recipes of D-49 as refined by D-53, written as CSS for the browser to
+// resolve on the same scope as the token it describes.
+const HIGHLIGHT_RECIPES = {
+  keyword: 'color-mix(in oklab, var(--y2-palette-primary) 70%, var(--y2-palette-text))',
+  string: 'color-mix(in oklab, var(--y2-palette-accent) 55%, var(--y2-palette-text))',
+  number: 'color-mix(in oklab, var(--y2-palette-danger) 85%, var(--y2-palette-text))',
+  comment: 'var(--y2-color-text-muted)',
+  function: 'color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 65%, var(--y2-palette-text))',
+  type: 'color-mix(in oklab, var(--y2-palette-border) 60%, var(--y2-palette-text))',
+  punctuation: 'var(--y2-color-text)',
+}
+
 // The type errors TypeScript reports in `source`, compiled as a consumer's module beside the native
 // entry. Errors inside the packages' declaration files are left out: an import that does not resolve
 // gives `any`, which the type checks in `source` reject.
@@ -205,6 +217,22 @@ const derivedOf = (page, selector = 'html') => page.evaluate(([selector, recipes
   ]))
 }, [selector, DERIVED_RECIPES])
 
+const highlightOf = (page, selector = 'html') => page.evaluate(([selector, recipes]) => {
+  const scope = document.querySelector(selector)
+  const measure = value => {
+    const probe = document.createElement('span')
+    scope.append(probe)
+    probe.style.color = value
+    const resolved = getComputedStyle(probe).color
+    probe.remove()
+    return resolved
+  }
+  return Object.fromEntries(Object.entries(recipes).map(([token, recipe]) => [
+    token,
+    { actual: measure(`var(--y2-color-code-${token})`), expected: measure(recipe) },
+  ]))
+}, [selector, HIGHLIGHT_RECIPES])
+
 const onPrimaryOf = (page, selector = 'html') => page.evaluate(selector => {
   const scope = document.querySelector(selector)
   const probe = document.createElement('span')
@@ -301,6 +329,45 @@ for (const engine of ENGINES) {
         assert.equal(actual, expected, `${token} differs from its recipe in a nested vaporwave scope`)
       }
       await nested.context().close()
+    })
+
+    test('highlight-tokens: every syntax token resolves by its recipe on the root, built-ins and a custom palette', async () => {
+      const root = await openPage(browser, '')
+      for (const [token, { actual, expected }] of Object.entries(await highlightOf(root))) {
+        assert.equal(actual, expected, `${token} differs from its recipe on the root`)
+      }
+      await root.context().close()
+
+      for (const palette of native.retroPalettes) {
+        const page = await openPage(browser, ` data-palette="${palette}"`)
+        for (const [token, { actual, expected }] of Object.entries(await highlightOf(page))) {
+          assert.equal(actual, expected, `${token} differs from its recipe in ${palette}`)
+        }
+        await page.context().close()
+      }
+
+      // A custom palette on a data-palette scope re-resolves every syntax token from its eight roles.
+      const custom = await openPage(browser, ' data-palette="pastel"')
+      await custom.evaluate(palette => {
+        const scope = document.createElement('div')
+        scope.id = 'custom'
+        scope.dataset.palette = 'custom'
+        for (const [role, color] of Object.entries(palette)) scope.style.setProperty(`--y2-palette-${role}`, color)
+        document.body.append(scope)
+      }, {
+        bg: '#101820',
+        surface: '#18242c',
+        border: '#4e9a8f',
+        muted: '#8a9aa3',
+        text: '#f0f4f1',
+        primary: '#d94f8c',
+        accent: '#e6b15a',
+        danger: '#d05a45',
+      })
+      for (const [token, { actual, expected }] of Object.entries(await highlightOf(custom, '#custom'))) {
+        assert.equal(actual, expected, `${token} differs from its recipe in a custom palette`)
+      }
+      await custom.context().close()
     })
 
     test('mode-axis-removed: a data-mode attribute has no effect on the root (D-45)', async () => {

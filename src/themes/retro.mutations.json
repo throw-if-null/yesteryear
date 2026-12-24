@@ -50,6 +50,11 @@
       "file": "src/themes/retro.test.mjs",
       "name": "^mode-axis-removed"
     },
+    "node-highlight-tokens": {
+      "runner": "node",
+      "file": "src/themes/retro.test.mjs",
+      "name": "^highlight-tokens"
+    },
     "swatches": {
       "runner": "story-native",
       "file": "src/themes/Palettes.stories.ts",
@@ -192,6 +197,38 @@
       "find": "const SWATCH_TOKENS = [...PALETTE_TOKENS, 'on-primary', ...DERIVED_TOKENS] as const",
       "replace": "const SWATCH_TOKENS = PALETTE_TOKENS",
       "test": "swatches"
+    },
+    {
+      "id": "highlight-string-recipe-reverted",
+      "criterion": "highlight-tokens",
+      "file": "src/tokens/tokens.css",
+      "find": "  --y2-color-code-string: color-mix(in oklab, var(--y2-palette-accent) 55%, var(--y2-palette-text));",
+      "replace": "  --y2-color-code-string: color-mix(in oklab, var(--y2-palette-accent) 65%, var(--y2-palette-text));",
+      "test": "node-highlight-tokens"
+    },
+    {
+      "id": "highlight-function-recipe-reverted",
+      "criterion": "highlight-tokens",
+      "file": "src/tokens/tokens.css",
+      "find": "  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 65%, var(--y2-palette-text));",
+      "replace": "  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 75%, var(--y2-palette-text));",
+      "test": "node-highlight-tokens"
+    },
+    {
+      "id": "highlight-string-contrast-broken",
+      "criterion": "highlight-contrast",
+      "file": "src/tokens/tokens.css",
+      "find": "  --y2-color-code-string: color-mix(in oklab, var(--y2-palette-accent) 55%, var(--y2-palette-text));",
+      "replace": "  --y2-color-code-string: color-mix(in oklab, var(--y2-palette-accent) 65%, var(--y2-palette-text));",
+      "test": "story-all-palettes"
+    },
+    {
+      "id": "highlight-function-contrast-broken",
+      "criterion": "highlight-contrast",
+      "file": "src/tokens/tokens.css",
+      "find": "  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 65%, var(--y2-palette-text));",
+      "replace": "  --y2-color-code-function: color-mix(in oklab, color-mix(in oklab, var(--y2-palette-primary), var(--y2-palette-accent)) 75%, var(--y2-palette-text));",
+      "test": "story-all-palettes"
     }
   ]
 }

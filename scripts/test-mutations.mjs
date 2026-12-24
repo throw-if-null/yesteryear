@@ -38,8 +38,8 @@
 //   "Secondary Pressed") of `file` in the Vitest project `storybook`. Vite reads
 //   the source, so nothing is rebuilt.
 // - `node` runs the tests of `file` whose name matches the regular expression `name`. They read
-//   `dist/`, so the runner rebuilds what the change touches first: dist/styles.css for a `.css`
-//   file, dist/ for any other file.
+//   `dist/`, so the runner rebuilds what the change touches first: the built stylesheets for a
+//   `.css` file or `vite.styles.config.ts`, the JS modules for any other file.
 //
 // Every entry runs in a temporary copy of the working tree (tracked and untracked files that git
 // does not ignore, with `node_modules` linked), so the working tree itself is never written, and an
@@ -318,7 +318,8 @@ async function runTest(test, cwd) {
 
 async function build(file, test, cwd) {
   if (test.runner !== 'node') return null
-  for (const command of BUILDS[file.endsWith('.css') ? 'css' : 'core']) {
+  const styles = file.endsWith('.css') || file === 'vite.styles.config.ts'
+  for (const command of BUILDS[styles ? 'css' : 'core']) {
     const result = await run(command, cwd)
     if (result.code !== 0) return result.output
   }

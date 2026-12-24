@@ -1,8 +1,8 @@
 // Feature: the packed native consumer. Boundary: the package `npm pack` makes, installed into a
 // clean fixture; the outcome is the tarball's contents, every public subpath's type and runtime
 // import, the installed package driven in a real browser, the browser module graph of one
-// selective import, the stylesheet and its fonts, and a production React build of the installed
-// package. Run `npm run build` first.
+// selective import, the complete and selective stylesheets and their fonts, and a production React
+// build of the installed package. Run `npm run build` first.
 //
 // `npm run test:native`, whose glob picks this file up, skips the tests; `npm run test:pack` sets
 // UI_PACK=1 and runs them, as CI does. The Node matrix runs only `packed-every-subpath`, the
@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { basename, extname, join, resolve, sep } from 'node:path'
+import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -26,6 +26,12 @@ assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `np
 
 const SKIP = process.env.UI_PACK ? false : 'UI_PACK=1 runs the packed-consumer trial'
 const modules = readdirSync(DIST, { recursive: true }).filter(file => file.endsWith('.js')).sort()
+
+// Every family folder with its own stylesheet: the selective CSS export set (D-50).
+const CSS_FAMILIES = readdirSync(join(ROOT, 'src/components'), { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && existsSync(join(ROOT, 'src/components', entry.name, `${entry.name}.css`)))
+  .map(entry => entry.name)
+  .sort()
 
 const temp = []
 
@@ -403,6 +409,35 @@ async function stopServer(harness) {
   await new Promise(resolvePromise => harness.server.close(resolvePromise))
 }
 
+// Serves fixture pages at / and the installed package's dist/ under the non-root /ui/ mount, and
+// records every request's path and status.
+function startMountedServer(pagesRoot, packageDist) {
+  const requests = []
+  const server = createServer((request, response) => {
+    const { pathname } = new URL(request.url, 'http://127.0.0.1')
+    const inPackage = pathname.startsWith('/ui/')
+    const base = inPackage ? packageDist : pagesRoot
+    const relativePath = inPackage ? pathname.slice('/ui/'.length) : pathname.slice(1)
+    const candidate = join(base, relativePath === '' || relativePath.endsWith('/') ? `${relativePath}index.html` : relativePath)
+    const file = resolve(candidate).startsWith(resolve(base) + sep) && existsSync(candidate) ? candidate : null
+    requests.push({ path: pathname, status: file === null ? 404 : 200 })
+    if (file === null) {
+      response.writeHead(404)
+      response.end()
+      return
+    }
+    response.writeHead(200, { 'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream' })
+    response.end(readFileSync(file))
+  })
+  return new Promise(resolvePromise => {
+    server.listen(0, '127.0.0.1', () => resolvePromise({
+      server,
+      requests,
+      origin: `http://127.0.0.1:${server.address().port}`,
+    }))
+  })
+}
+
 // The installed package's JS modules the browser requested, by the family folder that served
 // them. The fixture's own page scripts are not the design system's modules.
 function servedFamilies(harness) {
@@ -467,7 +502,7 @@ test('packed-install: the packed entry carries the built package, stylesheet and
 test('packed-every-subpath: every public component subpath resolves and exposes its documented capability', { skip: SKIP }, () => {
   const manifest = JSON.parse(readFileSync(join(installed.dir, 'package.json'), 'utf8'))
   const subpaths = Object.keys(manifest.exports)
-    .filter(key => key.startsWith('./components/'))
+    .filter(key => /^\.\/components\/[^/]+$/.test(key))
     .map(key => key.slice('./components/'.length))
     .sort()
   assert.deepEqual(subpaths, Object.keys(COMPONENTS).sort(), 'package.json exports and the probe table differ')
@@ -631,6 +666,173 @@ test('packed-browser-consumer: the installed package drives every component fami
     await page.click('.y2-toast [aria-label="Close"]')
     await page.waitForSelector('.y2-toast', { state: 'detached' })
 
+    assert.deepEqual(errors, [], 'the page raised an error')
+  } finally {
+    await browser.close()
+    await stopServer(harness)
+  }
+})
+
+test('packed-css-subpaths: every CSS export resolves in the tarball and selective files style a page from /ui/', { skip: SKIP }, async () => {
+  const { packed } = installed
+  const manifest = JSON.parse(readFileSync(join(installed.dir, 'package.json'), 'utf8'))
+  const cssExports = Object.entries(manifest.exports).filter(([key]) => key.endsWith('.css'))
+  const expectedCssKeys = [
+    './styles.css',
+    './styles/foundations.css',
+    './styles/window-chrome.css',
+    ...CSS_FAMILIES.map(family => `./components/${family}/style.css`),
+  ].sort()
+  assert.deepEqual(
+    cssExports.map(([key]) => key).sort(),
+    expectedCssKeys,
+    'package.json exports and the CSS subpath set differ',
+  )
+
+  // Every CSS export key resolves to a packed, installed file.
+  for (const [key, target] of cssExports) {
+    assert.equal(typeof target, 'string', `${key} is not a string export target`)
+    const file = target.replace(/^\.\//, '')
+    assert.ok(file.startsWith('dist/'), `${key} target ${target} is outside dist/`)
+    assert.ok(packed.includes(file), `${key} target ${target} is not packed`)
+    assert.ok(existsSync(join(installed.dir, target)), `${key} target ${target} is not installed`)
+  }
+
+  // Every selective file is a minified stylesheet in the layer y2, without imports of shared or
+  // sibling CSS; the complete stylesheet stays outside this wrapping.
+  for (const [key, target] of cssExports.filter(([key]) => key !== './styles.css')) {
+    const css = readFileSync(join(installed.dir, target), 'utf8')
+    assert.ok(css.startsWith('@layer y2;'), `${key} does not start with @layer y2;`)
+    assert.match(css, /^@layer y2;@layer y2\{[\s\S]+\}$/, `${key} does not wrap its rules in @layer y2`)
+    assert.doesNotMatch(css, /@import\b/, `${key} carries an @import`)
+  }
+
+  // Foundations references the packaged fonts relative to dist/styles/, and every font resolves.
+  const foundationsTarget = manifest.exports['./styles/foundations.css']
+  const foundationsPath = join(installed.dir, foundationsTarget)
+  const foundations = readFileSync(foundationsPath, 'utf8')
+  const foundationFonts = [...foundations.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)]
+    .map(match => match[1])
+    .filter(url => !url.startsWith('data:'))
+  assert.ok(foundationFonts.length > 0, 'foundations references no font')
+  for (const url of foundationFonts) {
+    assert.ok(url.startsWith('../fonts/'), `foundations font ${url} is not relative to ../fonts/`)
+    assert.ok(existsSync(resolve(dirname(foundationsPath), url)), `foundations font ${url} does not resolve`)
+  }
+
+  const fixture = join(installed.fixture, 'css-mount')
+  mkdirSync(fixture, { recursive: true })
+  const pageMarkup = `
+  <main>
+    <button type="button" class="y2-button" id="save">Save</button>
+    <span class="y2-badge" data-y2-variant="accent" id="badge">New</span>
+    <section class="y2-chrome y2-window" id="window" aria-labelledby="window-title">
+      <div class="y2-chrome-titlebar" id="titlebar"><h2 class="y2-chrome-title" id="window-title">Copy</h2></div>
+      <div class="y2-window-body" id="window-body"><p>Copying 3 files...</p></div>
+    </section>
+  </main>`
+  const page = links => `<!doctype html>
+<html lang="en" data-palette="zine">
+<head>
+  <meta charset="utf-8">
+  <title>Packed CSS subpaths</title>
+  <link rel="icon" href="data:,">
+${links}
+</head>
+<body>${pageMarkup}</body>
+</html>
+`
+  const selectiveLinks = [
+    '/ui/styles/foundations.css',
+    '/ui/styles/window-chrome.css',
+    '/ui/components/button/style.css',
+    '/ui/components/badge/style.css',
+    '/ui/components/window/style.css',
+  ].map(href => `  <link rel="stylesheet" href="${href}">`).join('\n')
+  writeFileSync(join(fixture, 'selective.html'), page(selectiveLinks))
+  writeFileSync(join(fixture, 'complete.html'), page('  <link rel="stylesheet" href="/ui/styles.css">'))
+
+  const harness = await startMountedServer(fixture, join(installed.dir, 'dist'))
+  const browser = await playwright.chromium.launch()
+  try {
+    const selective = await browser.newPage()
+    const errors = []
+    selective.on('pageerror', error => errors.push(error.message))
+    const urls = []
+    selective.on('request', request => urls.push(request.url()))
+    await selective.goto(`${harness.origin}/selective.html`)
+    await selective.waitForFunction(
+      () => {
+        const loaded = family => [...document.fonts].some(face => face.family === family && face.status === 'loaded')
+        return document.fonts.status === 'loaded' && loaded('Space Mono') && loaded('IBM Plex Sans')
+      },
+      null,
+      { timeout: 5000 },
+    )
+
+    const styles = await selective.evaluate(() => {
+      const style = selector => getComputedStyle(document.querySelector(selector))
+      return {
+        buttonRadius: style('#save').borderRadius,
+        buttonShadow: style('#save').boxShadow,
+        buttonFont: style('#save').fontFamily,
+        badgeDisplay: style('#badge').display,
+        badgeBackground: style('#badge').backgroundColor,
+        chromeShadow: style('#window').boxShadow,
+        titlebarBackground: style('#titlebar').backgroundColor,
+        titleFont: style('#window-title').fontFamily,
+        windowOverflow: style('#window').overflow,
+        bodyPadding: style('#window-body').padding,
+      }
+    })
+    assert.equal(styles.buttonRadius, '4px', 'button.css did not apply')
+    assert.notEqual(styles.buttonShadow, 'none', 'button.css did not apply')
+    assert.match(styles.buttonFont, /Space Mono/, 'foundations did not apply the heading font')
+    assert.equal(styles.badgeDisplay, 'inline-flex', 'badge.css did not apply')
+    assert.equal(styles.badgeBackground, 'rgb(113, 90, 20)', 'foundations did not apply the zine palette')
+    assert.notEqual(styles.chromeShadow, 'none', 'window-chrome.css did not apply')
+    assert.equal(styles.titlebarBackground, 'rgb(132, 31, 48)', 'window-chrome.css or the zine palette did not apply')
+    assert.match(styles.titleFont, /Space Mono/, 'window-chrome.css did not apply the heading font')
+    assert.equal(styles.windowOverflow, 'hidden', 'window.css did not apply')
+    assert.equal(styles.bodyPadding, '16px', 'window.css did not apply')
+
+    assert.deepEqual(
+      harness.requests.filter(request => request.path.endsWith('.css')).map(request => request.path).sort(),
+      [
+        '/ui/components/badge/style.css',
+        '/ui/components/button/style.css',
+        '/ui/components/window/style.css',
+        '/ui/styles/foundations.css',
+        '/ui/styles/window-chrome.css',
+      ].sort(),
+      'the selective page loaded another stylesheet',
+    )
+    assert.ok(
+      harness.requests.some(request => request.path.startsWith('/ui/fonts/') && request.path.endsWith('.woff2') && request.status === 200),
+      'no font file was served from the local origin',
+    )
+    for (const request of harness.requests) assert.equal(request.status, 200, `${request.path} returned ${request.status}`)
+    for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+
+    // The complete stylesheet remains the one-import path.
+    const complete = await browser.newPage()
+    const completeUrls = []
+    complete.on('pageerror', error => errors.push(error.message))
+    complete.on('request', request => completeUrls.push(request.url()))
+    await complete.goto(`${harness.origin}/complete.html`)
+    await complete.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 5000 })
+    const completeStyles = await complete.evaluate(() => ({
+      buttonRadius: getComputedStyle(document.querySelector('#save')).borderRadius,
+      titlebarBackground: getComputedStyle(document.querySelector('#titlebar')).backgroundColor,
+    }))
+    assert.equal(completeStyles.buttonRadius, '4px', 'the complete stylesheet did not style the button')
+    assert.equal(completeStyles.titlebarBackground, 'rgb(132, 31, 48)', 'the complete stylesheet did not style the title bar')
+    assert.ok(
+      harness.requests.some(request => request.path === '/ui/styles.css' && request.status === 200),
+      'the complete stylesheet was not served',
+    )
+    for (const request of harness.requests) assert.equal(request.status, 200, `${request.path} returned ${request.status}`)
+    for (const url of completeUrls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
     assert.deepEqual(errors, [], 'the page raised an error')
   } finally {
     await browser.close()

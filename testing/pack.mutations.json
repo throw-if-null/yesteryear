@@ -32,6 +32,14 @@
         "UI_PACK": "1"
       }
     },
+    "packed-css-subpaths": {
+      "runner": "node",
+      "file": "testing/pack.test.mjs",
+      "name": "^packed-css-subpaths:",
+      "env": {
+        "UI_PACK": "1"
+      }
+    },
     "packed-react-production": {
       "runner": "node",
       "file": "testing/pack.test.mjs",
@@ -97,6 +105,46 @@
       "find": "\"./components/toolbar\": {",
       "replace": "\"./components/toolbar-renamed\": {",
       "test": "packed-every-subpath"
+    },
+    {
+      "id": "packed-css-export-key",
+      "criterion": "packed-css-subpaths",
+      "file": "package.json",
+      "find": "\"./components/badge/style.css\": \"./dist/components/badge/style.css\",",
+      "replace": "\"./components/badge/theme.css\": \"./dist/components/badge/style.css\",",
+      "test": "packed-css-subpaths"
+    },
+    {
+      "id": "packed-css-layer-wrapper",
+      "criterion": "packed-css-subpaths",
+      "file": "vite.styles.config.ts",
+      "find": "          item.source = `@layer y2;@layer y2{${source}}`",
+      "replace": "          item.source = source",
+      "test": "packed-css-subpaths"
+    },
+    {
+      "id": "packed-css-font-path",
+      "criterion": "packed-css-subpaths",
+      "file": "vite.styles.config.ts",
+      "find": "          const fontPath = posix.relative(posix.dirname(fileName), 'fonts')",
+      "replace": "          const fontPath = './fonts'",
+      "test": "packed-css-subpaths"
+    },
+    {
+      "id": "packed-css-family-style",
+      "criterion": "packed-css-subpaths",
+      "file": "src/components/button/button.css",
+      "find": "  border: var(--y2-border-width) solid var(--y2-color-border);\n  border-radius: var(--y2-radius-sm);\n  background-color: var(--y2-color-surface-raised);",
+      "replace": "  border: var(--y2-border-width) solid var(--y2-color-border);\n  border-radius: 0;\n  background-color: var(--y2-color-surface-raised);",
+      "test": "packed-css-subpaths"
+    },
+    {
+      "id": "packed-css-complete-stylesheet",
+      "criterion": "packed-css-subpaths",
+      "file": "src/styles.css",
+      "find": "@import \"./components/button/button.css\" layer(y2);\n",
+      "replace": "",
+      "test": "packed-css-subpaths"
     },
     {
       "id": "packed-browser-event-detail",

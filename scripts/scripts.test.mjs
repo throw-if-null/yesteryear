@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { checkArchitecture } from './architecture-check.mjs'
 import { applyEdit, classify, defaultConcurrency, entryFingerprint, entryKey, listFolder, loadManifest, nextManifest, parseList, partitionCached, runPool, saveManifest } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciJobCommands, JOBS, SETUP, STEPS } from './verify.mjs'
-import { BUDGETS, controllerSubpaths, formatKib, gzipSize, measure, moduleGraph, overBudget, regressionWarnings } from './measure.mjs'
+import { BUDGETS, controllerSubpaths, cssFamilySubpaths, formatKib, gzipSize, measure, moduleGraph, overBudget, regressionWarnings } from './measure.mjs'
 import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from './fallbacks.mjs'
 import { checkGate } from './gate.mjs'
@@ -164,10 +164,25 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'components', 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'positioning', 'positioning.js'), 'export const place = () => {}\n')
+    mkdirSync(join(dist, 'styles'), { recursive: true })
+    writeFileSync(join(dist, 'styles', 'foundations.css'), '@layer y2;@layer y2{}\n')
+    writeFileSync(join(dist, 'styles', 'window-chrome.css'), '@layer y2;@layer y2{}\n')
+    const exportsMap = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).exports
+    const cssFamilies = cssFamilySubpaths(exportsMap)
+    for (const family of cssFamilies) {
+      const target = exportsMap[`./components/${family}/style.css`].replace(/^\.\/dist\//, '')
+      mkdirSync(dirname(join(dist, target)), { recursive: true })
+      writeFileSync(join(dist, target), '@layer y2;@layer y2{}\n')
+    }
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
-    assert.deepEqual(measure(dist).rows.map(row => row.scenario), [
+    const displayName = family => family.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')
+    const report = measure(dist)
+    assert.deepEqual(report.rows.map(row => row.scenario), [
       'dist/styles.css (tokens, all palettes, all components)',
+      'dist/styles/foundations.css (tokens, palettes and fonts)',
+      'dist/styles/window-chrome.css (shared window chrome)',
+      ...cssFamilies.map(family => `dist/components/${family}/style.css (${displayName(family)} styles)`),
       'AlertDialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)',
       'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)',
       'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
@@ -182,13 +197,20 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
       'All 12 controllers, shared modules once',
     ])
-    const { fonts } = measure(dist)
+    assert.deepEqual(report.rows.map(row => row.id).slice(0, 3 + cssFamilies.length), [
+      'stylesheet', 'foundations', 'window-chrome', ...cssFamilies.map(family => `css:${family}`),
+    ])
+    assert.equal(report.rows[1].budget, BUDGETS.foundations)
+    assert.equal(report.rows[2].budget, BUDGETS.windowChrome)
+    assert.ok(cssFamilies.length > 0)
+    assert.ok(report.rows.slice(3, 3 + cssFamilies.length).every(row => row.budget === BUDGETS.familyCss))
+    const { fonts } = report
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
     // The combined row counts every shared module once: twelve graphs whose union is fifteen
     // modules (twelve controller entries, the lifecycle, ui-error, and the menu and select's
     // shared positioning).
-    assert.equal(measure(dist).rows[13].files.length, 15)
+    assert.equal(report.rows.at(-1).files.length, 15)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }
@@ -244,6 +266,7 @@ test('docs-controllers: every component subpath needs a matching page with a Con
     { page: 'Slider.mdx', text: 'no controller section\n' },
   ]
   assert.deepEqual(controllerGaps(['./components/toggle', './components/toggle-group'], pages), [])
+  assert.deepEqual(controllerGaps(['./components/toggle', './components/toggle/style.css'], pages), [])
   assert.deepEqual(controllerGaps(['./components/toggle', './components/slider', './components/toast'], pages), [
     { family: 'slider', error: 'its page Slider.mdx has no Controller section' },
     { family: 'toast', error: 'has no page' },
@@ -654,12 +677,31 @@ test('floor-report: the table names each engine, its floor build, version, featu
   assert.equal(FLOOR.chromium.standsFor, 'Chrome/Edge 130')
 })
 
-test('measure-discovery: the controller set is exactly the exports map\'s component subpaths', () => {
-  assert.deepEqual(
-    controllerSubpaths({ '.': {}, './styles.css': '', './package.json': '', './components/beta': {}, './components/alpha': {} }),
-    ['alpha', 'beta'],
-  )
+test('measure-discovery: the controller set is the exports map\'s JS family subpaths, not its CSS subpaths', () => {
+  const exportsMap = {
+    '.': {},
+    './styles.css': '',
+    './styles/foundations.css': '',
+    './package.json': '',
+    './components/beta': {},
+    './components/alpha': {},
+    './components/alpha/style.css': '',
+    './components/badge/style.css': '',
+  }
+  assert.deepEqual(controllerSubpaths(exportsMap), ['alpha', 'beta'])
+  assert.deepEqual(cssFamilySubpaths(exportsMap), ['alpha', 'badge'])
   assert.deepEqual(controllerSubpaths({ '.': {} }), [])
+  assert.deepEqual(cssFamilySubpaths({ '.': {}, './styles/foundations.css': '' }), [])
+})
+
+test('measure-css-budgets: the D-50 CSS budgets and the controller budgets are in force', () => {
+  assert.equal(BUDGETS.stylesheet, 16 * 1024)
+  assert.equal(BUDGETS.foundations, 3 * 1024)
+  assert.equal(BUDGETS.windowChrome, 1.5 * 1024)
+  assert.equal(BUDGETS.familyCss, 2 * 1024)
+  assert.equal(BUDGETS.simple, 2 * 1024)
+  assert.equal(BUDGETS.composite, 5 * 1024)
+  assert.equal(BUDGETS.combined, 20 * 1024)
 })
 
 test('measure-tier-required: a discovered controller without a declared tier fails loudly', () => {

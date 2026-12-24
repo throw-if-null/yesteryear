@@ -104,7 +104,16 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   (`invalid-argument`, `palette/not-an-object`, `palette/missing-token`, `palette/invalid-color`,
   `palette/unknown-token`, `palette/invalid-json`) for an incomplete palette, and leaves the element
   unchanged.
-- Importing the JS loads no CSS. Only the explicit `styles.css` import does.
+- Importing the JS loads no CSS. Only an explicit stylesheet import does: the complete `styles.css` or the selective files below.
+- Selective CSS: `@throw-if-null/yesteryear/styles/foundations.css` carries the tokens, derived and
+  semantic mappings, the palettes and the font faces; load it once before any family stylesheet.
+  `@throw-if-null/yesteryear/styles/window-chrome.css` carries the shared `y2-chrome`, title bar,
+  overlay and backdrop rules; load it when the markup uses `y2-chrome`, `y2-chrome-titlebar` or
+  `y2-chrome-title`. Each `@throw-if-null/yesteryear/components/<family>/style.css` carries one
+  family's rules only. Selective files are standalone, reference the packaged fonts relatively as
+  `../fonts/<file>` and work from any non-root mount
+  ([D-50](docs/decisions/D-50-per-family-css-subpath-exports-and-budgets.md)). A new family adds its
+  own `./components/<family>/style.css` export.
 - Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
   (`examples/htmx/`) and a React Strict Mode integration (`examples/react/`), each with its own
   adapter and README. `npm run build`, then `npm run test:native`, runs their tests.
@@ -121,6 +130,19 @@ v4, put this first in the main stylesheet so that utility classes override compo
 @layer theme, base, y2, components, utilities;
 @import "tailwindcss";
 @import "@throw-if-null/yesteryear/styles.css";
+```
+
+The same order applies to selective imports: declare `y2` before the layer that should win, then
+import foundations before any family stylesheet. Every selective file starts with `@layer y2;` and
+wraps its rules in `@layer y2 { … }`. The complete `./styles.css` remains the one-import path and
+needs no selective setup.
+
+```css
+@layer theme, base, y2, components, utilities;
+@import "tailwindcss";
+@import "@throw-if-null/yesteryear/styles/foundations.css";
+@import "@throw-if-null/yesteryear/styles/window-chrome.css";
+@import "@throw-if-null/yesteryear/components/button/style.css";
 ```
 
 ## Tokens and themes
@@ -165,8 +187,10 @@ exports to this markup.
 
 ## Contract
 
-- The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/yesteryear/styles.css`,
-  the semantic token names, and the `data-palette` values. The documented
+- The public API is the exports of `src/index.ts`, the `./components/<family>` JavaScript subpaths,
+  the selective CSS exports (`@throw-if-null/yesteryear/styles.css`, `./styles/foundations.css`,
+  `./styles/window-chrome.css` and `./components/<family>/style.css`), the semantic token names, and
+  the `data-palette` values. The documented
   `y2-*` classes, configuration attributes and custom properties — the ones each component page's
   Classes and attributes table lists — are public too: changing one afterwards is a deliberate
   contract revision, with a changeset and a migration note. Undocumented classes, internal custom
@@ -190,7 +214,7 @@ npm run storybook                 # the Storybook, http://localhost:6007
 npm test                          # every story as a browser test, with accessibility checks
 npm run lint
 npm run typecheck
-npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/
+npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/styles/, dist/components/*/style.css, dist/fonts/
 npm run test:native               # the native tests of the built package; run the build first
 npm run test:pack                 # the packed package: a clean fixture installs the npm pack tarball and drives it
                                   # in a browser, probes every subpath and builds React in production; run the build first
@@ -207,7 +231,7 @@ npm run test:mutations -- <component> --concurrency 4  # entries at once (defaul
 npm run test:mutations -- <component> --manifest <path> # another manifest file than .cache/mutations.json
 npm run test:scripts              # the tests of scripts/
 npm run arch-check                # the architecture rules ESLint cannot express: import layering, index entries and CSS token discipline
-npm run measure                   # the gzip -9 payload of the built package against the D-43, D-36 and D-35 budgets; run the build first
+npm run measure                   # the gzip -9 payload of the built package against the D-50, D-43 and D-36 budgets; run the build first
 npm run measure -- --check        # the same, failing when a scenario is over its budget (CI runs this)
 npm run measure -- --update       # records the current numbers as the approved baseline of D-10's warning
 ```
@@ -215,12 +239,14 @@ npm run measure -- --update       # records the current numbers as the approved 
 The payload numbers are a conservative sum of **separately gzipped modules**: each module is
 compressed alone and the sizes are added, so the figure overstates a real network payload, which
 compresses one response much better. The combined figure counts each shared module once. A
-controller's graph includes the crosscuts it imports. `--check` enforces the hard ceilings (a
-simple controller 2 KB, a composite or popup one 5 KB, the combined set 20 KB, the stylesheet
-6.5 KB); beside it, the command compares each graph with the approved baseline in
-`scripts/measure-baseline.json` and warns, without failing, when a graph grew by more than both
-5 % and 0.5 KB (D-10). A new controller is discovered from the package's `./components/*` exports;
-its tier is declared in `scripts/measure.mjs`, and measurement fails until it is.
+controller's graph includes the crosscuts it imports. `--check` enforces the hard ceilings of D-50,
+D-43 and D-36: the complete stylesheet 16 KB, foundations 3 KB, window chrome 1.5 KB and each
+family stylesheet 2 KB, a simple controller 2 KB, a composite or popup one 5 KB, and the combined
+set 20 KB. Beside it, the command compares every row with the approved baseline in
+`scripts/measure-baseline.json` and warns, without failing, when a row grew by more than both
+5 % and 0.5 KB (D-10). A new controller is discovered from the package's `./components/*`
+JavaScript exports; its tier is declared in `scripts/measure.mjs`, and measurement fails until it
+is. A family stylesheet is discovered from its `./components/<family>/style.css` export.
 
 - [`docs/maintenance.md`](docs/maintenance.md): the legacy 0.7 line, and the browser and dependency
   review cadence.

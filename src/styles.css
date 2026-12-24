@@ -14,6 +14,7 @@
 @import "./components/badge/badge.css" layer(y2);
 @import "./components/button/button.css" layer(y2);
 @import "./components/code-block/code-block.css" layer(y2);
+@import "./components/cover-image/cover-image.css" layer(y2);
 @import "./components/dialog/dialog.css" layer(y2);
 @import "./components/docked-panel/docked-panel.css" layer(y2);
 @import "./components/dropdown-menu/dropdown-menu.css" layer(y2);

@@ -1,7 +1,7 @@
 {
   "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
   "rows": {
-    "stylesheet": 6560,
+    "stylesheet": 6645,
     "foundations": 1843,
     "window-chrome": 468,
     "css:alert-dialog": 461,
@@ -9,6 +9,7 @@
     "css:badge": 295,
     "css:button": 752,
     "css:code-block": 600,
+    "css:cover-image": 277,
     "css:dialog": 539,
     "css:docked-panel": 437,
     "css:dropdown-menu": 689,

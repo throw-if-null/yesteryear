@@ -1,0 +1,270 @@
+import type { Meta, StoryObj } from '@storybook/html-vite'
+import { expect } from 'storybook/test'
+import { retroPalettes } from '../../../index.js'
+
+const themes = retroPalettes.map(palette => ({ theme: 'retro', palette }))
+
+function resolve(element: HTMLElement, property: string, value: string): string {
+  const probe = document.createElement('span')
+  probe.style.setProperty(property, value)
+  element.after(probe)
+  const resolved = getComputedStyle(probe).getPropertyValue(property)
+  probe.remove()
+  return resolved
+}
+
+async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, theme: string) => Promise<void>) {
+  for (const attributes of themes) {
+    const scope = document.createElement('div')
+    Object.assign(scope.dataset, attributes)
+    scope.innerHTML = element.outerHTML
+    element.after(scope)
+    try {
+      await check(scope.firstElementChild as HTMLElement, Object.values(attributes).join(' '))
+    } finally {
+      scope.remove()
+    }
+  }
+}
+
+const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
+const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
+const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#ccc"/></svg>')
+
+const meta = {
+  title: 'Components/CoverImage',
+} satisfies Meta
+
+export default meta
+type Story = StoryObj
+
+export const Hero: Story = {
+  render: () => `
+    <figure class="y2-cover-image">
+      <img src="${SVG}" alt="A grey rectangle">
+    </figure>
+    <figure class="y2-cover-image" data-y2-variant="hero">
+      <img src="${SVG}" alt="A grey rectangle">
+    </figure>`,
+  play: async ({ canvasElement, step }) => {
+    const figures = Array.from(canvasElement.querySelectorAll('.y2-cover-image')) as HTMLElement[]
+    await step('bare and explicit hero compute identically', async () => {
+      const a = getComputedStyle(figures[0])
+      const b = getComputedStyle(figures[1])
+      await expect(a.aspectRatio).toBe(b.aspectRatio)
+    })
+    await step('hero aspect ratio', async () => {
+      const s = getComputedStyle(figures[0])
+      await expect(s.aspectRatio).toBe('21 / 9')
+    })
+    await step('img covers', async () => {
+      const img = figures[0].querySelector('img') as HTMLElement
+      const s = getComputedStyle(img)
+      await expect(s.display).toBe('block')
+      await expect(s.height).toBe(getComputedStyle(figures[0]).height)
+      await expect(s.objectFit).toBe('cover')
+    })
+    await step('img block size fill', async () => {
+      let value = ''
+      const collect = (rs: CSSRuleList) => {
+        for (const r of Array.from(rs)) {
+          if (r instanceof CSSStyleRule && r.selectorText === '.y2-cover-image img') {
+            value = r.style.getPropertyValue('block-size')
+          }
+          if ((r as CSSGroupingRule).cssRules) collect((r as CSSGroupingRule).cssRules)
+        }
+      }
+      for (const sheet of Array.from(document.styleSheets)) {
+        try { collect(sheet.cssRules) } catch { /* cross-origin */ }
+      }
+      await expect(value).toBe('100%')
+    })
+    await step('root margins reset', async () => {
+      const s = getComputedStyle(figures[0])
+      await expect(s.marginTop).toBe('0px')
+      await expect(s.marginBottom).toBe('0px')
+      await expect(s.marginLeft).toBe('0px')
+      await expect(s.marginRight).toBe('0px')
+    })
+  },
+}
+
+export const HeroWithCaptionAndCredit: Story = {
+  render: () => `
+    <figure class="y2-cover-image">
+      <img src="${SVG}" alt="A grey rectangle">
+      <figcaption class="y2-cover-image-caption">
+        Optional caption
+        <span class="y2-cover-image-credit">Photo: roach</span>
+      </figcaption>
+    </figure>`,
+  play: async ({ canvasElement, step }) => {
+    const figure = canvasElement.querySelector('.y2-cover-image') as HTMLElement
+    const caption = figure.querySelector('.y2-cover-image-caption') as HTMLElement
+    const credit = figure.querySelector('.y2-cover-image-credit') as HTMLElement
+    await step('caption styles', async () => {
+      const s = getComputedStyle(caption)
+      await expect(s.marginTop).toBe('8px')
+      await expect(s.fontSize).toBe('14px')
+      await expect(s.color).not.toBe('')
+    })
+    await step('credit styles', async () => {
+      const s = getComputedStyle(credit)
+      await expect(s.display).toBe('block')
+      await expect(s.marginTop).toBe('4px')
+      await expect(s.fontSize).toBe('12px')
+    })
+  },
+}
+
+export const Thumbnail: Story = {
+  render: () => `
+    <div style="width: 320px" id="wrap">
+      <figure class="y2-cover-image" data-y2-variant="thumbnail">
+        <img src="${SVG}" alt="A grey rectangle">
+      </figure>
+    </div>`,
+  play: async ({ canvasElement, step }) => {
+    const wrap = canvasElement.querySelector('#wrap') as HTMLElement
+    const figure = wrap.querySelector('.y2-cover-image') as HTMLElement
+    await step('thumbnail aspect ratio', async () => {
+      const s = getComputedStyle(figure)
+      await expect(s.aspectRatio).toBe('16 / 9')
+    })
+    await step('no overflow', async () => {
+      await expect(wrap.scrollWidth).toBeLessThanOrEqual(wrap.clientWidth)
+    })
+  },
+}
+
+export const PictureAndSrcset: Story = {
+  render: () => `
+    <figure class="y2-cover-image">
+      <picture>
+        <source srcset="${SVG_B64} 1x, ${SVG_B64} 2x" sizes="100vw">
+        <img src="${SVG}" alt="A grey rectangle">
+      </picture>
+    </figure>`,
+  play: async ({ canvasElement, step }) => {
+    const figure = canvasElement.querySelector('.y2-cover-image') as HTMLElement
+    const picture = figure.querySelector('picture') as HTMLElement
+    const img = picture.querySelector('img') as HTMLElement
+    await step('picture behaves', async () => {
+      const s = getComputedStyle(picture)
+      await expect(s.display).toBe('block')
+      await expect(parseFloat(s.width)).toBeCloseTo(parseFloat(getComputedStyle(figure).width), 1)
+    })
+    await step('img covers through picture', async () => {
+      const s = getComputedStyle(img)
+      await expect(s.display).toBe('block')
+      await expect(s.height).toBe(getComputedStyle(picture).height)
+      await expect(s.objectFit).toBe('cover')
+    })
+    await step('aspect ratio', async () => {
+      const s = getComputedStyle(figure)
+      await expect(s.aspectRatio).toBe('21 / 9')
+    })
+  },
+}
+
+export const FocalPoint: Story = {
+  render: () => `
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
+      <figure class="y2-cover-image" style="aspect-ratio: 1; --y2-cover-image-focal-point: 25% 75%">
+        <img src="${SVG}" alt="A grey rectangle">
+      </figure>
+      <figure class="y2-cover-image" style="aspect-ratio: 1; --y2-cover-image-focal-point: 75% 25%">
+        <img src="${SVG}" alt="A grey rectangle">
+      </figure>
+      <figure class="y2-cover-image" style="aspect-ratio: 1">
+        <img src="${SVG}" alt="A grey rectangle">
+      </figure>
+    </div>`,
+  play: async ({ canvasElement, step }) => {
+    const figures = Array.from(canvasElement.querySelectorAll('.y2-cover-image')) as HTMLElement[]
+    const imgs = figures.map(f => f.querySelector('img') as HTMLElement)
+    await step('first focal point', async () => {
+      await expect(getComputedStyle(imgs[0]).objectPosition).toBe('25% 75%')
+    })
+    await step('second focal point', async () => {
+      await expect(getComputedStyle(imgs[1]).objectPosition).toBe('75% 25%')
+    })
+    await step('default focal point', async () => {
+      await expect(getComputedStyle(imgs[2]).objectPosition).toBe('50% 50%')
+    })
+  },
+}
+
+export const CustomRatio: Story = {
+  render: () => `
+    <figure class="y2-cover-image" style="--y2-cover-image-ratio: 3 / 1">
+      <img src="${SVG}" alt="A grey rectangle">
+    </figure>
+    <figure class="y2-cover-image" data-y2-variant="thumbnail" style="--y2-cover-image-ratio: 9 / 16">
+      <img src="${SVG}" alt="A grey rectangle">
+    </figure>`,
+  play: async ({ canvasElement, step }) => {
+    const figures = Array.from(canvasElement.querySelectorAll('.y2-cover-image')) as HTMLElement[]
+    await step('hero custom ratio', async () => {
+      await expect(getComputedStyle(figures[0]).aspectRatio).toBe('3 / 1')
+    })
+    await step('thumbnail custom ratio', async () => {
+      await expect(getComputedStyle(figures[1]).aspectRatio).toBe('9 / 16')
+    })
+  },
+}
+
+export const NarrowAndWide: Story = {
+  render: () => `
+    <div style="width: 320px" id="narrow">
+      <figure class="y2-cover-image">
+        <img src="${WIDE}" alt="A wide grey rectangle">
+      </figure>
+    </div>
+    <div style="width: 960px" id="wide">
+      <figure class="y2-cover-image">
+        <img src="${WIDE}" alt="A wide grey rectangle">
+      </figure>
+    </div>`,
+  play: async ({ canvasElement, step }) => {
+    const narrow = canvasElement.querySelector('#narrow') as HTMLElement
+    const wide = canvasElement.querySelector('#wide') as HTMLElement
+    await step('no overflow narrow', async () => {
+      await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth)
+    })
+    await step('no overflow wide', async () => {
+      await expect(wide.scrollWidth).toBeLessThanOrEqual(wide.clientWidth)
+    })
+    await step('aspect ratio holds narrow', async () => {
+      const figure = narrow.querySelector('.y2-cover-image') as HTMLElement
+      const rect = figure.getBoundingClientRect()
+      await expect(Math.abs(rect.width / rect.height - 21 / 9)).toBeLessThan(0.05)
+    })
+    await step('aspect ratio holds wide', async () => {
+      const figure = wide.querySelector('.y2-cover-image') as HTMLElement
+      const rect = figure.getBoundingClientRect()
+      await expect(Math.abs(rect.width / rect.height - 21 / 9)).toBeLessThan(0.05)
+    })
+  },
+}
+
+export const EachPalette: Story = {
+  render: () => `
+    <figure class="y2-cover-image">
+      <img src="${SVG}" alt="A grey rectangle">
+      <figcaption class="y2-cover-image-caption">
+        Optional caption
+        <span class="y2-cover-image-credit">Photo: roach</span>
+      </figcaption>
+    </figure>`,
+  play: async ({ canvasElement, step }) => {
+    const figure = canvasElement.querySelector('.y2-cover-image') as HTMLElement
+    const caption = figure.querySelector('.y2-cover-image-caption') as HTMLElement
+    await step('caption color in each theme', async () => {
+      await inEachTheme(caption, async (copy, theme) => {
+        const s = getComputedStyle(copy)
+        await expect(s.color, theme).toBe(resolve(copy, 'color', 'var(--y2-color-text-muted)'))
+      })
+    })
+  },
+}

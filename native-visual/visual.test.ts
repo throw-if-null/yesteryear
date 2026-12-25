@@ -75,6 +75,17 @@ async function settleAnimations() {
     .filter(animation => animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime))
     .filter(animation => (animation as CSSAnimation).animationName !== 'y2-__toast-timeout')
   await Promise.all(running.map(animation => animation.finished.catch(() => {})))
+  // Animations with no end (a Spinner's rotation, an indeterminate Progress's stripe) are left
+  // running by the wait above; a live capture would catch them at a random phase, so a baseline
+  // would never match. Paused and rewound to their authored first frame, every capture is the
+  // same frame, and only the stories that run such animations are affected.
+  document
+    .getAnimations()
+    .filter(animation => animation.playState === 'running' && !Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    .forEach(animation => {
+      animation.pause()
+      animation.currentTime = 0
+    })
 }
 
 describe.skipIf(!inject('nativeVisualEnabled'))('native stories look as in their baselines', () => {

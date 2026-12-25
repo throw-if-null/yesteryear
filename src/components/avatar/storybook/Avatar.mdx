@@ -1,0 +1,85 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as AvatarStories from './Avatar.stories'
+
+<Meta of={AvatarStories} />
+
+# Avatar
+
+The `y2-avatar` family styles a `<span>` as an avatar: a framed square holding either a covering image or initials. Avatar has no controller and is CSS-only.
+
+## Markup
+
+Image avatar (the user's name is elsewhere, so the image is decorative):
+
+```html
+<span class="y2-avatar" data-y2-size="md">
+  <img class="y2-avatar-image" src="…" alt="">
+</span>
+<span>Mirza Merdovic</span>
+```
+
+Informative image avatar (the avatar stands alone):
+
+```html
+<span class="y2-avatar" data-y2-size="md">
+  <img class="y2-avatar-image" src="…" alt="Mirza Merdovic">
+</span>
+```
+
+Initials avatar beside text (the initials are decorative):
+
+```html
+<span class="y2-avatar" data-y2-size="md">
+  <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+</span>
+<span>Mirza Merdovic</span>
+```
+
+Standalone informative initials avatar:
+
+```html
+<span class="y2-avatar" data-y2-size="md" role="img" aria-label="Mirza Merdovic">
+  <span class="y2-avatar-fallback">MM</span>
+</span>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-avatar`</td><td>`<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-avatar-image`</td><td>`<img>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-avatar-fallback`</td><td>`<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>`.y2-avatar`</td><td>`sm`, `md`, `lg`</td><td>`md`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `sm` is `1.5rem` (`24px`), `md` is `2rem` (`32px`, the default), `lg` is `3rem` (`48px`).
+- The fallback font scales with the frame: `sm` uses `--y2-font-size-xs`, `md` uses `--y2-font-size-sm`, `lg` uses `--y2-font-size-md`.
+- The image fills the frame with `object-fit: cover` and does not distort.
+- Initials are two characters, at most three; longer strings are clipped by the wrapper's `overflow: hidden`.
+- The fallback paints on the enforced `accent` / `accent-text` pair.
+
+## Accessible name and keyboard
+
+The avatar has no role of its own and no keyboard interaction. The accessible name is established by context:
+
+- When the user's name is adjacent text (byline, user menu row), the image is decorative (`alt=""`) and the fallback initials carry `aria-hidden="true"`; the adjacent text names the user.
+- When the avatar stands alone, it is informative: the `<img>`'s `alt` names the user, or the wrapper carries `role="img"` with an `aria-label` (the Icon page's standalone pattern). Plain initials are never relied on as an accessible name.
+
+Avatar adds no focus stops and no ARIA roles of its own.
+
+## Without JavaScript
+
+Avatar works without JavaScript (CSS-only).
+
+## Browser caveats
+
+None beyond the D-02 floor: plain CSS, `object-fit` and logical properties.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no avatar family. Consumers replace their own avatar CSS with the `y2-avatar` family. The 0.7 prop `size` becomes `data-y2-size`.

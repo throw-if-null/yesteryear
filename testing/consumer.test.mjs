@@ -32,6 +32,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-scroll-area',
   '.y2-separator',
   '.y2-slider',
+  '.y2-spinner',
   '.y2-text',
   '.y2-textarea',
   '.y2-window',
@@ -246,6 +247,21 @@ for (const engine of ENGINES) {
         const checkedShot = await page.locator('.y2-checkbox-input').nth(1).screenshot()
         assert.ok(!uncheckedShot.equals(checkedShot), 'checked and unchecked checkboxes are indistinguishable under forced colors')
 
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('spinner-reduced-motion: the spinner stops spinning when the user asks', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        const page = await context.newPage()
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        const animationName = await page.evaluate(() => getComputedStyle(document.querySelector('.y2-spinner')).animationName)
+        assert.equal(animationName, 'none', 'the spinner still spins under prefers-reduced-motion: reduce')
         await context.close()
       } finally {
         await stopServer(harness)

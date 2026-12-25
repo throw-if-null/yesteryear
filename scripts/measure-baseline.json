@@ -1,7 +1,7 @@
 {
   "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
   "rows": {
-    "stylesheet": 7622,
+    "stylesheet": 7535,
     "foundations": 1843,
     "window-chrome": 468,
     "css:alert": 419,
@@ -22,13 +22,13 @@
     "css:input": 472,
     "css:label": 165,
     "css:overline": 176,
-    "css:progress": 432,
     "css:radio-group": 572,
     "css:scroll-area": 191,
     "css:select": 953,
     "css:separator": 187,
     "css:sheet": 632,
     "css:slider": 532,
+    "css:spinner": 265,
     "css:text": 171,
     "css:textarea": 331,
     "css:toast": 694,

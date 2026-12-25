@@ -33,10 +33,10 @@
       "file": "testing/consumer.test.mjs",
       "name": "^forced-colors-reflow"
     },
-    "reduced-motion": {
+    "spinner-reduced-motion": {
       "runner": "node",
       "file": "testing/consumer.test.mjs",
-      "name": "^reduced-motion: animations stop when the user asks"
+      "name": "^spinner-reduced-motion"
     },
     "controller-page-toggle": {
       "runner": "node",
@@ -61,6 +61,11 @@
       "file": "src/components/toolbar/test/toolbar-consumer.test.mjs",
       "name": "^no-js toolbar.html:",
       "matches": 1
+    },
+    "reduced-motion": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^reduced-motion: animations stop when the user asks"
     }
   },
   "mutations": [
@@ -305,10 +310,26 @@
       "test": "css-only-page"
     },
     {
+      "id": "css-only-spinner",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading…</span>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "spinner-reduced-motion-removed",
+      "criterion": "spinner-reduced-motion",
+      "file": "src/components/spinner/spinner.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-spinner {\n    animation: none;\n  }\n}",
+      "replace": "",
+      "test": "spinner-reduced-motion"
+    },
+    {
       "id": "css-only-progress",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading\u2026</p>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading…</p>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },

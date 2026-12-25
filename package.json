@@ -96,6 +96,7 @@
     "./components/separator/style.css": "./dist/components/separator/style.css",
     "./components/sheet/style.css": "./dist/components/sheet/style.css",
     "./components/slider/style.css": "./dist/components/slider/style.css",
+    "./components/spinner/style.css": "./dist/components/spinner/style.css",
     "./components/text/style.css": "./dist/components/text/style.css",
     "./components/textarea/style.css": "./dist/components/textarea/style.css",
     "./components/toast/style.css": "./dist/components/toast/style.css",

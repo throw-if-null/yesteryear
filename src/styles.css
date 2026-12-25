@@ -34,6 +34,7 @@
 @import "./components/separator/separator.css" layer(y2);
 @import "./components/sheet/sheet.css" layer(y2);
 @import "./components/slider/slider.css" layer(y2);
+@import "./components/spinner/spinner.css" layer(y2);
 @import "./components/text/text.css" layer(y2);
 @import "./components/textarea/textarea.css" layer(y2);
 @import "./components/toggle/toggle.css" layer(y2);

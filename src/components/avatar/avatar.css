@@ -1,0 +1,59 @@
+/* The avatar family is CSS-only: a framed square holding either a covering image or initials that
+   paint on the enforced accent pair. No controller, no status indicator. In forced colors the
+   fallback's background and text force to system colors and the initials remain readable, and the
+   border forces too — nothing becomes indistinguishable, so no forced-colors block is needed. */
+.y2-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  overflow: hidden;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--y2-radius-sm);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  background-color: var(--y2-color-surface-raised);
+}
+
+.y2-avatar[data-y2-size="sm"] {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.y2-avatar[data-y2-size="lg"] {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.y2-avatar-image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.y2-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  inline-size: 100%;
+  block-size: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--y2-color-accent-text);
+  background-color: var(--y2-color-accent);
+  font-family: var(--y2-font-heading);
+  font-weight: var(--y2-font-weight-bold);
+  font-size: var(--y2-font-size-sm);
+  line-height: 1;
+}
+
+.y2-avatar[data-y2-size="sm"] .y2-avatar-fallback {
+  font-size: var(--y2-font-size-xs);
+}
+
+.y2-avatar[data-y2-size="lg"] .y2-avatar-fallback {
+  font-size: var(--y2-font-size-md);
+}

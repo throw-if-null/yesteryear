@@ -25,15 +25,10 @@
       "file": "src/components/progress/storybook/Progress.stories.ts",
       "name": "Each Palette"
     },
-    "css-fill-color": {
+    "engine-fills": {
       "runner": "node",
       "file": "src/components/progress/test/progress.test.mjs",
-      "name": "^progress css: the fill resolves to the accent token"
-    },
-    "css-bar-neutralization": {
-      "runner": "node",
-      "file": "src/components/progress/test/progress.test.mjs",
-      "name": "^progress css: the webkit progress bar is neutralized"
+      "name": "^engine-fills:"
     }
   },
   "mutations": [
@@ -71,27 +66,27 @@
     },
     {
       "id": "progress-webkit-fill-color",
-      "criterion": "css-fill-color",
+      "criterion": "engine-fills",
       "file": "src/components/progress/progress.css",
       "find": "    background-color: var(--y2-color-accent);",
       "replace": "    background-color: var(--y2-color-track);",
-      "test": "css-fill-color"
+      "test": "engine-fills"
     },
     {
       "id": "progress-firefox-fill-color",
-      "criterion": "css-fill-color",
+      "criterion": "engine-fills",
       "file": "src/components/progress/progress.css",
       "find": "    background-color: var(--y2-color-accent);",
       "replace": "    background-color: transparent;",
-      "test": "css-fill-color"
+      "test": "engine-fills"
     },
     {
       "id": "progress-webkit-bar-neutralization",
-      "criterion": "css-bar-neutralization",
+      "criterion": "engine-fills",
       "file": "src/components/progress/progress.css",
       "find": "  .y2-progress::-webkit-progress-bar {\n    background-color: transparent;\n    border-radius: inherit;\n  }",
       "replace": "  .y2-progress::-webkit-progress-bar {\n    background-color: var(--y2-color-track);\n    border-radius: inherit;\n  }",
-      "test": "css-bar-neutralization"
+      "test": "engine-fills"
     },
     {
       "id": "progress-indeterminate-animation",

@@ -143,6 +143,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     mkdirSync(join(dist, 'components', 'select'), { recursive: true })
     mkdirSync(join(dist, 'components', 'sheet'), { recursive: true })
     mkdirSync(join(dist, 'components', 'slider'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'tag-input'), { recursive: true })
     mkdirSync(join(dist, 'components', 'tooltip'), { recursive: true })
     mkdirSync(join(dist, 'components', 'toolbar'), { recursive: true })
     mkdirSync(join(dist, 'components', 'docked-panel'), { recursive: true })
@@ -163,6 +164,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'components', 'select', 'select.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'slider', 'slider.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'tag-input', 'tag-input.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
     writeFileSync(join(dist, 'components', 'tooltip', 'tooltip.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
@@ -194,12 +196,13 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'Select graph (select.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
       'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)',
       'Slider graph (slider.js, controller-lifecycle.js, yesteryear-error.js)',
+      'TagInput graph (tag-input.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)',
       'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
       'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'All 13 controllers, shared modules once',
+      'All 14 controllers, shared modules once',
     ])
     assert.deepEqual(report.rows.map(row => row.id).slice(0, 3 + cssFamilies.length), [
       'stylesheet', 'foundations', 'window-chrome', ...cssFamilies.map(family => `css:${family}`),
@@ -211,10 +214,10 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     const { fonts } = report
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
-    // The combined row counts every shared module once: thirteen graphs whose union is sixteen
-    // modules (thirteen controller entries, the lifecycle, ui-error, and the menu and select's
+    // The combined row counts every shared module once: fourteen graphs whose union is seventeen
+    // modules (fourteen controller entries, the lifecycle, ui-error, and the menu and select's
     // shared positioning).
-    assert.equal(report.rows.at(-1).files.length, 16)
+    assert.equal(report.rows.at(-1).files.length, 17)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }
@@ -705,7 +708,7 @@ test('measure-css-budgets: the D-50 CSS budgets and the controller budgets are i
   assert.equal(BUDGETS.familyCss, 2 * 1024)
   assert.equal(BUDGETS.simple, 2 * 1024)
   assert.equal(BUDGETS.composite, 5 * 1024)
-  assert.equal(BUDGETS.combined, 20 * 1024)
+  assert.equal(BUDGETS.combined, 24 * 1024)
 })
 
 test('measure-tier-required: a discovered controller without a declared tier fails loudly', () => {

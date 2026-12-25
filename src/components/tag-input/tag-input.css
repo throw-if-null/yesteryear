@@ -1,0 +1,64 @@
+.y2-tag-input {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--y2-space-1);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-sunken);
+  box-shadow: var(--y2-shadow-sm);
+}
+
+.y2-tag-input:focus-within {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 1px;
+}
+
+.y2-tag-input-entry {
+  flex: 1;
+  min-inline-size: 8rem;
+  border: 0;
+  background: none;
+  height: auto;
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text);
+}
+
+.y2-tag-input-entry:focus-visible {
+  outline: none;
+}
+
+.y2-tag-input-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--y2-space-1);
+  padding: 0 var(--y2-space-1) 0 var(--y2-space-2);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-raised);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-xs);
+  line-height: 1;
+}
+
+.y2-tag-input-remove {
+  display: inline-flex;
+  padding: var(--y2-space-1);
+  border: 0;
+  background: none;
+  color: var(--y2-color-text-muted);
+  cursor: pointer;
+  border-radius: var(--y2-radius-sm);
+}
+
+.y2-tag-input-remove:hover {
+  color: var(--y2-color-text);
+}
+
+.y2-tag-input-remove:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 1px;
+}

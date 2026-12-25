@@ -48,6 +48,10 @@
       "types": "./dist/components/slider/slider.d.ts",
       "import": "./dist/components/slider/slider.js"
     },
+    "./components/tag-input": {
+      "types": "./dist/components/tag-input/tag-input.d.ts",
+      "import": "./dist/components/tag-input/tag-input.js"
+    },
     "./components/toast": {
       "types": "./dist/components/toast/toast.d.ts",
       "import": "./dist/components/toast/toast.js"
@@ -97,6 +101,7 @@
     "./components/sheet/style.css": "./dist/components/sheet/style.css",
     "./components/slider/style.css": "./dist/components/slider/style.css",
     "./components/spinner/style.css": "./dist/components/spinner/style.css",
+    "./components/tag-input/style.css": "./dist/components/tag-input/style.css",
     "./components/text/style.css": "./dist/components/text/style.css",
     "./components/textarea/style.css": "./dist/components/textarea/style.css",
     "./components/toast/style.css": "./dist/components/toast/style.css",

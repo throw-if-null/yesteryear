@@ -1,0 +1,324 @@
+{
+  "tests": {
+    "initial-chips": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^initial chips"
+    },
+    "typed-add": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^typed add"
+    },
+    "backspace": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^Backspace on empty"
+    },
+    "remove-focus": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^remove button removes chip"
+    },
+    "remove-keyboard": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^remove button works by keyboard"
+    },
+    "duplicates-max": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^duplicates are blocked"
+    },
+    "formdata": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^FormData carries"
+    },
+    "programmatic": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^programmatic addTag"
+    },
+    "programmatic-max": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^programmatic max"
+    },
+    "validation": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^validation raises"
+    },
+    "destroy": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^destroy is idempotent"
+    },
+    "event-user-only": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^event fires only"
+    },
+    "comma-split": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^comma in typed"
+    },
+    "css-contract": {
+      "runner": "node",
+      "file": "src/components/tag-input/test/tag-input.test.mjs",
+      "name": "^chip and remove-button"
+    }
+  },
+  "mutations": [
+    {
+      "id": "tag-input-parse-trim",
+      "criterion": "initial-chips",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    const trimmed = part.trim()",
+      "replace": "    const trimmed = part",
+      "test": "initial-chips"
+    },
+    {
+      "id": "tag-input-parse-dedup",
+      "criterion": "initial-chips",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    if (seen.has(trimmed)) continue",
+      "replace": "    /* if (seen.has(trimmed)) continue */",
+      "test": "initial-chips"
+    },
+    {
+      "id": "tag-input-commit-clear",
+      "criterion": "typed-add",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    ;(entry as HTMLInputElement).value = ''",
+      "replace": "    /* cleared */",
+      "test": "typed-add"
+    },
+    {
+      "id": "tag-input-commit-dedup",
+      "criterion": "duplicates-max",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (seen.has(part)) continue",
+      "replace": "      /* if (seen.has(part)) continue */",
+      "test": "duplicates-max"
+    },
+    {
+      "id": "tag-input-commit-max-keep-text",
+      "criterion": "duplicates-max",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    if (toAdd.length === 0) {",
+      "replace": "    if (false) {",
+      "test": "duplicates-max"
+    },
+    {
+      "id": "tag-input-backspace-condition",
+      "criterion": "backspace",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    } else if (ke.key === 'Backspace' && (entry as HTMLInputElement).value === '') {",
+      "replace": "    } else if (ke.key === 'Backspace' && (entry as HTMLInputElement).value !== '') {",
+      "test": "backspace"
+    },
+    {
+      "id": "tag-input-remove-focus",
+      "criterion": "remove-focus",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (index > 0 && buttons[index - 1]) target = buttons[index - 1] as Element",
+      "replace": "      if (false) target = buttons[index - 1] as Element",
+      "test": "remove-focus"
+    },
+    {
+      "id": "tag-input-event-dispatch-commit",
+      "criterion": "event-user-only",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    ;(entry as HTMLInputElement).value = ''\n    dispatch()",
+      "replace": "    ;(entry as HTMLInputElement).value = ''\n    /* dispatch() */",
+      "test": "event-user-only"
+    },
+    {
+      "id": "tag-input-event-detail",
+      "criterion": "typed-add",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      detail: { tags: [...tags] },",
+      "replace": "      detail: { tags: [] },",
+      "test": "typed-add"
+    },
+    {
+      "id": "tag-input-hidden-write",
+      "criterion": "initial-chips",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    if (hidden) (hidden as HTMLInputElement).value = tags.join(',')",
+      "replace": "    /* hidden write disabled */",
+      "test": "initial-chips"
+    },
+    {
+      "id": "tag-input-destroy-noop",
+      "criterion": "destroy",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    destroy: lifecycle.destroy,",
+      "replace": "    destroy: () => {},",
+      "test": "destroy"
+    },
+    {
+      "id": "tag-input-not-a-string-add",
+      "criterion": "programmatic",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (typeof tag !== 'string') {\n        throw new YesteryearError('invalid-argument', 'tag-input/not-a-string', 'addTag needs a string.')",
+      "replace": "      if (false) {\n        throw new YesteryearError('invalid-argument', 'tag-input/not-a-string', 'addTag needs a string.')",
+      "test": "programmatic"
+    },
+    {
+      "id": "tag-input-not-a-string-remove",
+      "criterion": "programmatic",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (typeof tag !== 'string') {\n        throw new YesteryearError('invalid-argument', 'tag-input/not-a-string', 'removeTag needs a string.')",
+      "replace": "      if (false) {\n        throw new YesteryearError('invalid-argument', 'tag-input/not-a-string', 'removeTag needs a string.')",
+      "test": "programmatic"
+    },
+    {
+      "id": "tag-input-empty-tag",
+      "criterion": "programmatic",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (trimmed === '') {",
+      "replace": "      if (false) {",
+      "test": "programmatic"
+    },
+    {
+      "id": "tag-input-duplicate-tag",
+      "criterion": "programmatic",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (tags.includes(trimmed)) {",
+      "replace": "      if (false) {",
+      "test": "programmatic"
+    },
+    {
+      "id": "tag-input-too-many",
+      "criterion": "programmatic",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (maxTags !== undefined && tags.length >= maxTags) {",
+      "replace": "      if (false) {",
+      "test": "programmatic-max"
+    },
+    {
+      "id": "tag-input-unknown-tag",
+      "criterion": "programmatic",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      if (index === -1) {\n        throw new YesteryearError('invalid-argument', 'tag-input/unknown-tag', 'that tag is not present.')",
+      "replace": "      if (false) {\n        throw new YesteryearError('invalid-argument', 'tag-input/unknown-tag', 'that tag is not present.')",
+      "test": "programmatic"
+    },
+    {
+      "id": "tag-input-validation-entry",
+      "criterion": "validation",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    throw new YesteryearError('invalid-markup', 'tag-input/missing-entry', 'needs an entry input.')",
+      "replace": "    throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "tag-input-validation-list",
+      "criterion": "validation",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    throw new YesteryearError('invalid-markup', 'tag-input/missing-list', 'needs a list.')",
+      "replace": "    throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "tag-input-validation-hidden",
+      "criterion": "validation",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      throw new YesteryearError('invalid-markup', 'tag-input/invalid-hidden', 'the hidden part must be an <input type=\"hidden\">.')",
+      "replace": "      throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "tag-input-validation-option-object",
+      "criterion": "validation",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "      throw new YesteryearError('invalid-argument', 'tag-input/invalid-option', 'options must be an object.')",
+      "replace": "      throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "tag-input-validation-option-max",
+      "criterion": "validation",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "        throw new YesteryearError('invalid-argument', 'tag-input/invalid-option', 'maxTags must be a positive integer.')",
+      "replace": "        /* throw invalid-option */",
+      "test": "validation"
+    },
+    {
+      "id": "tag-input-validation-root",
+      "criterion": "validation",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "    throw new YesteryearError('invalid-markup', 'tag-input/not-a-tag-input', 'needs y2-tag-input.')",
+      "replace": "    throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "tag-input-comma-split",
+      "criterion": "comma-split",
+      "file": "src/components/tag-input/tag-input.ts",
+      "find": "  entry.addEventListener('input', () => {\n    if ((entry as HTMLInputElement).value.includes(',')) {",
+      "replace": "  entry.addEventListener('input', () => {\n    if (false) {",
+      "test": "comma-split"
+    },
+    {
+      "id": "css-chip-display",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": "  display: inline-flex;\n  align-items: center;\n  gap: var(--y2-space-1);\n  padding: 0 var(--y2-space-1) 0 var(--y2-space-2);",
+      "replace": "  display: block;\n  align-items: center;\n  gap: var(--y2-space-1);\n  padding: 0 var(--y2-space-1) 0 var(--y2-space-2);",
+      "test": "css-contract"
+    },
+    {
+      "id": "css-chip-padding",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": "  padding: 0 var(--y2-space-1) 0 var(--y2-space-2);",
+      "replace": "  padding: 0;",
+      "test": "css-contract"
+    },
+    {
+      "id": "css-chip-font-size",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": "  font-size: var(--y2-font-size-xs);",
+      "replace": "  font-size: var(--y2-font-size-md);",
+      "test": "css-contract"
+    },
+    {
+      "id": "css-remove-display",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": ".y2-tag-input-remove {\n  display: inline-flex;",
+      "replace": ".y2-tag-input-remove {\n  display: block;",
+      "test": "css-contract"
+    },
+    {
+      "id": "css-focus-within-ring",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": ".y2-tag-input:focus-within {\n  outline: 2px solid var(--y2-color-focus);",
+      "replace": ".y2-tag-input:focus-within {\n  outline: none;",
+      "test": "css-contract"
+    },
+    {
+      "id": "css-wrapper-gap",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": "  align-items: center;\n  gap: var(--y2-space-1);\n  padding: var(--y2-space-1) var(--y2-space-2);",
+      "replace": "  align-items: center;\n  gap: 0;\n  padding: var(--y2-space-1) var(--y2-space-2);",
+      "test": "css-contract"
+    },
+    {
+      "id": "css-wrapper-flexwrap",
+      "criterion": "css-contract",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": "  flex-wrap: wrap;",
+      "replace": "  flex-wrap: nowrap;",
+      "test": "css-contract"
+    }
+  ]
+}

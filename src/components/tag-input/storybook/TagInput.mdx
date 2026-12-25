@@ -1,0 +1,114 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as TagInputStories from './TagInput.stories'
+
+<Meta of={TagInputStories} />
+
+# TagInput
+
+A tags field with add/remove chips, keyboard support, validation and form participation.
+
+## Markup
+
+```html
+<div class="y2-tag-input">
+  <ul class="y2-tag-input-list"></ul>
+  <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
+  <input type="hidden" class="y2-tag-input-hidden" name="tags" value="retro, design-system">
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>y2-tag-input</code></td><td>wrapper</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-tag-input-list</code></td><td><code>&lt;ul&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-tag-input-entry</code></td><td>entry <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-tag-input-hidden</code></td><td>hidden <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-tag-input-tag</code></td><td>each chip <code>&lt;li&gt;</code></td><td></td><td></td><td>controller</td></tr>
+    <tr><td><code>y2-tag-input-label</code></td><td>tag text <code>&lt;span&gt;</code></td><td></td><td></td><td>controller</td></tr>
+    <tr><td><code>y2-tag-input-remove</code></td><td>remove <code>&lt;button&gt;</code></td><td></td><td></td><td>controller</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The wrapper is a plain `<div>`; the entry input carries the accessible name (consumer-supplied `aria-label` or an external label). Remove buttons are native `<button type="button">` with `aria-label="Remove tag <tag>"`.
+
+<table>
+  <thead>
+    <tr><th>Key</th><th>Handler</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Enter</td><td>controller</td><td>Adds the typed tag(s).</td></tr>
+    <tr><td>,</td><td>controller</td><td>Adds the typed tag(s).</td></tr>
+    <tr><td>Backspace (empty entry)</td><td>controller</td><td>Removes the last tag.</td></tr>
+    <tr><td>Tab</td><td>browser</td><td>Moves between remove buttons and the entry.</td></tr>
+    <tr><td>Enter / Space on a remove button</td><td>browser</td><td>Activates the button and removes its tag.</td></tr>
+  </tbody>
+</table>
+
+After a removal, focus moves to the removed chip's previous remove button, else the next remove button, else the entry input.
+
+## Forms
+
+The controller keeps a hidden `<input type="hidden" class="y2-tag-input-hidden">` in sync: after every change its `value` is the comma-separated tag list (`value1,value2`); an empty list becomes an empty string. The field submits that value under the hidden input's `name`, so `FormData` carries `name=value1,value2`.
+
+A tag containing a comma is not expressible (documented limitation).
+
+## Without JavaScript
+
+The hidden input carries the value and the entry input works as a plain text input. The field submits its hidden value even without the controller; the chips do not render without JavaScript.
+
+## Controller
+
+Import: `import { createTagInput } from '@throw-if-null/yesteryear'`, or from the `./components/tag-input` subpath.
+
+`createTagInput(root, options)`:
+
+- `options.maxTags` (positive integer, default: no cap): maximum number of tags.
+
+Handle:
+
+- `tags`: a copy of the current tags.
+- `addTag(tag)`: programmatic add. Strict: raises `tag-input/not-a-string` for a non-string, `tag-input/empty-tag` for an empty (after trim) tag, `tag-input/duplicate-tag` for a duplicate, `tag-input/too-many-tags` past the cap.
+- `removeTag(tag)`: programmatic remove. Raises `tag-input/not-a-string` for a non-string, `tag-input/unknown-tag` for a tag not present.
+- `destroy()`: removes listeners and the mark, leaves the chips and the hidden input as they are. Idempotent. Afterwards every member raises `tag-input/destroyed`.
+
+Event: `y2:tag-input-change` dispatched on the root after a user-initiated change (typed add, Backspace removal, remove-button click), `bubbles: true`, `cancelable: false`, `composed: false`, `detail: { tags: string[] }`. Programmatic methods dispatch nothing.
+
+Entry rules (both for typed input and the initial hidden value): split on commas, trim each, drop empties, drop duplicates (case-sensitive), respect `maxTags`.
+
+Error codes:
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Cause</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tag-input/not-a-tag-input</code></td><td>invalid-markup</td><td>root lacks <code>y2-tag-input</code>.</td></tr>
+    <tr><td><code>yesteryear/unsupported-realm</code></td><td>invalid-markup</td><td>unsupported realm.</td></tr>
+    <tr><td><code>tag-input/missing-entry</code></td><td>invalid-markup</td><td>missing <code>.y2-tag-input-entry</code>.</td></tr>
+    <tr><td><code>tag-input/missing-list</code></td><td>invalid-markup</td><td>missing <code>.y2-tag-input-list</code>.</td></tr>
+    <tr><td><code>tag-input/invalid-hidden</code></td><td>invalid-markup</td><td>hidden part is not <code>&lt;input type="hidden"&gt;</code>.</td></tr>
+    <tr><td><code>tag-input/invalid-option</code></td><td>invalid-argument</td><td>bad options or <code>maxTags</code>.</td></tr>
+    <tr><td><code>tag-input/already-enhanced</code></td><td>invalid-state</td><td>already enhanced.</td></tr>
+    <tr><td><code>tag-input/not-a-string</code></td><td>invalid-argument</td><td>non-string argument.</td></tr>
+    <tr><td><code>tag-input/empty-tag</code></td><td>invalid-argument</td><td>empty tag.</td></tr>
+    <tr><td><code>tag-input/duplicate-tag</code></td><td>invalid-argument</td><td>duplicate tag.</td></tr>
+    <tr><td><code>tag-input/too-many-tags</code></td><td>invalid-argument</td><td>past <code>maxTags</code>.</td></tr>
+    <tr><td><code>tag-input/unknown-tag</code></td><td>invalid-argument</td><td>unknown tag.</td></tr>
+    <tr><td><code>tag-input/destroyed</code></td><td>invalid-state</td><td>use after destroy.</td></tr>
+  </tbody>
+</table>
+
+## Browser caveats
+
+None known.
+
+## Migrating from 0.7
+
+New in v3.

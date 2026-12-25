@@ -25,7 +25,7 @@ export function parseFallbacks(text) {
   const malformed = []
   for (const [index, line] of text.split('\n').entries()) {
     const lineNumber = index + 1
-    for (const match of line.matchAll(/FALLBACK\b/g)) {
+    for (const match of line.matchAll(/\bFALLBACK\b/g)) {
       const rest = line.slice(match.index + 'FALLBACK'.length)
       if (!rest.startsWith('(')) {
         malformed.push({ line: lineNumber, marker: 'FALLBACK', problem: 'missing parentheses' })

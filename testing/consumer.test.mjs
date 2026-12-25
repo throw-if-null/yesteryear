@@ -18,6 +18,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-article',
   '.y2-badge',
   '.y2-button',
+  '.y2-checkbox',
   '.y2-cover-image',
   '.y2-field',
   '.y2-figure',
@@ -217,6 +218,14 @@ for (const engine of ENGINES) {
         await page.click('#country-trigger')
         await page.waitForSelector('#country-menu', { state: 'visible' })
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the open menu overflows horizontally')
+
+        // A checked and an unchecked checkbox stay visually distinguishable under forced colors:
+        // the custom box yields, so the engine draws the checked state in system colors.
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        const uncheckedShot = await page.locator('.y2-checkbox-input').first().screenshot()
+        const checkedShot = await page.locator('.y2-checkbox-input').nth(1).screenshot()
+        assert.ok(!uncheckedShot.equals(checkedShot), 'checked and unchecked checkboxes are indistinguishable under forced colors')
+
         await context.close()
       } finally {
         await stopServer(harness)

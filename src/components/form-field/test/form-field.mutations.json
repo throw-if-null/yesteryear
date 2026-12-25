@@ -1,0 +1,149 @@
+{
+  "tests": {
+    "basic": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Basic"
+    },
+    "hint": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Hint"
+    },
+    "error": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Error"
+    },
+    "required": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Required"
+    },
+    "disabled": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Disabled"
+    },
+    "textarea": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Textarea"
+    },
+    "native-select": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Native Select"
+    },
+    "checkbox-field": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Checkbox Field"
+    },
+    "fieldset": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Fieldset"
+    },
+    "long-messages": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Long Messages"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/form-field/storybook/FormField.stories.ts",
+      "name": "Each Palette"
+    }
+  },
+  "mutations": [
+    {
+      "id": "form-field-grid-gap",
+      "criterion": "basic",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  gap: var(--y2-space-2);",
+      "replace": "  gap: var(--y2-space-4);",
+      "test": "basic"
+    },
+    {
+      "id": "form-field-hint-style",
+      "criterion": "hint",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  color: var(--y2-color-text-muted);\n  font-size: var(--y2-font-size-sm);\n  overflow-wrap: break-word;",
+      "replace": "  color: var(--y2-color-text);\n  font-size: var(--y2-font-size-sm);\n  overflow-wrap: break-word;",
+      "test": "hint"
+    },
+    {
+      "id": "form-field-error-color",
+      "criterion": "error",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  color: var(--y2-color-danger);\n  font-size: var(--y2-font-size-sm);\n  font-weight: var(--y2-font-weight-semibold);",
+      "replace": "  color: var(--y2-color-text);\n  font-size: var(--y2-font-size-sm);\n  font-weight: var(--y2-font-weight-semibold);",
+      "test": "error"
+    },
+    {
+      "id": "form-field-error-weight",
+      "criterion": "error",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  font-weight: var(--y2-font-weight-semibold);",
+      "replace": "  font-weight: 400;",
+      "test": "error"
+    },
+    {
+      "id": "form-field-required-marker-content",
+      "criterion": "required",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  content: \"*\" / \"\";",
+      "replace": "  content: \"*\";",
+      "test": "required"
+    },
+    {
+      "id": "form-field-invalid-accent",
+      "criterion": "error",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  border-color: var(--y2-color-danger);",
+      "replace": "  border-color: var(--y2-color-border);",
+      "test": "error"
+    },
+    {
+      "id": "form-field-legend-reset",
+      "criterion": "fieldset",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  margin: 0;\n  padding: 0;",
+      "replace": "  margin: 0;\n  padding: var(--y2-space-2);",
+      "test": "fieldset"
+    },
+    {
+      "id": "form-field-disabled-muting",
+      "criterion": "disabled",
+      "file": "src/components/form-field/form-field.css",
+      "find": ".y2-field:has(:disabled) :where(.y2-label, .y2-field-hint) {\n  color: var(--y2-color-text-muted);\n}",
+      "replace": ".y2-field:has(:disabled) :where(.y2-label, .y2-field-hint) {\n  color: var(--y2-color-text);\n}",
+      "test": "disabled"
+    },
+    {
+      "id": "form-field-hint-overflow-wrap",
+      "criterion": "long-messages",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  font-size: var(--y2-font-size-sm);\n  overflow-wrap: break-word;",
+      "replace": "  font-size: var(--y2-font-size-sm);\n  overflow-wrap: normal;",
+      "test": "long-messages"
+    },
+    {
+      "id": "form-field-error-overflow-wrap",
+      "criterion": "long-messages",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  font-weight: var(--y2-font-weight-semibold);\n  overflow-wrap: break-word;",
+      "replace": "  font-weight: var(--y2-font-weight-semibold);\n  overflow-wrap: normal;",
+      "test": "long-messages"
+    },
+    {
+      "id": "form-field-invalid-accent-native-select",
+      "criterion": "native-select",
+      "file": "src/components/form-field/form-field.css",
+      "find": ".y2-field:has([aria-invalid=\"true\"]) :where(.y2-input, .y2-textarea, select.y2-select) {",
+      "replace": ".y2-field:has([aria-invalid=\"true\"]) :where(.y2-input, .y2-textarea) {",
+      "test": "native-select"
+    }
+  ]
+}

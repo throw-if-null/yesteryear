@@ -1,0 +1,47 @@
+/* The form-field family is CSS-only: a label/hint/error wrapper for native form controls.
+   It owns only y2-field, y2-field-hint, y2-field-error, the legend reset and the :has() accents;
+   it does not restyle .y2-label, .y2-input or .y2-textarea beyond the documented invalid accent. */
+.y2-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--y2-space-2);
+}
+
+.y2-field-hint {
+  margin: 0;
+  color: var(--y2-color-text-muted);
+  font-size: var(--y2-font-size-sm);
+  overflow-wrap: break-word;
+}
+
+.y2-field-error {
+  margin: 0;
+  color: var(--y2-color-danger);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-semibold);
+  overflow-wrap: break-word;
+}
+
+/* Required marker: generated, not announced. The required/aria-required attribute already conveys
+   the state; the alt-text form keeps the star out of the accessible name (D-49). */
+.y2-field:has(:required, [aria-required="true"]) > .y2-label::after {
+  content: "*" / "";
+  color: var(--y2-color-danger);
+  margin-inline-start: var(--y2-space-1);
+}
+
+/* Invalid control accent, delegated to the field wrapper so the control families stay untouched. */
+.y2-field:has([aria-invalid="true"]) :where(.y2-input, .y2-textarea, select.y2-select) {
+  border-color: var(--y2-color-danger);
+}
+
+/* Disabled context: label and hint drop to muted; the control shows its own disabled state. */
+.y2-field:has(:disabled) :where(.y2-label, .y2-field-hint) {
+  color: var(--y2-color-text-muted);
+}
+
+/* Fieldset/legend recipe: kill the UA legend insets; the legend carries y2-label for its look. */
+.y2-field :where(legend) {
+  margin: 0;
+  padding: 0;
+}

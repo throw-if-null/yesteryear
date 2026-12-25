@@ -234,6 +234,22 @@
       "find": "      <figure class=\"y2-cover-image\" data-y2-variant=\"thumbnail\" style=\"max-width: 320px\">\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-form-field",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "edits": [
+        {
+          "find": "      <div class=\"y2-field\" style=\"max-width: 320px\">\n        <label class=\"y2-label\" for=\"ff-email\">Email</label>\n",
+          "replace": ""
+        },
+        {
+          "find": "      <div class=\"y2-field\" style=\"max-width: 320px\">\n        <label class=\"y2-label\" for=\"ff-email2\">Email2</label>\n",
+          "replace": ""
+        }
+      ],
+      "test": "css-only-page"
     }
   ]
 }

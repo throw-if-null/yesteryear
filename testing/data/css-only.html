@@ -52,6 +52,20 @@
       <textarea class="y2-textarea" id="notes" name="notes" placeholder="First impressions, questions..."></textarea>
     </section>
 
+    <section aria-labelledby="form-field-heading">
+      <h2 class="y2-overline" id="form-field-heading">FormField</h2>
+      <div class="y2-field" style="max-width: 320px">
+        <label class="y2-label" for="ff-email">Email</label>
+        <p class="y2-field-hint" id="ff-email-hint">We only use this to reply to you.</p>
+        <input class="y2-input" id="ff-email" type="email" aria-describedby="ff-email-hint">
+      </div>
+      <div class="y2-field" style="max-width: 320px">
+        <label class="y2-label" for="ff-email2">Email2</label>
+        <input class="y2-input" id="ff-email2" type="email" aria-describedby="ff-email2-error" aria-invalid="true">
+        <p class="y2-field-error" id="ff-email2-error">Enter an email.</p>
+      </div>
+    </section>
+
     <section aria-labelledby="badge-heading">
       <h2 class="y2-overline" id="badge-heading">Badge, Text and Overline</h2>
       <p>

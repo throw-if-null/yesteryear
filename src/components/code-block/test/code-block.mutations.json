@@ -5,6 +5,16 @@
       "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
       "name": "Wrap Toggle"
     },
+    "long-filename": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Long Filename"
+    },
+    "language-label": {
+      "runner": "story-native",
+      "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
+      "name": "Language Label"
+    },
     "copy-success-story": {
       "runner": "story-native",
       "file": "src/components/code-block/storybook/CodeBlock.stories.ts",
@@ -261,6 +271,38 @@
       "find": "  readonly wrapped: boolean",
       "replace": "  wrapped: boolean",
       "test": "declarations"
+    },
+    {
+      "id": "title-font-weight-removed",
+      "criterion": "Long Filename",
+      "file": "src/components/code-block/code-block.css",
+      "find": "  font-weight: var(--y2-font-weight-semibold);",
+      "replace": "",
+      "test": "long-filename"
+    },
+    {
+      "id": "language-style-removed",
+      "criterion": "Language Label",
+      "file": "src/components/code-block/code-block.css",
+      "find": ".y2-code-block-language {\n  font-family: var(--y2-font-heading);\n  font-size: var(--y2-font-size-xs);\n  color: var(--y2-color-text-muted);\n}",
+      "replace": ".y2-code-block-language {\n}",
+      "test": "language-label"
+    },
+    {
+      "id": "copy-wrap-flex-shrink-removed",
+      "criterion": "Wrap Toggle",
+      "file": "src/components/code-block/code-block.css",
+      "find": ".y2-code-block-copy,\n.y2-code-block-wrap {\n  flex-shrink: 0;\n}",
+      "replace": "",
+      "test": "wrap-story"
+    },
+    {
+      "id": "status-style-removed",
+      "criterion": "Copy Success",
+      "file": "src/components/code-block/code-block.css",
+      "find": ".y2-code-block-status {\n  font-size: var(--y2-font-size-xs);\n  color: var(--y2-color-text-muted);\n}",
+      "replace": ".y2-code-block-status {\n}",
+      "test": "copy-success-story"
     }
   ]
 }

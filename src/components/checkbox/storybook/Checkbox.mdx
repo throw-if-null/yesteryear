@@ -1,0 +1,110 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as CheckboxStories from './Checkbox.stories'
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+The `y2-checkbox` family styles a native `<input type="checkbox">` wrapped in a label. Checkbox has no controller and is CSS-only.
+
+## Markup
+
+```html
+<label class="y2-checkbox">
+  <input type="checkbox" class="y2-checkbox-input">
+  <span>Remember me</span>
+</label>
+```
+
+A `for`-based label also works:
+
+```html
+<label class="y2-checkbox" for="remember">
+  <input id="remember" type="checkbox" class="y2-checkbox-input">
+  <span>Remember me</span>
+</label>
+```
+
+Wait, if label has for, input doesn't need be inside? Actually canonical wrapping. Let's not complicate. The brief says wrapping label names control; for-based label also works. We'll show:
+```html
+<label for="remember" class="y2-checkbox">
+  <input id="remember" type="checkbox" class="y2-checkbox-input">
+  <span>Remember me</span>
+</label>
+```
+Hmm `for` on wrapping label is redundant but okay. Better show separate label? But .y2-checkbox must be on wrapping label. A for-based label can wrap? Actually a label with for can contain input; clicking label toggles. Fine. Keep simple.
+
+Checked:
+```html
+<label class="y2-checkbox">
+  <input type="checkbox" class="y2-checkbox-input" checked>
+  <span>Remember me</span>
+</label>
+```
+
+Indeterminate (app-set):
+```html
+<label class="y2-checkbox">
+  <input type="checkbox" class="y2-checkbox-input" id="all">
+  <span>Select all</span>
+</label>
+<script>document.getElementById('all').indeterminate = true</script>
+```
+
+Invalid:
+```html
+<label class="y2-checkbox">
+  <input type="checkbox" class="y2-checkbox-input" aria-invalid="true">
+  <span>I accept the terms</span>
+</label>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-checkbox`</td><td>`<label>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-checkbox-input`</td><td>`<input type="checkbox">`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`checked`</td><td>`.y2-checkbox-input`</td><td>boolean attribute</td><td>unchecked</td><td>consumer</td></tr>
+    <tr><td>`indeterminate`</td><td>`.y2-checkbox-input`</td><td>IDL property</td><td>false</td><td>consumer (app-set)</td></tr>
+    <tr><td>`disabled`</td><td>`.y2-checkbox-input`</td><td>boolean attribute</td><td>false</td><td>consumer</td></tr>
+    <tr><td>`aria-invalid`</td><td>`.y2-checkbox-input`</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`required`</td><td>`.y2-checkbox-input`</td><td>boolean attribute</td><td>false</td><td>consumer</td></tr>
+    <tr><td>`:focus-visible`</td><td>`.y2-checkbox-input`</td><td></td><td></td><td>browser</td></tr>
+  </tbody>
+</table>
+
+- Indeterminate is app-set (`input.indeterminate = true`), styled by `:indeterminate`, never set by the package; it does not change the submitted value (HTML: an indeterminate checkbox submits as checked or unchecked per its `checked` property).
+- The wrapping label names the control; a `for`-based label also works. Space toggles (browser); the label click toggles (browser); the checkbox submits `name`/`value` when checked, nothing when unchecked; `required` makes an unchecked consent-style box block submission natively.
+- States differ by shape, not color alone: empty box vs filled square vs dash.
+
+### Composition
+
+Hint/error and the group recipe via FormField (see its page). A required checkbox exposes requiredness to assistive tech natively — FormField's visual star belongs to its `y2-label` row, so a lone required checkbox relies on the native announcement or the field's label row.
+
+## Accessible name and keyboard
+
+The input carries the checkbox role. Its accessible name comes from the wrapping label's text (or from `aria-labelledby`/`aria-label` the consumer supplies). Space toggles checked (browser); the wrapping label click toggles the input (browser). Tab moves focus; the focus ring is the stylesheet's own.
+
+## Forms
+
+The control submits `name`/`value` when checked and nothing when unchecked. `required` blocks submission of an unchecked consent-style box natively. Reset restores the initial `checked` state.
+
+## Without JavaScript
+
+Checkbox works without JavaScript (CSS-only): toggling, submission, validation and the focus ring are all native. Indeterminate requires a script to set the IDL property, but the styling for it is CSS-only once set.
+
+## Browser caveats
+
+None beyond the D-02 floor: `appearance`, `:indeterminate`, `:has()` and the `forced-colors` media query are all at the floor.
+
+## Forced colors
+
+The custom box yields to the native control, drawn in system colors: in forced colors the media query's paints are suppressed, so the input keeps its native appearance and the engine draws checked/indeterminate/disabled states in system colors.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no checkbox family. Consumers replace their own checkbox CSS with the `y2-checkbox` family.

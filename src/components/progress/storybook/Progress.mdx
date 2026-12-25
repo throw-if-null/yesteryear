@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as ProgressStories from './Progress.stories'
+
+<Meta of={ProgressStories} />
+
+# Progress
+
+The `y2-progress` family styles a native `<progress>` element. Progress has no controller and is CSS-only.
+
+## Markup
+
+```html
+<progress class="y2-progress" value="60" max="100" aria-label="Upload progress"></progress>
+```
+
+Indeterminate (no `value`):
+
+```html
+<progress class="y2-progress" aria-label="Loading"></progress>
+```
+
+Named by a visible label:
+
+```html
+<span class="y2-label" id="prog-label">Download</span>
+<progress class="y2-progress" value="30" max="100" aria-labelledby="prog-label"></progress>
+```
+
+Disabled:
+
+```html
+<progress class="y2-progress" value="60" max="100" aria-label="Upload progress" disabled></progress>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-progress`</td><td>`<progress>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`value`</td><td>`.y2-progress`</td><td>number</td><td>0</td><td>consumer</td></tr>
+    <tr><td>`max`</td><td>`.y2-progress`</td><td>number</td><td>1</td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`.y2-progress`</td><td>boolean attribute</td><td>false</td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>`.y2-progress`</td><td>string</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`.y2-progress`</td><td>id reference</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-valuetext`</td><td>`.y2-progress`</td><td>string</td><td></td><td>consumer</td></tr>
+    <tr><td>`:indeterminate`</td><td>`.y2-progress`</td><td>native state (no `value`)</td><td></td><td>browser</td></tr>
+    <tr><td>`:disabled`</td><td>`.y2-progress`</td><td></td><td></td><td>browser</td></tr>
+  </tbody>
+</table>
+
+- The native element exposes `value`/`max` as `aria-valuenow`/`aria-valuemax` automatically.
+- `aria-valuetext` (for example "60 percent") is consumer-owned.
+- Indeterminate bars (no `value`) announce as an indeterminate progress naturally.
+
+## Accessible name and keyboard
+
+The `<progress>` element carries the `progressbar` role. Its accessible name comes from `aria-label` or from `aria-labelledby` pointing at a visible label (such as a `y2-label`). The browser exposes `value` and `max` as `aria-valuenow` and `aria-valuemax`; `aria-valuetext` is consumer-owned. Progress is not interactive, so it takes no keyboard input.
+
+## Forms
+
+`<progress>` is an output element, not an input: it submits nothing and participates in no form submission, reset or validation. Use it to display progress; keep the underlying value in the application state.
+
+## Without JavaScript
+
+Progress works without JavaScript (CSS-only): the determinate fill, the indeterminate stripe, the disabled opacity and the forced-colors fallback are all CSS. The markup itself declares the value.
+
+## Browser caveats
+
+The engine pseudos differ: Chromium uses `::-webkit-progress-bar` and `::-webkit-progress-value`, while Firefox styles the bar through `::-moz-progress-bar` and the element's own background. The stylesheet carries both, following the slider precedent. Everything sits at the D-02 floor.
+
+## Forced colors
+
+The custom track and fill yield to the native control: in forced colors the media query's paints are suppressed, so the element keeps its native appearance and the engine draws the bar in system colors.
+
+## Reduced motion
+
+Under `prefers-reduced-motion: reduce` the indeterminate stripe stops moving but stays visible as the loading cue.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no progress family. Consumers replace their own progress CSS with the `y2-progress` family.

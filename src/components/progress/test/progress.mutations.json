@@ -1,0 +1,129 @@
+{
+  "tests": {
+    "determinate": {
+      "runner": "story-native",
+      "file": "src/components/progress/storybook/Progress.stories.ts",
+      "name": "Determinate"
+    },
+    "indeterminate": {
+      "runner": "story-native",
+      "file": "src/components/progress/storybook/Progress.stories.ts",
+      "name": "Indeterminate"
+    },
+    "labeled": {
+      "runner": "story-native",
+      "file": "src/components/progress/storybook/Progress.stories.ts",
+      "name": "Labeled"
+    },
+    "narrow-and-wide": {
+      "runner": "story-native",
+      "file": "src/components/progress/storybook/Progress.stories.ts",
+      "name": "Narrow And Wide"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/progress/storybook/Progress.stories.ts",
+      "name": "Each Palette"
+    },
+    "css-fill-color": {
+      "runner": "node",
+      "file": "src/components/progress/test/progress.test.mjs",
+      "name": "^progress css: the fill resolves to the accent token"
+    },
+    "css-bar-neutralization": {
+      "runner": "node",
+      "file": "src/components/progress/test/progress.test.mjs",
+      "name": "^progress css: the webkit progress bar is neutralized"
+    }
+  },
+  "mutations": [
+    {
+      "id": "progress-height",
+      "criterion": "determinate",
+      "file": "src/components/progress/progress.css",
+      "find": "    block-size: calc(0.5rem + 2 * var(--y2-border-width));",
+      "replace": "    block-size: calc(0.25rem + 2 * var(--y2-border-width));",
+      "test": "determinate"
+    },
+    {
+      "id": "progress-border",
+      "criterion": "determinate",
+      "file": "src/components/progress/progress.css",
+      "find": "    border: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "    border: none;",
+      "test": "determinate"
+    },
+    {
+      "id": "progress-radius",
+      "criterion": "determinate",
+      "file": "src/components/progress/progress.css",
+      "find": "    border-radius: var(--y2-radius-sm);",
+      "replace": "    border-radius: 0;",
+      "test": "determinate"
+    },
+    {
+      "id": "progress-track-color",
+      "criterion": "determinate",
+      "file": "src/components/progress/progress.css",
+      "find": "    background-color: var(--y2-color-track);",
+      "replace": "    background-color: transparent;",
+      "test": "determinate"
+    },
+    {
+      "id": "progress-webkit-fill-color",
+      "criterion": "css-fill-color",
+      "file": "src/components/progress/progress.css",
+      "find": "    background-color: var(--y2-color-accent);",
+      "replace": "    background-color: var(--y2-color-track);",
+      "test": "css-fill-color"
+    },
+    {
+      "id": "progress-firefox-fill-color",
+      "criterion": "css-fill-color",
+      "file": "src/components/progress/progress.css",
+      "find": "    background-color: var(--y2-color-accent);",
+      "replace": "    background-color: transparent;",
+      "test": "css-fill-color"
+    },
+    {
+      "id": "progress-webkit-bar-neutralization",
+      "criterion": "css-bar-neutralization",
+      "file": "src/components/progress/progress.css",
+      "find": "  .y2-progress::-webkit-progress-bar {\n    background-color: transparent;\n    border-radius: inherit;\n  }",
+      "replace": "  .y2-progress::-webkit-progress-bar {\n    background-color: var(--y2-color-track);\n    border-radius: inherit;\n  }",
+      "test": "css-bar-neutralization"
+    },
+    {
+      "id": "progress-indeterminate-animation",
+      "criterion": "indeterminate",
+      "file": "src/components/progress/progress.css",
+      "find": "    animation: y2-__progress-indeterminate 1.2s linear infinite;",
+      "replace": "    animation: none;",
+      "test": "indeterminate"
+    },
+    {
+      "id": "progress-indeterminate-stripe",
+      "criterion": "indeterminate",
+      "file": "src/components/progress/progress.css",
+      "find": "    background-image: repeating-linear-gradient(\n      90deg,\n      var(--y2-color-accent) 0 1rem,\n      var(--y2-color-track) 1rem 2rem\n    );",
+      "replace": "    background-image: none;",
+      "test": "indeterminate"
+    },
+    {
+      "id": "progress-disabled-opacity",
+      "criterion": "determinate",
+      "file": "src/components/progress/progress.css",
+      "find": "  opacity: 0.5;",
+      "replace": "  opacity: 1;",
+      "test": "determinate"
+    },
+    {
+      "id": "progress-container-fill",
+      "criterion": "narrow-and-wide",
+      "file": "src/components/progress/progress.css",
+      "find": "    inline-size: 100%;",
+      "replace": "    inline-size: 50%;",
+      "test": "narrow-and-wide"
+    }
+  ]
+}

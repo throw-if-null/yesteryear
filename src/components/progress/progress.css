@@ -1,0 +1,67 @@
+/* The progress family is CSS-only: a styled native <progress>. The custom track and fill paint
+   only where forced colors are not active; in forced colors the element keeps its native
+   appearance and the engine draws it in system colors. */
+/* `<progress>` has no native disabled state, so the attribute is honored too. */
+.y2-progress:disabled,
+.y2-progress[disabled] {
+  opacity: 0.5;
+}
+
+/* FALLBACK(forced-colors): the custom track and fill paints are suppressed in forced colors, so
+   the element keeps its native appearance and the engine draws it in system colors. */
+@media (forced-colors: none) {
+  .y2-progress {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: calc(0.5rem + 2 * var(--y2-border-width));
+    border: var(--y2-border-width) solid var(--y2-color-border);
+    border-radius: var(--y2-radius-sm);
+    background-color: var(--y2-color-track);
+  }
+
+  .y2-progress::-webkit-progress-bar {
+    background-color: transparent;
+    border-radius: inherit;
+  }
+
+  .y2-progress::-webkit-progress-value,
+  .y2-progress::-moz-progress-bar {
+    background-color: var(--y2-color-accent);
+    border-radius: inherit;
+  }
+
+  /* Indeterminate (no `value`): the engine's own motion is gone with appearance: none, so the
+     family draws its own moving accent stripe on the element. The WebKit value pseudo is emptied
+     so both engines agree. */
+  .y2-progress:indeterminate {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--y2-color-accent) 0 1rem,
+      var(--y2-color-track) 1rem 2rem
+    );
+    background-size: 2rem 100%;
+    animation: y2-__progress-indeterminate 1.2s linear infinite;
+  }
+
+  .y2-progress:indeterminate::-webkit-progress-value {
+    background-color: transparent;
+  }
+}
+
+@keyframes y2-__progress-indeterminate {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 2rem 0;
+  }
+}
+
+/* The stripe stops moving under reduced motion, but stays visible as the loading cue. Applies in
+   both color modes. */
+@media (prefers-reduced-motion: reduce) {
+  .y2-progress:indeterminate {
+    animation: none;
+  }
+}

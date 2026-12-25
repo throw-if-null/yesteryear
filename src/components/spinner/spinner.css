@@ -1,0 +1,27 @@
+/* The spinner family is CSS-only: a currentColor half-ring arc sized by --y2-icon-size that
+   rotates. No controller. In forced colors the border and currentColor force to system colors and
+   the arc remains clearly visible, so there is no fallback site and no FALLBACK marker (D-41). */
+.y2-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  inline-size: var(--y2-icon-size);
+  block-size: var(--y2-icon-size);
+  border-radius: 50%;
+  border: var(--y2-border-width) solid transparent;
+  border-block-start-color: currentColor;
+  border-inline-end-color: currentColor;
+  animation: y2-__spinner-rotate 1s linear infinite;
+}
+
+@keyframes y2-__spinner-rotate {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .y2-spinner {
+    animation: none;
+  }
+}

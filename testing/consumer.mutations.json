@@ -33,6 +33,11 @@
       "file": "testing/consumer.test.mjs",
       "name": "^forced-colors-reflow"
     },
+    "spinner-reduced-motion": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^spinner-reduced-motion"
+    },
     "controller-page-toggle": {
       "runner": "node",
       "file": "src/components/toggle/test/toggle-consumer.test.mjs",
@@ -298,6 +303,22 @@
       "find": "    <section aria-labelledby=\"radio-group-heading\">\n      <h2 class=\"y2-overline\" id=\"radio-group-heading\">RadioGroup</h2>\n      <fieldset class=\"y2-radio-group\">\n        <legend class=\"y2-radio-group-legend\">Delivery format</legend>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"digest\">\n          <span>Daily digest</span>\n        </label>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"instant\" checked>\n          <span>Everything, instantly</span>\n        </label>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"weekly\" disabled>\n          <span>Weekly</span>\n        </label>\n      </fieldset>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-spinner",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading…</span>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "spinner-reduced-motion-removed",
+      "criterion": "spinner-reduced-motion",
+      "file": "src/components/spinner/spinner.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-spinner {\n    animation: none;\n  }\n}",
+      "replace": "",
+      "test": "spinner-reduced-motion"
     }
   ]
 }

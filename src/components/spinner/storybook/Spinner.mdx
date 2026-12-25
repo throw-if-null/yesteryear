@@ -1,0 +1,75 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SpinnerStories from './Spinner.stories'
+
+<Meta of={SpinnerStories} />
+
+# Spinner
+
+The `y2-spinner` class renders a rotating half-ring arc in `currentColor`. Spinner has no controller.
+
+## Markup
+
+Standalone, announcing itself:
+
+```html
+<span class="y2-spinner" role="status" aria-label="Loading"></span>
+```
+
+Beside text that announces the loading:
+
+```html
+<span class="y2-spinner" aria-hidden="true"></span>
+<span class="y2-text">Loading…</span>
+```
+
+Inside a button:
+
+```html
+<button type="button" class="y2-button" data-y2-variant="primary">
+  <span class="y2-spinner" aria-hidden="true"></span>
+  Saving…
+</button>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-spinner`</td><td>`<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`role="status"` with `aria-label`</td><td>a standalone spinner</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-hidden="true"`</td><td>a decorative spinner</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`--y2-icon-size`</td><td>the spinner or any ancestor</td><td>a length</td><td>`1rem`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The arc is `currentColor`: it follows its context's text color in every palette and in forced colors.
+- There are no size modifiers: sizing comes from `--y2-icon-size`, the same custom property the icons and buttons read, so a spinner drops into a button at exactly the icon size.
+- The rotation uses the internal `y2-__spinner-rotate` keyframe.
+
+## Accessible name and keyboard
+
+The spinner adds no role, live region or content of its own unless the consumer asks it to. The naming rules:
+
+- Standalone: the spinner carries `role="status"` with `aria-label` (announces politely once).
+- Beside text that already says "Loading…": the spinner is `aria-hidden="true"` and the text does the announcing.
+- Inside a button: the button's own accessible name carries the state ("Saving…", or `aria-label="Loading"` on an icon-only button).
+
+Keyboard behavior is the containing control's; the spinner itself is not focusable.
+
+## Without JavaScript
+
+The spinner works without JavaScript (CSS-only).
+
+## Browser caveats
+
+None beyond the D-02 floor: the `rotate` property, `prefers-reduced-motion` and custom properties are all at the D-02 floor.
+
+- Reduced motion: the rotation stops; the arc remains as the static loading cue.
+- Forced colors: the arc forces to system colors (no fallback needed — the comment in the CSS records why).
+
+## Migrating from 0.7
+
+0.7 shipped no spinner component; consumers used a framework spinner or CSS of their own. There is no migration mapping. New in v3.

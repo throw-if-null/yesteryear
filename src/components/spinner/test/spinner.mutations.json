@@ -1,0 +1,119 @@
+{
+  "tests": {
+    "standalone": {
+      "runner": "story-native",
+      "file": "src/components/spinner/storybook/Spinner.stories.ts",
+      "name": "Standalone"
+    },
+    "adjacent-text": {
+      "runner": "story-native",
+      "file": "src/components/spinner/storybook/Spinner.stories.ts",
+      "name": "Adjacent Text"
+    },
+    "sizes": {
+      "runner": "story-native",
+      "file": "src/components/spinner/storybook/Spinner.stories.ts",
+      "name": "Sizes"
+    },
+    "in-button": {
+      "runner": "story-native",
+      "file": "src/components/spinner/storybook/Spinner.stories.ts",
+      "name": "In Button"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/spinner/storybook/Spinner.stories.ts",
+      "name": "Each Palette"
+    }
+  },
+  "mutations": [
+    {
+      "id": "spinner-size",
+      "criterion": "sizes",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  inline-size: var(--y2-icon-size);\n  block-size: var(--y2-icon-size);",
+      "replace": "  inline-size: 2rem;\n  block-size: 2rem;",
+      "test": "sizes"
+    },
+    {
+      "id": "spinner-radius",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  border-radius: 50%;",
+      "replace": "  border-radius: 0;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-border-transparent-base",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  border: var(--y2-border-width) solid transparent;",
+      "replace": "  border: var(--y2-border-width) solid currentColor;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-arc-start-color",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  border-block-start-color: currentColor;",
+      "replace": "  border-block-start-color: transparent;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-arc-end-color",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  border-inline-end-color: currentColor;",
+      "replace": "  border-inline-end-color: transparent;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-animation-presence",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  animation: y2-__spinner-rotate 1s linear infinite;",
+      "replace": "  animation: none;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-animation-duration",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  animation: y2-__spinner-rotate 1s linear infinite;",
+      "replace": "  animation: y2-__spinner-rotate 2s linear infinite;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-flex-shrink",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  flex-shrink: 0;",
+      "replace": "  flex-shrink: 1;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-vertical-align",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  vertical-align: middle;",
+      "replace": "  vertical-align: baseline;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-display",
+      "criterion": "standalone",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  display: inline-block;",
+      "replace": "  display: inline;",
+      "test": "standalone"
+    },
+    {
+      "id": "spinner-each-palette-arc",
+      "criterion": "each-palette",
+      "file": "src/components/spinner/spinner.css",
+      "find": "  border-block-start-color: currentColor;",
+      "replace": "  border-block-start-color: transparent;",
+      "test": "each-palette"
+    }
+  ]
+}

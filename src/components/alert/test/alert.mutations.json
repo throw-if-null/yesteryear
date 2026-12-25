@@ -1,0 +1,138 @@
+{
+  "tests": {
+    "variants": {
+      "runner": "story-native",
+      "file": "src/components/alert/storybook/Alert.stories.ts",
+      "name": "Variants"
+    },
+    "info-defaults": {
+      "runner": "story-native",
+      "file": "src/components/alert/storybook/Alert.stories.ts",
+      "name": "Info"
+    },
+    "actions": {
+      "runner": "story-native",
+      "file": "src/components/alert/storybook/Alert.stories.ts",
+      "name": "Actions"
+    },
+    "long-text": {
+      "runner": "story-native",
+      "file": "src/components/alert/storybook/Alert.stories.ts",
+      "name": "Long Text"
+    }
+  },
+  "mutations": [
+    {
+      "id": "variants-info-background",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  background-color: var(--y2-color-surface-raised);",
+      "replace": "  background-color: transparent;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-info-border",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  border: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "  border: none;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-info-color",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  color: var(--y2-color-text);",
+      "replace": "  color: var(--y2-color-text-muted);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-success-background",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  background-color: var(--y2-color-accent);",
+      "replace": "  background-color: transparent;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-success-color",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  color: var(--y2-color-accent-text);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-warning-background",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  background-color: var(--y2-color-highlight);",
+      "replace": "  background-color: transparent;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-warning-color",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  color: var(--y2-color-highlight-text);",
+      "replace": "  color: var(--y2-color-accent);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-danger-background",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  background-color: var(--y2-color-danger);",
+      "replace": "  background-color: transparent;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-danger-color",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  color: var(--y2-color-danger-text);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-icon-layout",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  display: flex;\n  flex-shrink: 0;",
+      "replace": "  display: block;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-title-style",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  font-weight: var(--y2-font-weight-bold);",
+      "replace": "  font-weight: 400;",
+      "test": "variants"
+    },
+    {
+      "id": "variants-description-style",
+      "criterion": "alert-variants",
+      "file": "src/components/alert/alert.css",
+      "find": "  overflow-wrap: break-word;",
+      "replace": "  overflow-wrap: normal;",
+      "test": "variants"
+    },
+    {
+      "id": "long-text-grid",
+      "criterion": "alert-long-text",
+      "file": "src/components/alert/alert.css",
+      "find": "  grid-template-columns: auto minmax(0, 1fr);",
+      "replace": "  grid-template-columns: auto 1fr;",
+      "test": "long-text"
+    },
+    {
+      "id": "actions-focus",
+      "criterion": "alert-actions",
+      "file": "src/components/alert/storybook/Alert.stories.ts",
+      "find": "<a class=\"y2-button\" href=\"#dismiss\">Dismiss</a>",
+      "replace": "<a href=\"#dismiss\">Dismiss</a>",
+      "test": "actions"
+    }
+  ]
+}

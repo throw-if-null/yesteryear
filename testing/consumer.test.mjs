@@ -14,6 +14,7 @@ import { ENGINES, MOUNT, requestedUrls, startServer, stopServer } from './consum
 // The CSS-only page holds one root of every family that has no controller, so a family that
 // disappears from the page fails the test.
 const CSS_ONLY_ROOTS = [
+  '.y2-alert',
   '.y2-article',
   '.y2-badge',
   '.y2-button',

@@ -75,6 +75,7 @@
     "./components/article/style.css": "./dist/components/article/style.css",
     "./components/badge/style.css": "./dist/components/badge/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
+    "./components/checkbox/style.css": "./dist/components/checkbox/style.css",
     "./components/code-block/style.css": "./dist/components/code-block/style.css",
     "./components/cover-image/style.css": "./dist/components/cover-image/style.css",
     "./components/dialog/style.css": "./dist/components/dialog/style.css",

@@ -250,6 +250,22 @@
         }
       ],
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-checkbox",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"checkbox-heading\">\n      <h2 class=\"y2-overline\" id=\"checkbox-heading\">Checkbox</h2>\n      <label class=\"y2-checkbox\">\n        <input type=\"checkbox\" class=\"y2-checkbox-input\">\n        <span>Remember me</span>\n      </label>\n      <label class=\"y2-checkbox\">\n        <input type=\"checkbox\" class=\"y2-checkbox-input\" checked>\n        <span>Checked</span>\n      </label>\n      <label class=\"y2-checkbox\">\n        <input type=\"checkbox\" class=\"y2-checkbox-input\" disabled>\n        <span>Disabled</span>\n      </label>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "checkbox-forced-colors-fallback",
+      "criterion": "forced-colors",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "/* FALLBACK(forced-colors): the custom box's paints are suppressed in forced colors, so the input keeps its native appearance and the engine draws the states in system colors. */\n@media (forced-colors: none) {\n  .y2-checkbox-input {\n    appearance: none;\n    border: var(--y2-border-width) solid var(--y2-color-border);\n    border-radius: var(--y2-radius-sm);\n    background-color: var(--y2-color-surface-sunken);\n  }\n\n  .y2-checkbox-input:checked {\n    border-color: var(--y2-color-accent);\n    background-color: var(--y2-color-accent);\n    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);\n  }\n\n  .y2-checkbox-input:indeterminate {\n    border-color: var(--y2-color-accent);\n    background-color: var(--y2-color-accent);\n    background-image: linear-gradient(var(--y2-color-accent-text), var(--y2-color-accent-text));\n    background-repeat: no-repeat;\n    background-position: center;\n    background-size: calc(100% - 0.5rem) 2px;\n  }\n\n  .y2-checkbox-input[aria-invalid=\"true\"] {\n    border-color: var(--y2-color-danger);\n  }\n}",
+      "replace": ".y2-checkbox-input {\n  appearance: none;\n  border: var(--y2-border-width) solid var(--y2-color-border);\n  border-radius: var(--y2-radius-sm);\n  background-color: var(--y2-color-surface-sunken);\n}\n\n.y2-checkbox-input:checked {\n  border-color: var(--y2-color-accent);\n  background-color: var(--y2-color-accent);\n  box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);\n}\n\n.y2-checkbox-input:indeterminate {\n  border-color: var(--y2-color-accent);\n  background-color: var(--y2-color-accent);\n  background-image: linear-gradient(var(--y2-color-accent-text), var(--y2-color-accent-text));\n  background-repeat: no-repeat;\n  background-position: center;\n  background-size: calc(100% - 0.5rem) 2px;\n}\n\n.y2-checkbox-input[aria-invalid=\"true\"] {\n  border-color: var(--y2-color-danger);\n}\n",
+      "test": "forced-colors"
     }
   ]
 }

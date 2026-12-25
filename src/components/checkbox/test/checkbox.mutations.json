@@ -1,0 +1,127 @@
+{
+  "tests": {
+    "unchecked": {
+      "runner": "story-native",
+      "file": "src/components/checkbox/storybook/Checkbox.stories.ts",
+      "name": "Unchecked"
+    },
+    "checked": {
+      "runner": "story-native",
+      "file": "src/components/checkbox/storybook/Checkbox.stories.ts",
+      "name": "Checked"
+    },
+    "indeterminate": {
+      "runner": "story-native",
+      "file": "src/components/checkbox/storybook/Checkbox.stories.ts",
+      "name": "Indeterminate"
+    },
+    "disabled": {
+      "runner": "story-native",
+      "file": "src/components/checkbox/storybook/Checkbox.stories.ts",
+      "name": "Disabled"
+    },
+    "invalid": {
+      "runner": "story-native",
+      "file": "src/components/checkbox/storybook/Checkbox.stories.ts",
+      "name": "Invalid"
+    }
+  },
+  "mutations": [
+    {
+      "id": "checkbox-box-size",
+      "criterion": "unchecked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "  inline-size: 1.25rem;\n  block-size: 1.25rem;",
+      "replace": "  inline-size: 1rem;\n  block-size: 1rem;",
+      "test": "unchecked"
+    },
+    {
+      "id": "checkbox-unchecked-border",
+      "criterion": "unchecked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "    border: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "    border: var(--y2-border-width) solid var(--y2-color-accent);",
+      "test": "unchecked"
+    },
+    {
+      "id": "checkbox-unchecked-background",
+      "criterion": "unchecked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "    background-color: var(--y2-color-surface-sunken);",
+      "replace": "    background-color: var(--y2-color-surface-raised);",
+      "test": "unchecked"
+    },
+    {
+      "id": "checkbox-checked-fill",
+      "criterion": "checked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "    border-color: var(--y2-color-accent);\n    background-color: var(--y2-color-accent);\n    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);",
+      "replace": "    border-color: var(--y2-color-accent);\n    background-color: var(--y2-color-surface-sunken);\n    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);",
+      "test": "checked"
+    },
+    {
+      "id": "checkbox-checked-rim",
+      "criterion": "checked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);",
+      "replace": "    box-shadow: none;",
+      "test": "checked"
+    },
+    {
+      "id": "checkbox-indeterminate-dash",
+      "criterion": "indeterminate",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "    background-size: calc(100% - 0.5rem) 2px;",
+      "replace": "    background-size: 0 0;",
+      "test": "indeterminate"
+    },
+    {
+      "id": "checkbox-invalid-border",
+      "criterion": "invalid",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "    border-color: var(--y2-color-danger);",
+      "replace": "    border-color: var(--y2-color-border);",
+      "test": "invalid"
+    },
+    {
+      "id": "checkbox-disabled-opacity",
+      "criterion": "disabled",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "  opacity: 0.5;",
+      "replace": "  opacity: 1;",
+      "test": "disabled"
+    },
+    {
+      "id": "checkbox-focus-ring",
+      "criterion": "unchecked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "  outline: 2px solid var(--y2-color-focus);",
+      "replace": "  outline: none;",
+      "test": "unchecked"
+    },
+    {
+      "id": "checkbox-label-gap",
+      "criterion": "unchecked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "  gap: var(--y2-space-2);",
+      "replace": "  gap: 0;",
+      "test": "unchecked"
+    },
+    {
+      "id": "checkbox-label-layout",
+      "criterion": "unchecked",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": "  display: inline-flex;",
+      "replace": "  display: block;",
+      "test": "unchecked"
+    },
+    {
+      "id": "checkbox-disabled-label-cursor",
+      "criterion": "disabled",
+      "file": "src/components/checkbox/checkbox.css",
+      "find": ".y2-checkbox:has(input:disabled) {\n  cursor: not-allowed;\n}",
+      "replace": ".y2-checkbox:has(input:disabled) {\n  cursor: pointer;\n}",
+      "test": "disabled"
+    }
+  ]
+}

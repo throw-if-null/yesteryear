@@ -1,0 +1,63 @@
+/* The checkbox family is CSS-only: a styled native <input type="checkbox"> wrapped in a label.
+   The custom box paints only where forced colors are not active; in forced colors the input keeps
+   its native appearance and the engine draws the states in system colors. */
+.y2-checkbox {
+  display: inline-flex;
+  align-items: start;
+  gap: var(--y2-space-2);
+  cursor: pointer;
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text);
+}
+
+.y2-checkbox:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.y2-checkbox-input {
+  flex-shrink: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--y2-color-accent);
+}
+
+.y2-checkbox-input:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+.y2-checkbox-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* FALLBACK(forced-colors): the custom box's paints are suppressed in forced colors, so the input keeps its native appearance and the engine draws the states in system colors. */
+@media (forced-colors: none) {
+  .y2-checkbox-input {
+    appearance: none;
+    border: var(--y2-border-width) solid var(--y2-color-border);
+    border-radius: var(--y2-radius-sm);
+    background-color: var(--y2-color-surface-sunken);
+  }
+
+  .y2-checkbox-input:checked {
+    border-color: var(--y2-color-accent);
+    background-color: var(--y2-color-accent);
+    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);
+  }
+
+  .y2-checkbox-input:indeterminate {
+    border-color: var(--y2-color-accent);
+    background-color: var(--y2-color-accent);
+    background-image: linear-gradient(var(--y2-color-accent-text), var(--y2-color-accent-text));
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: calc(100% - 0.5rem) 2px;
+  }
+
+  .y2-checkbox-input[aria-invalid="true"] {
+    border-color: var(--y2-color-danger);
+  }
+}

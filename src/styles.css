@@ -27,6 +27,7 @@
 @import "./components/input/input.css" layer(y2);
 @import "./components/label/label.css" layer(y2);
 @import "./components/overline/overline.css" layer(y2);
+@import "./components/radio-group/radio-group.css" layer(y2);
 @import "./components/scroll-area/scroll-area.css" layer(y2);
 @import "./components/select/select.css" layer(y2);
 @import "./components/separator/separator.css" layer(y2);

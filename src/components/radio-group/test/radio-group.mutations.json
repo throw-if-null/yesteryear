@@ -1,0 +1,138 @@
+{
+  "tests": {
+    "default": {
+      "runner": "story-native",
+      "file": "src/components/radio-group/storybook/RadioGroup.stories.ts",
+      "name": "Default"
+    },
+    "horizontal": {
+      "runner": "story-native",
+      "file": "src/components/radio-group/storybook/RadioGroup.stories.ts",
+      "name": "Horizontal"
+    },
+    "disabled-option": {
+      "runner": "story-native",
+      "file": "src/components/radio-group/storybook/RadioGroup.stories.ts",
+      "name": "Disabled Option"
+    },
+    "invalid": {
+      "runner": "story-native",
+      "file": "src/components/radio-group/storybook/RadioGroup.stories.ts",
+      "name": "Invalid"
+    }
+  },
+  "mutations": [
+    {
+      "id": "radio-group-fieldset-reset",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  margin: 0;\n  padding: 0;\n  border: 0;\n  min-inline-size: 0;",
+      "replace": "  margin: 1rem;\n  padding: 0;\n  border: 0;\n  min-inline-size: 0;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-vertical-gap",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  display: grid;\n  gap: var(--y2-space-2);",
+      "replace": "  display: grid;\n  gap: 0;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-horizontal-layout",
+      "criterion": "horizontal",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  gap: var(--y2-space-3) var(--y2-space-4);",
+      "replace": "  display: block;\n  flex-wrap: wrap;\n  gap: var(--y2-space-3) var(--y2-space-4);",
+      "test": "horizontal"
+    },
+    {
+      "id": "radio-group-legend-margin",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  margin-block-end: var(--y2-space-2);",
+      "replace": "  margin-block-end: 0;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-label-gap",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  align-items: start;\n  gap: var(--y2-space-2);",
+      "replace": "  align-items: start;\n  gap: 0;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-label-layout",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  display: inline-flex;\n  align-items: start;",
+      "replace": "  display: block;\n  align-items: start;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-disabled-label-cursor",
+      "criterion": "disabled-option",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": ".y2-radio:has(input:disabled) {\n  cursor: not-allowed;\n}",
+      "replace": ".y2-radio:has(input:disabled) {\n  cursor: pointer;\n}",
+      "test": "disabled-option"
+    },
+    {
+      "id": "radio-group-box-size",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  inline-size: 1.25rem;\n  block-size: 1.25rem;",
+      "replace": "  inline-size: 1rem;\n  block-size: 1rem;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-circle-radius",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "    border-radius: 50%;",
+      "replace": "    border-radius: var(--y2-radius-sm);",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-checked-fill",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "    background-color: var(--y2-color-accent);",
+      "replace": "    background-color: var(--y2-color-surface-sunken);",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-checked-ring",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);",
+      "replace": "    box-shadow: none;",
+      "test": "default"
+    },
+    {
+      "id": "radio-group-invalid-border",
+      "criterion": "invalid",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "    border-color: var(--y2-color-danger);",
+      "replace": "    border-color: var(--y2-color-border);",
+      "test": "invalid"
+    },
+    {
+      "id": "radio-group-disabled-opacity",
+      "criterion": "disabled-option",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  opacity: 0.5;",
+      "replace": "  opacity: 1;",
+      "test": "disabled-option"
+    },
+    {
+      "id": "radio-group-focus-ring",
+      "criterion": "default",
+      "file": "src/components/radio-group/radio-group.css",
+      "find": "  outline: 2px solid var(--y2-color-focus);",
+      "replace": "  outline: none;",
+      "test": "default"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as RadioGroupStories from './RadioGroup.stories'
+
+<Meta of={RadioGroupStories} />
+
+# RadioGroup
+
+The `y2-radio-group` family styles a native `<input type="radio">` grouped by `<fieldset>`/`<legend>`. RadioGroup has no controller and is CSS-only.
+
+## Markup
+
+```html
+<fieldset class="y2-radio-group">
+  <legend class="y2-radio-group-legend">Delivery format</legend>
+  <label class="y2-radio">
+    <input type="radio" class="y2-radio-input" name="format" value="digest">
+    <span>Daily digest</span>
+  </label>
+  <label class="y2-radio">
+    <input type="radio" class="y2-radio-input" name="format" value="instant" checked>
+    <span>Everything, instantly</span>
+  </label>
+</fieldset>
+```
+
+Horizontal:
+
+```html
+<fieldset class="y2-radio-group" data-y2-orientation="horizontal">
+  <legend class="y2-radio-group-legend">Delivery format</legend>
+  <label class="y2-radio">
+    <input type="radio" class="y2-radio-input" name="format" value="digest">
+    <span>Daily digest</span>
+  </label>
+  <label class="y2-radio">
+    <input type="radio" class="y2-radio-input" name="format" value="instant" checked>
+    <span>Everything, instantly</span>
+  </label>
+</fieldset>
+```
+
+Invalid, wired through a FormField:
+
+```html
+<div class="y2-field" style="max-width: 320px">
+  <label class="y2-label" for="format">Delivery format</label>
+  <fieldset class="y2-radio-group">
+    <label class="y2-radio">
+      <input class="y2-radio-input" id="format" type="radio" name="format" value="digest" aria-invalid="true" aria-describedby="format-error">
+      <span>Daily digest</span>
+    </label>
+  </fieldset>
+  <p class="y2-field-error" id="format-error">Pick a format.</p>
+</div>
+```
+
+Disabled through the fieldset:
+
+```html
+<fieldset class="y2-radio-group" disabled>
+  <legend class="y2-radio-group-legend">Delivery format</legend>
+  <label class="y2-radio">
+    <input type="radio" class="y2-radio-input" name="format" value="digest">
+    <span>Daily digest</span>
+  </label>
+</fieldset>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-radio-group`</td><td>`<fieldset>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-radio-group-legend`</td><td>`<legend>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-radio`</td><td>`<label>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-radio-input`</td><td>`<input type="radio">`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-orientation`</td><td>`.y2-radio-group`</td><td>`horizontal`</td><td>vertical</td><td>consumer</td></tr>
+    <tr><td>`checked`</td><td>`.y2-radio-input`</td><td>boolean attribute</td><td>unchecked</td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`.y2-radio-input` or `.y2-radio-group`</td><td>boolean attribute</td><td>false</td><td>consumer</td></tr>
+    <tr><td>`required`</td><td>`.y2-radio-input`</td><td>boolean attribute</td><td>false</td><td>consumer</td></tr>
+    <tr><td>`aria-invalid`</td><td>`.y2-radio-input`</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`:focus-visible`</td><td>`.y2-radio-input`</td><td></td><td></td><td>browser</td></tr>
+  </tbody>
+</table>
+
+- The group is a native `<fieldset>`; the `<legend>` names it; each option label names its radio. Roving focus is browser-provided: arrows move between same-`name` radios and check as they go; Tab enters the group at the checked (or first) radio and leaves it in one step; Space checks the focused one — no controller, no `tabindex` management.
+- States differ by shape, not color alone: empty circle vs filled ring.
+- Hint/error wiring follows the FormField conventions: `aria-describedby` on the radios (both ids when both exist). Visual conventions are shared with Checkbox (UI-112).
+
+## Accessible name and keyboard
+
+The fieldset carries the group role and its accessible name comes from the `<legend>`. Each input carries the radio role and its accessible name comes from its wrapping label's text (or from `aria-labelledby`/`aria-label` the consumer supplies). Arrow keys (Up/Down/Left/Right) move focus between same-`name` radios and check as they move, Space checks the focused radio, and Tab enters and leaves the group in one step — all browser-provided. The focus ring is the stylesheet's own.
+
+## Forms
+
+The checked radio submits `name`=`value`; unchecked radios submit nothing. `required` on the radios makes an untouched group block submission natively. Form reset restores the initial `checked` state. A disabled fieldset disables every option, so none of them submit.
+
+## Without JavaScript
+
+RadioGroup works without JavaScript (CSS-only): grouping, roving focus, submission, validation and the focus ring are all native.
+
+## Browser caveats
+
+None beyond the D-02 floor: `appearance`, `:has()`, `forced-colors` and `data-y2-orientation` styling are all at the floor.
+
+## Forced colors
+
+The custom circle yields to the native control, drawn in system colors: in forced colors the media query's paints are suppressed, so the input keeps its native appearance and the engine draws checked/disabled states in system colors. The forced-colors fallback marker in the stylesheet documents the boundary (D-41).
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no radio group family. Consumers replace their own radio CSS with the `y2-radio-group` family.

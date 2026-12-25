@@ -290,6 +290,14 @@
       "find": "    <section aria-labelledby=\"avatar-heading\">\n      <h2 class=\"y2-overline\" id=\"avatar-heading\">Avatar</h2>\n      <span class=\"y2-avatar\" data-y2-size=\"md\">\n        <img class=\"y2-avatar-image\" src=\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E\" alt=\"\">\n      </span>\n      Mirza Merdovic\n      <span class=\"y2-avatar\" data-y2-size=\"md\">\n        <span class=\"y2-avatar-fallback\" aria-hidden=\"true\">MM</span>\n      </span>\n      Mirza Merdovic\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-radio-group",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"radio-group-heading\">\n      <h2 class=\"y2-overline\" id=\"radio-group-heading\">RadioGroup</h2>\n      <fieldset class=\"y2-radio-group\">\n        <legend class=\"y2-radio-group-legend\">Delivery format</legend>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"digest\">\n          <span>Daily digest</span>\n        </label>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"instant\" checked>\n          <span>Everything, instantly</span>\n        </label>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"weekly\" disabled>\n          <span>Weekly</span>\n        </label>\n      </fieldset>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

@@ -26,6 +26,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-input',
   '.y2-input-group',
   '.y2-label',
+  '.y2-radio-group',
   '.y2-scroll-area',
   '.y2-separator',
   '.y2-slider',

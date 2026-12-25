@@ -88,6 +88,7 @@
     "./components/input/style.css": "./dist/components/input/style.css",
     "./components/label/style.css": "./dist/components/label/style.css",
     "./components/overline/style.css": "./dist/components/overline/style.css",
+    "./components/radio-group/style.css": "./dist/components/radio-group/style.css",
     "./components/scroll-area/style.css": "./dist/components/scroll-area/style.css",
     "./components/select/style.css": "./dist/components/select/style.css",
     "./components/separator/style.css": "./dist/components/separator/style.css",

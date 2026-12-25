@@ -282,6 +282,14 @@
         }
       ],
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-radio-group",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"radio-group-heading\">\n      <h2 class=\"y2-overline\" id=\"radio-group-heading\">RadioGroup</h2>\n      <fieldset class=\"y2-radio-group\">\n        <legend class=\"y2-radio-group-legend\">Delivery format</legend>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"digest\">\n          <span>Daily digest</span>\n        </label>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"instant\" checked>\n          <span>Everything, instantly</span>\n        </label>\n        <label class=\"y2-radio\">\n          <input type=\"radio\" class=\"y2-radio-input\" name=\"format\" value=\"weekly\" disabled>\n          <span>Weekly</span>\n        </label>\n      </fieldset>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

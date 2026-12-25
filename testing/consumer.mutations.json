@@ -61,6 +61,11 @@
       "file": "src/components/toolbar/test/toolbar-consumer.test.mjs",
       "name": "^no-js toolbar.html:",
       "matches": 1
+    },
+    "reduced-motion": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^reduced-motion: animations stop when the user asks"
     }
   },
   "mutations": [
@@ -319,6 +324,22 @@
       "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-spinner {\n    animation: none;\n  }\n}",
       "replace": "",
       "test": "spinner-reduced-motion"
+    },
+    {
+      "id": "css-only-progress",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading…</p>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "progress-reduced-motion-removed",
+      "criterion": "reduced-motion",
+      "file": "src/components/progress/progress.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-progress:indeterminate {\n    animation: none;\n  }\n}",
+      "replace": "",
+      "test": "reduced-motion"
     }
   ]
 }

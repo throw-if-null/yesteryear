@@ -27,6 +27,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-input',
   '.y2-input-group',
   '.y2-label',
+  '.y2-progress',
   '.y2-radio-group',
   '.y2-scroll-area',
   '.y2-separator',
@@ -99,6 +100,23 @@ for (const engine of ENGINES) {
           [],
           'the page requested design-system JS',
         )
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+    test('reduced-motion: animations stop when the user asks', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        const page = await context.newPage()
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        const animationName = await page.evaluate(() => {
+          const bar = document.querySelector('.y2-progress:not([value])')
+          return bar ? getComputedStyle(bar).animationName : null
+        })
+        assert.equal(animationName, 'none', 'the indeterminate progress keeps animating under reduced motion')
         await context.close()
       } finally {
         await stopServer(harness)

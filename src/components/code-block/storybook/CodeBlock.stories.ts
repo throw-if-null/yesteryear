@@ -68,6 +68,14 @@ export const LanguageLabel: Story = {
   </div>
   <pre class="y2-code-block-pre"><code class="y2-code-block-code">${codeSample}</code></pre>
 </div>`,
+  play: async ({ canvasElement, step }) => {
+    await step('code-block-language: quiet label style', async () => {
+      const label = canvasElement.querySelector('.y2-code-block-language') as HTMLElement
+      const style = getComputedStyle(label)
+      await expect(style.fontFamily).toMatch(/Space Mono/)
+      await expect(style.color).toBe(resolve(label, 'color', 'var(--y2-color-text-muted)'))
+    })
+  },
 }
 
 export const TitleBar: Story = {
@@ -78,6 +86,25 @@ export const TitleBar: Story = {
   </div>
   <pre class="y2-code-block-pre"><code class="y2-code-block-code">${codeSample}</code></pre>
 </div>`,
+}
+
+export const LongFilename: Story = {
+  render: () => `<div class="y2-code-block" style="width: 200px">
+  <div class="y2-code-block-header">
+    <span class="y2-code-block-title">a-very-long-filename-that-should-truncate-with-an-ellipsis-because-it-does-not-fit.ts</span>
+  </div>
+  <pre class="y2-code-block-pre"><code class="y2-code-block-code">${codeSample}</code></pre>
+</div>`,
+  play: async ({ canvasElement, step }) => {
+    await step('code-block-title: a long filename truncates with an ellipsis', async () => {
+      const title = canvasElement.querySelector('.y2-code-block-title') as HTMLElement
+      const style = getComputedStyle(title)
+      await expect(style.fontFamily).toMatch(/Space Mono/)
+      await expect(style.fontWeight).toBe('600')
+      await expect(style.textOverflow).toBe('ellipsis')
+      await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth)
+    })
+  },
 }
 
 export const LineNumbers: Story = {
@@ -150,6 +177,7 @@ export const WrapToggle: Story = {
     const pre = canvasElement.querySelector('.y2-code-block-pre') as HTMLElement
     enhance(context.canvasElement, root)
     await step('code-block-wrap: click flips aria-pressed, data-y2-wrap and white-space', async () => {
+      await expect(getComputedStyle(wrap).flexShrink).toBe('0')
       await expect(wrap).toHaveAttribute('aria-pressed', 'false')
       await userEvent.click(wrap)
       await expect(wrap).toHaveAttribute('aria-pressed', 'true')
@@ -182,6 +210,8 @@ export const CopySuccess: Story = {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as unknown as { __copied?: string }).__copied = text } }, configurable: true, writable: true })
     enhance(context.canvasElement, root)
     await step('code-block-copy-success: click writes Copied to the status region', async () => {
+      await expect(getComputedStyle(copy).flexShrink).toBe('0')
+      await expect(getComputedStyle(status).color).toBe(resolve(status, 'color', 'var(--y2-color-text-muted)'))
       await userEvent.click(copy)
       await expect(status).toHaveTextContent('Copied')
     })

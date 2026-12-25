@@ -69,7 +69,7 @@ export const BUDGETS = {
   familyCss: 2 * 1024,
   simple: 2 * 1024,
   composite: 5 * 1024,
-  combined: 20 * 1024,
+  combined: 21 * 1024,
 }
 
 const CONTROLLER_SUBPATH = /^\.\/components\/([^/]+)$/
@@ -100,6 +100,7 @@ export function cssFamilySubpaths(exports) {
 export const TIERS = {
   'alert-dialog': 'simple',
   'code-block': 'simple',
+  'password-input': 'simple',
   'dialog': 'simple',
   'docked-panel': 'simple',
   'dropdown-menu': 'composite',

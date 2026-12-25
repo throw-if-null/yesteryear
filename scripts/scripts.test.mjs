@@ -781,3 +781,20 @@ test('behavior-catalog: the generated region round-trips and detects a changed s
   const changed = [{ path: sources[0].path, text: "test('second criterion', () => {})\n" }]
   assert.notEqual(renderCatalog(behaviorCatalog(changed)), region)
 })
+
+test('behavior-catalog: an indented backtick name resolves ${PAGE} against the file constant', () => {
+  const text = [
+    "const PAGE = 'toggle.html'",
+    "    test(`controller-page ${PAGE}: works`, async () => {})",
+  ].join('\n')
+  assert.deepEqual(nodeCriteria(text), ['controller-page toggle.html: works'])
+})
+
+test('behavior-catalog: a backtick name with an unknown interpolation is skipped', () => {
+  const text = [
+    "const PAGE = 'toggle.html'",
+    "    test(`controller-page ${OTHER}: works`, async () => {})",
+    "    test(`no-js ${PAGE}: renders`, async () => {})",
+  ].join('\n')
+  assert.deepEqual(nodeCriteria(text), ['no-js toggle.html: renders'])
+})

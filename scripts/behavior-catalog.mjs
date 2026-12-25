@@ -56,19 +56,37 @@ export function behaviorSources(root = ROOT) {
   return [...paths].sort().map(path => ({ path, text: readFileSync(join(root, path), 'utf8') }))
 }
 
-// `test('…')` / `test("…")` names, single line. `test.skip` / `test.todo` are intentionally
-// ignored: they describe work not yet guaranteed, so they must not appear as guarantees.
-// Source order is preserved: one combined pass, so a mixed file keeps its reading order.
+// `test('…')` / `test("…")` / template-literal names, at any indentation. `test.skip` /
+// `test.todo` are intentionally ignored. Template-literal names are resolved against the file's
+// own `const PAGE = '…'` when they interpolate only `${PAGE}`; any other interpolation is
+// skipped rather than guessed at, and a name with no interpolation is kept verbatim.
 export function nodeCriteria(text) {
+  const pageMatch = text.match(/\bconst\s+PAGE\s*=\s*(['"])([^'"]*)\1/)
+  const pageValue = pageMatch ? pageMatch[2] : null
   const names = []
-  for (const match of text.matchAll(/\btest(?:\.(skip|todo))?\s*\(\s*(["'])((?:\\.|(?!\2)[^\n])*)\2/g)) {
+  for (const match of text.matchAll(/\btest(?:\.(skip|todo))?\s*\(\s*(['"`])((?:\\.|(?!\2)[^\n])*)\2/g)) {
     if (match[1]) continue
     const quote = match[2]
     const raw = match[3]
-    const unescaped = quote === "'"
-      ? raw.replace(/\\'/g, "'").replace(/\\\\/g, '\\')
-      : raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\')
-    names.push(unescaped)
+    if (quote === "'") {
+      names.push(raw.replace(/\\'/g, "'").replace(/\\\\/g, '\\'))
+      continue
+    }
+    if (quote === '"') {
+      names.push(raw.replace(/\"/g, '"').replace(/\\\\/g, '\\'))
+      continue
+    }
+    // Template literal: resolve ${PAGE} only.
+    const interpolations = [...raw.matchAll(/\$\{([^}]+)\}/g)].map(item => item[1].trim())
+    if (interpolations.length === 0) {
+      names.push(raw.replace(/\\`/g, '`').replace(/\\\\/g, '\\'))
+      continue
+    }
+    if (interpolations.every(item => item === 'PAGE') && pageValue !== null) {
+      names.push(raw.replace(/\$\{PAGE\}/g, pageValue).replace(/\\`/g, '`').replace(/\\\\/g, '\\'))
+      continue
+    }
+    // Unknown interpolation: skip this name rather than guessing.
   }
   return names
 }

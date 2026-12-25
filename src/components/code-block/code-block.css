@@ -5,6 +5,32 @@
   color: var(--y2-color-text);
 }
 
+.y2-code-block-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-semibold);
+}
+
+.y2-code-block-language {
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-xs);
+  color: var(--y2-color-text-muted);
+}
+
+.y2-code-block-copy,
+.y2-code-block-wrap {
+  flex-shrink: 0;
+}
+
+.y2-code-block-status {
+  font-size: var(--y2-font-size-xs);
+  color: var(--y2-color-text-muted);
+}
+
 .y2-code-block-header {
   background: var(--y2-color-surface);
   border-bottom: var(--y2-border-width) solid var(--y2-color-border);

@@ -1,0 +1,1700 @@
+
+## Package contract
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`class-contract: every documented class and hook is styled, and every styled selector is documented or marked internal`</td></tr>
+    <tr><td>node</td><td>`native-declarations`</td></tr>
+    <tr><td>node</td><td>`native-import-without-dom`</td></tr>
+    <tr><td>node</td><td>`native-modules-mirror-source: each emitted module is one source module`</td></tr>
+    <tr><td>node</td><td>`native-output-framework-free`</td></tr>
+    <tr><td>node</td><td>`no-logging: importing the entry writes nothing and installs no handler`</td></tr>
+    <tr><td>node</td><td>`package-exports: the entry, every component subpath and the stylesheet resolve`</td></tr>
+  </tbody>
+</table>
+
+## Cross-family proofs
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>consumer</td><td>`css-only-page: the page served from a non-root path renders every CSS-only family with fonts and requests no design-system JS`</td></tr>
+    <tr><td>consumer</td><td>`css-only-page: with scripts disabled, every CSS-only family still renders from the prebuilt stylesheet`</td></tr>
+    <tr><td>consumer</td><td>`forced-colors-reflow: at 320x256 with forced colors, focus stays visible and no page overflows horizontally`</td></tr>
+    <tr><td>consumer</td><td>`lifecycle-page: every controller survives 100 open-state cycles without leaking resources or losing behavior`</td></tr>
+    <tr><td>consumer</td><td>`nested-overlays: a menu in a sheet, a select in a docked panel, a tooltip in a dialog and a dialog in a dialog close in order`</td></tr>
+    <tr><td>consumer</td><td>`packed-browser-consumer: the installed package drives every component family in a browser`</td></tr>
+    <tr><td>consumer</td><td>`packed-css-subpaths: every CSS export resolves in the tarball and selective files style a page from /ui/`</td></tr>
+    <tr><td>consumer</td><td>`packed-every-subpath: every public component subpath resolves and exposes its documented capability`</td></tr>
+    <tr><td>consumer</td><td>`packed-install: the packed entry carries the built package, stylesheet and fonts, and nothing else`</td></tr>
+    <tr><td>consumer</td><td>`packed-react-production: a production React build mounts, updates and unmounts the installed package`</td></tr>
+    <tr><td>consumer</td><td>`packed-selective-graph: a page importing one family loads no other controller family`</td></tr>
+  </tbody>
+</table>
+
+## alert-dialog
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`CancelAndConfirm`</td></tr>
+    <tr><td>browser</td><td>`MountedTogether`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>node</td><td>`alertdialog-named: the trigger opens an alert dialog named "Delete this item?" with its description`</td></tr>
+    <tr><td>node</td><td>`cancel-no-action: activating Cancel closes it with returnValue "cancel" and runs no deletion`</td></tr>
+    <tr><td>node</td><td>`confirm-once: activating Delete closes it with returnValue "confirm", and a close handler acting on confirm runs once`</td></tr>
+    <tr><td>node</td><td>`controller: a second createAlertDialog on the same dialog raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes what the controller added, and the dialog can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances no dialog and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: it finds the triggers in the dialog's shadow root`</td></tr>
+    <tr><td>node</td><td>`controller: only a show-modal button for the dialog opens it`</td></tr>
+    <tr><td>node</td><td>`controller: two alert dialogs on one page keep their own state [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup raises an error and changes nothing`</td></tr>
+    <tr><td>node</td><td>`escape-closes-no-action: Escape closes it without the confirm action`</td></tr>
+    <tr><td>node</td><td>`invoker commands open the dialog without the controller, and with it nothing fails`</td></tr>
+    <tr><td>node</td><td>`no-backdrop-dismiss: a click on the backdrop, a click on the padding and a press that straddles the edge leave it open`</td></tr>
+    <tr><td>node</td><td>`safe-initial-focus: focus is on Cancel, with a click and with the keyboard`</td></tr>
+  </tbody>
+</table>
+
+## article
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Composition`</td></tr>
+    <tr><td>browser</td><td>`RenderedMarkdown`</td></tr>
+    <tr><td>browser</td><td>`WideContent`</td></tr>
+  </tbody>
+</table>
+
+## badge
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Accent`</td></tr>
+    <tr><td>browser</td><td>`Neutral`</td></tr>
+    <tr><td>browser</td><td>`Variants`</td></tr>
+  </tbody>
+</table>
+
+## button
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Danger`</td></tr>
+    <tr><td>browser</td><td>`Defaults`</td></tr>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`Ghost`</td></tr>
+    <tr><td>browser</td><td>`IconOnly`</td></tr>
+    <tr><td>browser</td><td>`IconOnlySmall`</td></tr>
+    <tr><td>browser</td><td>`LabelAsButton`</td></tr>
+    <tr><td>browser</td><td>`LabelAsButtonDisabled`</td></tr>
+    <tr><td>browser</td><td>`Link`</td></tr>
+    <tr><td>browser</td><td>`Primary`</td></tr>
+    <tr><td>browser</td><td>`Secondary`</td></tr>
+    <tr><td>browser</td><td>`Small`</td></tr>
+  </tbody>
+</table>
+
+## code-block
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Canonical`</td></tr>
+    <tr><td>browser</td><td>`CopyFailure`</td></tr>
+    <tr><td>browser</td><td>`CopySuccess`</td></tr>
+    <tr><td>browser</td><td>`HighlightedLines`</td></tr>
+    <tr><td>browser</td><td>`IconActions`</td></tr>
+    <tr><td>browser</td><td>`LanguageLabel`</td></tr>
+    <tr><td>browser</td><td>`LineNumbers`</td></tr>
+    <tr><td>browser</td><td>`LongFilename`</td></tr>
+    <tr><td>browser</td><td>`Plain`</td></tr>
+    <tr><td>browser</td><td>`SyntaxTokens`</td></tr>
+    <tr><td>browser</td><td>`TitleBar`</td></tr>
+    <tr><td>browser</td><td>`Unenhanced`</td></tr>
+    <tr><td>browser</td><td>`UnknownToken`</td></tr>
+    <tr><td>browser</td><td>`WrapPreset`</td></tr>
+    <tr><td>browser</td><td>`WrapToggle`</td></tr>
+    <tr><td>node</td><td>`copy: a block with line spans joins each line's text with a newline, including token text`</td></tr>
+    <tr><td>node</td><td>`copy: a minimal block without line spans copies its exact code text`</td></tr>
+    <tr><td>node</td><td>`copy: a new copy replaces one already pending`</td></tr>
+    <tr><td>node</td><td>`copy: missing clipboard writes Copy failed`</td></tr>
+    <tr><td>node</td><td>`copy: promise settling after destroy writes nothing`</td></tr>
+    <tr><td>node</td><td>`copy: rejected write writes Copy failed`</td></tr>
+    <tr><td>node</td><td>`copy: status feedback and source correctness`</td></tr>
+    <tr><td>node</td><td>`destroy: handle methods raise after destroy`</td></tr>
+    <tr><td>node</td><td>`destroy: idempotent`</td></tr>
+    <tr><td>node</td><td>`destroy: leaves aria-pressed and data-y2-wrap values`</td></tr>
+    <tr><td>node</td><td>`destroy: restores the status text and clears pending work`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createCodeBlock raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup raises invalid-markup and leaves the element unchanged`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two code blocks keep their own state`</td></tr>
+    <tr><td>node</td><td>`re-create after destroy works`</td></tr>
+    <tr><td>node</td><td>`setWrapped: raises invalid-argument for non-boolean`</td></tr>
+    <tr><td>node</td><td>`setWrapped: writes without an event (no events declared)`</td></tr>
+    <tr><td>node</td><td>`the declarations type the handle for a consumer`</td></tr>
+    <tr><td>node</td><td>`wrap: click flips aria-pressed and data-y2-wrap`</td></tr>
+  </tbody>
+</table>
+
+## cover-image
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`CustomRatio`</td></tr>
+    <tr><td>browser</td><td>`EachPalette`</td></tr>
+    <tr><td>browser</td><td>`FocalPoint`</td></tr>
+    <tr><td>browser</td><td>`Hero`</td></tr>
+    <tr><td>browser</td><td>`HeroWithCaptionAndCredit`</td></tr>
+    <tr><td>browser</td><td>`NarrowAndWide`</td></tr>
+    <tr><td>browser</td><td>`PictureAndSrcset`</td></tr>
+    <tr><td>browser</td><td>`Thumbnail`</td></tr>
+  </tbody>
+</table>
+
+## dialog
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`OpensAndCloses`</td></tr>
+    <tr><td>node</td><td>`backdrop-click-closes: a click on the backdrop closes the dialog, a click inside does not`</td></tr>
+    <tr><td>node</td><td>`background-inert: while open, content outside cannot be focused or clicked`</td></tr>
+    <tr><td>node</td><td>`controller: a second createDialog on the same dialog raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes what the controller added, and the dialog can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances no dialog and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: it finds the triggers in the dialog's shadow root`</td></tr>
+    <tr><td>node</td><td>`controller: only a show-modal button for the dialog opens it`</td></tr>
+    <tr><td>node</td><td>`controller: two dialogs on one page keep their own options`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`escape-closes: Escape closes the open dialog`</td></tr>
+    <tr><td>node</td><td>`focus-returns: focus goes back to the trigger after Escape and after a backdrop click`</td></tr>
+    <tr><td>node</td><td>`initial-focus: focus goes to the first focusable element, or to the one with autofocus`</td></tr>
+    <tr><td>node</td><td>`invoker commands open the dialog without the controller, and with it nothing fails`</td></tr>
+    <tr><td>node</td><td>`listeners-cdp-agrees: the in-page registry and the Chromium CDP view agree, and destroy restores the initial set`</td></tr>
+    <tr><td>node</td><td>`listeners-engine-neutral: the registry observes the controller's listeners, and destroy() removes them, in every engine`</td></tr>
+    <tr><td>node</td><td>`nested-escape: Escape closes only the dialog opened from the other one`</td></tr>
+    <tr><td>node</td><td>`scroll-locked: while open, the page does not scroll`</td></tr>
+    <tr><td>node</td><td>`the submit button of the form closes the dialog, a type="button" button does not`</td></tr>
+    <tr><td>node</td><td>`transitions: the dialog and its backdrop fade in, and fade out where the browser supports overlay (D-05)`</td></tr>
+    <tr><td>node</td><td>`without the controller, an open dialog takes the focus, makes the page inert, and closes with Escape and its form`</td></tr>
+  </tbody>
+</table>
+
+## docked-panel
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ClosesWithButtonAndEscape`</td></tr>
+    <tr><td>browser</td><td>`EscapeInPopupClosesPopupOnly`</td></tr>
+    <tr><td>browser</td><td>`EscapeRequestsClose`</td></tr>
+    <tr><td>browser</td><td>`Left`</td></tr>
+    <tr><td>browser</td><td>`Right`</td></tr>
+    <tr><td>node</td><td>`escape-in-popup-closes-popup-only: Escape closes the listbox, then a second Escape emits one request`</td></tr>
+    <tr><td>node</td><td>`escape-outside-ignored: Escape outside the panel emits no request`</td></tr>
+    <tr><td>node</td><td>`escape-requests-close: Escape inside the panel emits one close request`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createDockedPanel raises invalid-state and changes nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: destroy() stops the close requests`</td></tr>
+    <tr><td>node</td><td>`lifecycle: importing the entry enhances nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup raises invalid-markup and changes nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid options raise invalid-argument`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two panels keep their own close requests [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`sides: reduced motion turns the slide-in off, and without it back on`</td></tr>
+  </tbody>
+</table>
+
+## dropdown-menu
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`DismissReturnsFocus`</td></tr>
+    <tr><td>browser</td><td>`ItemRunsAndCloses`</td></tr>
+    <tr><td>browser</td><td>`KeyboardNavigates`</td></tr>
+    <tr><td>browser</td><td>`KeyboardOpens`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`RadioItemSelectsAndCloses`</td></tr>
+    <tr><td>browser</td><td>`TriggerState`</td></tr>
+    <tr><td>node</td><td>`action-once-and-close: activating "Add country…" emits one click and closes the menu`</td></tr>
+    <tr><td>node</td><td>`controller: a non-boolean closeOnClick raises invalid-option and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: a second createDropdownMenu raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: the controller and positioning modules set nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two menus with different configuration keep their own state [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`dismiss-returns-focus: Escape and an outside click close the menu and return focus to the trigger, and the Escape keydown is cancelled`</td></tr>
+    <tr><td>node</td><td>`hover: hovering an enabled item focuses it, a disabled one keeps the focus`</td></tr>
+    <tr><td>node</td><td>`keyboard-navigate: ArrowDown and ArrowUp wrap, Home and End jump, a letter moves to the next match, disabled items are skipped`</td></tr>
+    <tr><td>node</td><td>`keyboard-open: Enter, Space and ArrowDown open with focus on the first item, ArrowUp with the last`</td></tr>
+    <tr><td>node</td><td>`lifecycle: the value of a destroyed handle raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`mutation: items added, removed, relabeled or disabled after creation are read on the next interaction`</td></tr>
+    <tr><td>node</td><td>`placement: a centered placement centers the menu on the trigger`</td></tr>
+    <tr><td>node</td><td>`placement: a menu taller than the space shrinks to --available-height and scrolls`</td></tr>
+    <tr><td>node</td><td>`placement: a top placement flips below when the space above is short`</td></tr>
+    <tr><td>node</td><td>`placement: the menu flips above when the space below is short`</td></tr>
+    <tr><td>node</td><td>`placement: the menu follows a scroll of an ancestor while it is open, and stops on close`</td></tr>
+    <tr><td>node</td><td>`placement: the menu opens below, start-aligned, 6 px away`</td></tr>
+    <tr><td>node</td><td>`placement: the menu repositions on a window resize while it is open`</td></tr>
+    <tr><td>node</td><td>`placement: the menu shifts back into the viewport when an edge overflows`</td></tr>
+    <tr><td>node</td><td>`radio-groups: a selection unchecks only its own group`</td></tr>
+    <tr><td>node</td><td>`radio-selects-and-closes: activating "United Kingdom" checks it alone, reports one change, closes the menu, and reopening works`</td></tr>
+    <tr><td>node</td><td>`radio-stays-open: with closeOnClick: false, activating an item selects it and the menu stays open`</td></tr>
+    <tr><td>node</td><td>`realm-iframe: a trigger inside a same-origin iframe opens, navigates, repositions, closes and returns focus in its own document`</td></tr>
+    <tr><td>node</td><td>`realm-shadow: a trigger inside a shadow root opens, navigates, closes and returns focus in the shadow tree`</td></tr>
+    <tr><td>node</td><td>`realm-unsupported: an element from a document without a window is rejected before anything changes`</td></tr>
+    <tr><td>node</td><td>`the open trigger closes on a click, and a closed one opens`</td></tr>
+    <tr><td>node</td><td>`trigger-state: the trigger has aria-haspopup="menu" and aria-expanded matching the state`</td></tr>
+    <tr><td>node</td><td>`without the controller, popovertarget opens the menu, an item does not close it, and the browser dismisses it`</td></tr>
+  </tbody>
+</table>
+
+## Example: htmx
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>consumer</td><td>`cleanup-destroys: htmx removes an enhanced element only after its handle is destroyed`</td></tr>
+    <tr><td>consumer</td><td>`history-restore: going back restores a fresh element, enhanced again without an invalid-state error`</td></tr>
+    <tr><td>consumer</td><td>`swap-enhances: an inner, outer and out-of-band swap each enhance their component once, and the components work`</td></tr>
+  </tbody>
+</table>
+
+## Example: react
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>consumer</td><td>`otel-bridge-example: a y2: transition is a span with its attributes, and a consumer reaction nests under it`</td></tr>
+    <tr><td>consumer</td><td>`otel-error-observability: a caught YesteryearError records the exception and an error status with category and code`</td></tr>
+    <tr><td>consumer</td><td>`otel-metrics-cardinality: the counters carry only closed-vocabulary attributes, with their values`</td></tr>
+    <tr><td>consumer</td><td>`otel-toast-correlation: a toast announcement names its trigger`</td></tr>
+    <tr><td>consumer</td><td>`props-update-syncs-without-event: an app data change updates the pressed state and dispatches no event`</td></tr>
+    <tr><td>consumer</td><td>`remount-fresh-controller-one-event: a remounted toggle follows the app's data and one click is one event`</td></tr>
+    <tr><td>consumer</td><td>`strict-mode-dialog-open-and-close: under Strict Mode the trigger and the form close it`</td></tr>
+    <tr><td>consumer</td><td>`strict-mode-toggle-one-event-per-click: under Strict Mode one click is one event on one controller`</td></tr>
+  </tbody>
+</table>
+
+## figure
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`FocalPoint`</td></tr>
+    <tr><td>browser</td><td>`Frame`</td></tr>
+    <tr><td>browser</td><td>`InArticle`</td></tr>
+    <tr><td>browser</td><td>`PictureAndSrcset`</td></tr>
+    <tr><td>browser</td><td>`PlainImage`</td></tr>
+    <tr><td>browser</td><td>`WideAndTall`</td></tr>
+  </tbody>
+</table>
+
+## form-field
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Basic`</td></tr>
+    <tr><td>browser</td><td>`CheckboxField`</td></tr>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`EachPalette`</td></tr>
+    <tr><td>browser</td><td>`Error`</td></tr>
+    <tr><td>browser</td><td>`Fieldset`</td></tr>
+    <tr><td>browser</td><td>`Hint`</td></tr>
+    <tr><td>browser</td><td>`LongMessages`</td></tr>
+    <tr><td>browser</td><td>`NativeSelect`</td></tr>
+    <tr><td>browser</td><td>`Required`</td></tr>
+    <tr><td>browser</td><td>`Textarea`</td></tr>
+  </tbody>
+</table>
+
+## icon
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`EveryIcon`</td></tr>
+    <tr><td>browser</td><td>`InButton`</td></tr>
+    <tr><td>browser</td><td>`InInputGroup`</td></tr>
+    <tr><td>browser</td><td>`InToolbar`</td></tr>
+    <tr><td>browser</td><td>`InheritedColor`</td></tr>
+    <tr><td>browser</td><td>`Sizes`</td></tr>
+    <tr><td>browser</td><td>`StandaloneNamed`</td></tr>
+  </tbody>
+</table>
+
+## input
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`SearchWithIcon`</td></tr>
+    <tr><td>browser</td><td>`WithLabel`</td></tr>
+  </tbody>
+</table>
+
+## label
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ForInput`</td></tr>
+  </tbody>
+</table>
+
+## overline
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`AboveAValue`</td></tr>
+    <tr><td>browser</td><td>`AsSectionHeading`</td></tr>
+  </tbody>
+</table>
+
+## palette
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`apply-read: an applied palette reads back, two elements hold different palettes, and on-primary is optional`</td></tr>
+    <tr><td>node</td><td>`invalid: each bad palette raises its documented error and changes nothing`</td></tr>
+    <tr><td>node</td><td>`no-storage: the package source uses no storage API`</td></tr>
+    <tr><td>node</td><td>`palette-tokens: the export lists exactly the eight palette roles and the derived tokens`</td></tr>
+    <tr><td>node</td><td>`serialize-parse: the text round-trips, is stable whatever the key order, and keeps on-primary`</td></tr>
+  </tbody>
+</table>
+
+## scroll-area
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`BoundedScroll`</td></tr>
+    <tr><td>browser</td><td>`KeyboardScroll`</td></tr>
+    <tr><td>browser</td><td>`LongList`</td></tr>
+    <tr><td>browser</td><td>`ScrollbarApproved`</td></tr>
+    <tr><td>node</td><td>`bounded-scroll: the content scrolls inside the area and the overscroll never chains to the page`</td></tr>
+    <tr><td>node</td><td>`keyboard-scroll: Tab focuses the area, ArrowDown scrolls it, and the focus ring shows`</td></tr>
+  </tbody>
+</table>
+
+## select
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`FormValue`</td></tr>
+    <tr><td>browser</td><td>`ListboxOpen`</td></tr>
+    <tr><td>browser</td><td>`ListboxOpenChecked`</td></tr>
+    <tr><td>browser</td><td>`NativeSelect`</td></tr>
+    <tr><td>browser</td><td>`SelectsAndShowsLabel`</td></tr>
+    <tr><td>browser</td><td>`WithoutChevron`</td></tr>
+    <tr><td>consumer</td><td>`native-select-page: a plain-text select is the native tier, with native form, events and no controller`</td></tr>
+    <tr><td>consumer</td><td>`native-select-page: with scripts disabled, the native selects render from the stylesheet alone`</td></tr>
+    <tr><td>node</td><td>`controller: a second createSelect raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: the controller and positioning modules set nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two selects with different values and placements keep their own state [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`custom-form-value: a custom select with a name submits its value, and reset restores it`</td></tr>
+    <tr><td>node</td><td>`dismiss-escape: Escape closes without changing the value, cancels the keydown, and returns focus`</td></tr>
+    <tr><td>node</td><td>`dismiss-outside: an outside press closes without change and returns focus, and its click reaches the element outside`</td></tr>
+    <tr><td>node</td><td>`hover: hovering an option focuses it`</td></tr>
+    <tr><td>node</td><td>`keyboard-navigate: the arrows wrap, Home and End jump, typeahead moves, and the highlighted option receives focus`</td></tr>
+    <tr><td>node</td><td>`keyboard-open: Enter, Space, ArrowDown and Alt+ArrowDown open with focus on the selected option, and the popup when nothing is selected`</td></tr>
+    <tr><td>node</td><td>`keyboard-select: Enter and Space select the focused option; a disabled option takes the highlight and nothing else`</td></tr>
+    <tr><td>node</td><td>`native-tier-styled: a select.y2-select renders with the trigger styles without JavaScript`</td></tr>
+    <tr><td>node</td><td>`no-chevron: the no-chevron trigger has no chevron and still selects`</td></tr>
+    <tr><td>node</td><td>`placeholder: nothing selected keeps the muted value color, and selecting fills the value`</td></tr>
+    <tr><td>node</td><td>`placement-end: with align="end" the listbox is at least the trigger\u2019s width and aligned to its end`</td></tr>
+    <tr><td>node</td><td>`placement: the listbox opens below, start-aligned, 6 px away, at least the trigger\u2019s width`</td></tr>
+    <tr><td>node</td><td>`realm-iframe: a trigger inside a same-origin iframe opens, navigates, selects and cancels an outside press in its own document`</td></tr>
+    <tr><td>node</td><td>`required-disabled: required blocks submission and disabled cannot be opened`</td></tr>
+    <tr><td>node</td><td>`rich-options: an option with a swatch and text is named by its text`</td></tr>
+    <tr><td>node</td><td>`select-closes: choosing "United Kingdom" closes the listbox, shows its label and emits one change event with GB`</td></tr>
+    <tr><td>node</td><td>`shows-label: the trigger shows the selected option\u2019s label, not its raw value`</td></tr>
+    <tr><td>node</td><td>`styles: the disabled option renders at half opacity, and the indicator shows only in the selected option`</td></tr>
+    <tr><td>node</td><td>`the open trigger closes on a press, and a closed one opens`</td></tr>
+    <tr><td>node</td><td>`trigger-state: the trigger keeps aria-haspopup="listbox" and the controller writes aria-expanded`</td></tr>
+    <tr><td>node</td><td>`without the controller, popovertarget opens the listbox, Escape closes it uncancelled, and an option click does not select`</td></tr>
+  </tbody>
+</table>
+
+## separator
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Horizontal`</td></tr>
+    <tr><td>browser</td><td>`Vertical`</td></tr>
+  </tbody>
+</table>
+
+## sheet
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`NamedByLabel`</td></tr>
+    <tr><td>browser</td><td>`OpenLeft`</td></tr>
+    <tr><td>browser</td><td>`OpenRight`</td></tr>
+    <tr><td>browser</td><td>`OpensAndCloses`</td></tr>
+    <tr><td>node</td><td>`controller: a second createSheet on the same sheet raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes what the controller added, and the sheet can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances no sheet and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two sheets on one page keep their own options [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`sheet-closes: Escape closes the open sheet, and the page scrolls again after it closed`</td></tr>
+    <tr><td>node</td><td>`sheet-closes: a click on the backdrop closes the sheet, a click inside does not`</td></tr>
+    <tr><td>node</td><td>`sheet-closes: the close button closes the sheet, and focus returns to the trigger`</td></tr>
+    <tr><td>node</td><td>`sheet-named-by-label: the aria-label names the sheet, which has no close button`</td></tr>
+    <tr><td>node</td><td>`sheet-sides: reduced motion turns the slide-in off, and without it back on`</td></tr>
+    <tr><td>node</td><td>`sheet-sides: the sheet is full height on its edge, with the inner border only`</td></tr>
+    <tr><td>node</td><td>`sheet-sides: the sheet slides in from its side, and slides out where the browser supports overlay (D-05)`</td></tr>
+  </tbody>
+</table>
+
+## slider
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`BoundsAndStep`</td></tr>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`FillShown`</td></tr>
+    <tr><td>browser</td><td>`FormValue`</td></tr>
+    <tr><td>browser</td><td>`KeyboardStep`</td></tr>
+    <tr><td>node</td><td>`bounds-and-step: End jumps to the maximum 100, and ArrowLeft steps back by 5 to 95`</td></tr>
+    <tr><td>node</td><td>`controller: a second createSlider raises invalid-state, and the first keeps the fill live`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup raises an error and changes nothing`</td></tr>
+    <tr><td>node</td><td>`disabled: neither Tab nor ArrowRight reaches the disabled range`</td></tr>
+    <tr><td>node</td><td>`fill-cross-engine: this engine shows the current value in its filled track, by key and by pointer`</td></tr>
+    <tr><td>node</td><td>`fill-explicit-style: an explicit --y2-slider-fill paints the fill, over the controller and over the native progress`</td></tr>
+    <tr><td>node</td><td>`fill-follows-bounds: End moves both the value and the fill to the maximum 100`</td></tr>
+    <tr><td>node</td><td>`fill-follows-keyboard: ArrowRight moves both the value and the fill to 61`</td></tr>
+    <tr><td>node</td><td>`fill-follows-pointer: a drag moves the value, and the fill represents the same value`</td></tr>
+    <tr><td>node</td><td>`keyboard-step: ArrowRight steps the range named "Opacity" from 60 to 61`</td></tr>
+    <tr><td>node</td><td>`rtl: the inherited direction puts the fill and the thumb at the same end`</td></tr>
+    <tr><td>node</td><td>`without-controller: the fill is Firefox's live progress or none, never a stale one`</td></tr>
+  </tbody>
+</table>
+
+## text
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Sizes`</td></tr>
+  </tbody>
+</table>
+
+## textarea
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`WithLabel`</td></tr>
+  </tbody>
+</table>
+
+## themes
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`highlight-tokens: every syntax token resolves by its recipe on the root, built-ins and a custom palette`</td></tr>
+    <tr><td>node</td><td>`mode-axis-removed: a data-mode attribute has no effect on the root (D-45)`</td></tr>
+    <tr><td>node</td><td>`palette-blocks: every built-in block sets its eight roles and on-primary`</td></tr>
+    <tr><td>node</td><td>`palette-data-equal: the native declarations export RetroPalette`</td></tr>
+    <tr><td>node</td><td>`palette-data: the entry exports the three retro palettes`</td></tr>
+    <tr><td>node</td><td>`palette-default: the root roles are the 80s pastel palette`</td></tr>
+    <tr><td>node</td><td>`palette-derived: every derived token resolves by its color-mix recipe on the root and a subtree`</td></tr>
+    <tr><td>node</td><td>`palettes-remain: each data-palette value applies exactly as the retro theme documents`</td></tr>
+    <tr><td>node</td><td>`theme-axis-removed: a data-theme attribute has no effect on the root or a subtree`</td></tr>
+  </tbody>
+</table>
+
+## toast
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ErrorStaysUntilClosed`</td></tr>
+    <tr><td>browser</td><td>`Limit`</td></tr>
+    <tr><td>browser</td><td>`Shown`</td></tr>
+    <tr><td>browser</td><td>`ShowsAndCloses`</td></tr>
+    <tr><td>browser</td><td>`TwoManagers`</td></tr>
+    <tr><td>node</td><td>`announced-once: the regions hold the newest message and never an older one`</td></tr>
+    <tr><td>node</td><td>`close: a ref closes its toast once, and close raises for an id no live toast has`</td></tr>
+    <tr><td>node</td><td>`destroy-cleans: a manager on a caller's viewport empties it and leaves it as it was`</td></tr>
+    <tr><td>node</td><td>`destroy-cleans: destroy() removes the viewport it created, ends its toasts' timeouts, and re-creation works`</td></tr>
+    <tr><td>node</td><td>`duplicate: a second createToastManager on one viewport raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`error-announced: a high-priority toast is announced through the assertive alert region`</td></tr>
+    <tr><td>node</td><td>`exit: a closing toast fades out while hidden, then disappears from the page`</td></tr>
+    <tr><td>node</td><td>`focus-not-stolen: adding a toast does not move focus, and the viewport is reachable with Tab`</td></tr>
+    <tr><td>node</td><td>`held-starts-when-shown: a released toast runs its full timeout from the moment it is shown`</td></tr>
+    <tr><td>node</td><td>`import: importing the entry creates nothing, adds nothing and raises nothing`</td></tr>
+    <tr><td>node</td><td>`invalid-arguments: wrong options raise a YesteryearError and change nothing`</td></tr>
+    <tr><td>node</td><td>`limit-boundaries: limit zero and limit one hold, show and time toasts per the documented rules`</td></tr>
+    <tr><td>node</td><td>`limit: the fourth of four toasts waits hidden until one closes`</td></tr>
+    <tr><td>node</td><td>`normal-announced-politely: a normal toast is announced through the polite status region`</td></tr>
+    <tr><td>node</td><td>`times-out: a toast closes after its timeout`</td></tr>
+    <tr><td>node</td><td>`times-out: the timeout pauses while the toast holds focus`</td></tr>
+    <tr><td>node</td><td>`times-out: the timeout pauses while the toast is hovered`</td></tr>
+    <tr><td>node</td><td>`two-managers: two managers with different configuration keep their own viewports and toasts [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`zero-limit-destroy: destroy() removes everything held, and later timeouts do nothing`</td></tr>
+    <tr><td>node</td><td>`zero-limit-explicit-close: a held toast closes exactly once and starts no other toast's timer`</td></tr>
+    <tr><td>node</td><td>`zero-limit-held: a toast held at limit zero stays live and hidden, and its timeout never starts`</td></tr>
+  </tbody>
+</table>
+
+## toggle
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`Ghost`</td></tr>
+    <tr><td>browser</td><td>`GhostPressed`</td></tr>
+    <tr><td>browser</td><td>`NotAButton`</td></tr>
+    <tr><td>browser</td><td>`SecondaryPressed`</td></tr>
+    <tr><td>node</td><td>`event: a click writes aria-pressed, then dispatches one y2:toggle-change as D-01 defines it`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a destroyed handle raises invalid-state, and a second destroy() does nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createToggle raises invalid-state, and the first controller keeps control`</td></tr>
+    <tr><td>node</td><td>`lifecycle: after destroy(), createToggle on the same button returns a new handle, and the old one stays destroyed`</td></tr>
+    <tr><td>node</td><td>`lifecycle: destroy() leaves nothing behind, and aria-pressed stays as it is`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup raises invalid-markup and leaves the element unchanged`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two toggles with different markup keep their own state and events [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`setPressed raises invalid-argument for a value that is not a boolean, and changes nothing`</td></tr>
+    <tr><td>node</td><td>`the declarations type the handle, the event and its detail for a consumer`</td></tr>
+  </tbody>
+</table>
+
+## toggle-group
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`Multiple`</td></tr>
+    <tr><td>browser</td><td>`SingleSelection`</td></tr>
+    <tr><td>node</td><td>`arrow-focus: arrows move focus among the non-disabled toggles, the tab stop follows focus, and Home and End reach the ends`</td></tr>
+    <tr><td>node</td><td>`deselect-to-empty: a click on the pressed toggle releases it, and the event reports []`</td></tr>
+    <tr><td>node</td><td>`group-disabled: on a group with aria-disabled="true", the controller disables every toggle, and destroy() undoes it`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a destroyed handle raises invalid-state, and a second destroy() does nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createToggleGroup raises invalid-state, and the first controller keeps control`</td></tr>
+    <tr><td>node</td><td>`lifecycle: after destroy(), createToggleGroup on the same group returns a new handle, and the old one stays destroyed`</td></tr>
+    <tr><td>node</td><td>`lifecycle: destroy() leaves nothing behind, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup or options raise invalid-markup or invalid-argument and leave the group unchanged`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two groups with different configuration keep their own state and events [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`multiple: with multiple, pressing a second toggle keeps the first pressed`</td></tr>
+    <tr><td>node</td><td>`single-selection: a click presses the clicked toggle, releases the others, and one event reports the value on the group (D-01, D-24)`</td></tr>
+    <tr><td>node</td><td>`the declarations type the handle, the event and its detail for a consumer`</td></tr>
+  </tbody>
+</table>
+
+## toolbar
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ArrowKeysTogglesAndTooltips`</td></tr>
+    <tr><td>browser</td><td>`ComposedTooltip`</td></tr>
+    <tr><td>browser</td><td>`DisabledItem`</td></tr>
+    <tr><td>browser</td><td>`Horizontal`</td></tr>
+    <tr><td>browser</td><td>`NativeDisabledItem`</td></tr>
+    <tr><td>browser</td><td>`Vertical`</td></tr>
+    <tr><td>node</td><td>`aria-disabled-navigation: arrows, Home and End reach the aria-disabled item, which focuses but never activates`</td></tr>
+    <tr><td>node</td><td>`arrow-focus: ArrowRight then ArrowLeft move focus and Tab leaves the toolbar`</td></tr>
+    <tr><td>node</td><td>`composed-state: clicking Place pin presses it and leaves Draw area unpressed`</td></tr>
+    <tr><td>node</td><td>`composed-tooltip: hovering Draw area shows "Draw area (D)"`</td></tr>
+    <tr><td>node</td><td>`controller: a second createToolbar raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two toolbars with different configuration keep their own roving focus [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`disabled-real-input: with trusted keyboard and pointer input, both disabled forms keep their focus and activation rules`</td></tr>
+    <tr><td>node</td><td>`native-disabled-navigation: arrows, Home and End skip the native disabled item, which never holds the tab stop`</td></tr>
+    <tr><td>node</td><td>`toolbar-named: the toolbar is exposed under its name, and Tab reaches its first item`</td></tr>
+    <tr><td>node</td><td>`vertical: ArrowDown and ArrowUp move focus`</td></tr>
+  </tbody>
+</table>
+
+## tooltip
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`AdjacentOpensInstantly`</td></tr>
+    <tr><td>browser</td><td>`DescribesTheTrigger`</td></tr>
+    <tr><td>browser</td><td>`DestroyCancelsPendingShow`</td></tr>
+    <tr><td>browser</td><td>`EscapeHides`</td></tr>
+    <tr><td>browser</td><td>`GroupShowsWithoutDelay`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`ShowsOnHoverAndFocus`</td></tr>
+    <tr><td>browser</td><td>`StaysWhileHovered`</td></tr>
+    <tr><td>node</td><td>`blur-hides: the focus leaving the trigger hides the tooltip`</td></tr>
+    <tr><td>node</td><td>`controller: a second createTooltip raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() closes an open tooltip, removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two tooltips with different configuration keep their own timing and placement`</td></tr>
+    <tr><td>node</td><td>`controller: without the controller, hovering and focusing the trigger show nothing`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`described: the trigger references the tooltip through aria-describedby`</td></tr>
+    <tr><td>node</td><td>`detached: a trigger and tooltip in a detached tree owned by the document resolve before insertion`</td></tr>
+    <tr><td>node</td><td>`escape-hides: Escape hides the tooltip and focus stays on the trigger`</td></tr>
+    <tr><td>node</td><td>`focus-shows: tabbing to the trigger shows the tooltip without the delay`</td></tr>
+    <tr><td>node</td><td>`group-adjacent: a tooltip of a group opens without the delay while another tooltip of the group is shown`</td></tr>
+    <tr><td>node</td><td>`group-delay: two tooltips in one caller-created group with delay 0 each show without delay [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`hover-shows-hides: hovering the trigger shows the tooltip after the delay, leaving the trigger hides it`</td></tr>
+    <tr><td>node</td><td>`hoverable: the pointer moving from the trigger onto the tooltip keeps it open, leaving both hides it (WCAG 1.4.13)`</td></tr>
+    <tr><td>node</td><td>`placement: a centered tooltip at the left edge shifts to the viewport padding`</td></tr>
+    <tr><td>node</td><td>`placement: a page scrolled before opening still places the tooltip against the trigger`</td></tr>
+    <tr><td>node</td><td>`placement: the tooltip flips below when the space above is short`</td></tr>
+    <tr><td>node</td><td>`placement: the tooltip follows a scroll of an ancestor while it is open, and stops on close`</td></tr>
+    <tr><td>node</td><td>`placement: the tooltip shifts back into the viewport when an edge overflows`</td></tr>
+    <tr><td>node</td><td>`reduced-motion: prefers-reduced-motion turns the fade off, and without it back on`</td></tr>
+  </tbody>
+</table>
+
+## window
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Closable`</td></tr>
+    <tr><td>browser</td><td>`Default`</td></tr>
+  </tbody>
+</table>
+
+## yesteryear-error
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`error-shape: a YesteryearError is an Error with a category, a code and a message`</td></tr>
+    <tr><td>node</td><td>`error-shape: the declarations give a consumer the categories and component-prefixed codes`</td></tr>
+    <tr><td>node</td><td>`error-shape: the native modules share one YesteryearError class`</td></tr>
+  </tbody>
+</table>
+
+## Repository tooling
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`arch-crosscut-direction: a crosscut importing a family is reported`</td></tr>
+    <tr><td>node</td><td>`arch-css-tokens: a palette read and an undeclared token are reported; declared, local and family hooks are not`</td></tr>
+    <tr><td>node</td><td>`arch-import-cycle: a cycle between crosscuts is reported`</td></tr>
+    <tr><td>node</td><td>`arch-import-graph: a family importing another family is reported with both modules`</td></tr>
+    <tr><td>node</td><td>`arch-index-entry: a deep internal export is reported; an entry and a public module are not`</td></tr>
+    <tr><td>node</td><td>`arch-pass: a conforming tree has no problems`</td></tr>
+    <tr><td>node</td><td>`docs-controllers: every component subpath needs a matching page with a Controller section`</td></tr>
+    <tr><td>node</td><td>`docs-links: a missing relative target is broken, an absolute URL and an existing file are not`</td></tr>
+    <tr><td>node</td><td>`docs-markup: the first fence of the Markup section must be html`</td></tr>
+    <tr><td>node</td><td>`docs-sections: the required headings are reported when absent`</td></tr>
+    <tr><td>node</td><td>`docs-stale: each placeholder and pre-release phrase is reported with its line`</td></tr>
+    <tr><td>node</td><td>`docs-tables: a Markdown table is found, an HTML table and prose are not`</td></tr>
+    <tr><td>node</td><td>`docs-tokens: a semantic token must be named exactly or through a documented prefix glob`</td></tr>
+    <tr><td>node</td><td>`fallbacks-group: sites are listed by capability, then path and line`</td></tr>
+    <tr><td>node</td><td>`fallbacks-malformed: missing parentheses, an empty capability and an uppercase one are reported`</td></tr>
+    <tr><td>node</td><td>`fallbacks-parse: a marked line yields its capability, line and reason`</td></tr>
+    <tr><td>node</td><td>`fallbacks-scan: the walk reads every file and keeps a capability verbatim`</td></tr>
+    <tr><td>node</td><td>`floor-report: the table names each engine, its floor build, version, features and failure`</td></tr>
+    <tr><td>node</td><td>`gate-verdict: a required check passes only when its latest run concluded successfully`</td></tr>
+    <tr><td>node</td><td>`measure-ceiling: an over-budget row is reported for the non-zero exit, a warning is not`</td></tr>
+    <tr><td>node</td><td>`measure-css-budgets: the D-50 CSS budgets and the controller budgets are in force`</td></tr>
+    <tr><td>node</td><td>`measure-discovery: the controller set is the exports map's JS family subpaths, not its CSS subpaths`</td></tr>
+    <tr><td>node</td><td>`measure-format: bytes format as the one-decimal KB the payload tables use`</td></tr>
+    <tr><td>node</td><td>`measure-graph: a module graph is the entry and the modules its relative imports reach`</td></tr>
+    <tr><td>node</td><td>`measure-gzip: the gzip -9 size is deterministic and smaller than repetitive input`</td></tr>
+    <tr><td>node</td><td>`measure-report: the report carries the stylesheet, the controller graphs and the fonts`</td></tr>
+    <tr><td>node</td><td>`measure-tier-required: a discovered controller without a declared tier fails loudly`</td></tr>
+    <tr><td>node</td><td>`measure-warning: a row warns only when it grew by more than both 5 % and 0.5 KB`</td></tr>
+    <tr><td>node</td><td>`mutation-cache: a second run of an entry reports it cached, and it runs again after a change`</td></tr>
+    <tr><td>node</td><td>`mutation-classify: a failing test kills, a passing one survives, an empty run proves nothing`</td></tr>
+    <tr><td>node</td><td>`mutation-find: the find text must occur exactly once`</td></tr>
+    <tr><td>node</td><td>`mutation-interrupt: SIGINT ends the run, restores the tree and removes the temporary copy`</td></tr>
+    <tr><td>node</td><td>`mutation-list-folder: a component folder resolves under src/components/, a path argument as given`</td></tr>
+    <tr><td>node</td><td>`mutation-list: matches and env are validated`</td></tr>
+    <tr><td>node</td><td>`mutation-manifest: a killed entry is kept and a survivor or an error is dropped`</td></tr>
+    <tr><td>node</td><td>`mutation-manifest: a missing, unreadable or older manifest is empty, and a saved one round-trips`</td></tr>
+    <tr><td>node</td><td>`mutation-manifest: an unchanged entry is cached; a changed file, test or edit runs it`</td></tr>
+    <tr><td>node</td><td>`mutation-pool: a failure starts no new task and waits for the running ones`</td></tr>
+    <tr><td>node</td><td>`mutation-pool: results keep the order of the tasks, whatever order they finish in`</td></tr>
+    <tr><td>node</td><td>`mutation-survivor: a no-op edit is classified SURVIVED, the command exits non-zero and no manifest is written`</td></tr>
+    <tr><td>node</td><td>`otel-catalog: events come from the declarations with their detail fields, and dispatched-only events join them`</td></tr>
+    <tr><td>node</td><td>`otel-catalog: the error catalog reads the category union and the literal and templated codes`</td></tr>
+    <tr><td>node</td><td>`otel-catalog: the page check names a missing event or code`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: a job that is not in the workflow is reported`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: a multi-line run is refused`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: a step added to, removed from or changed in ci.yml is reported`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: the steps of verify are the run commands of the verification jobs, in order`</td></tr>
+  </tbody>
+</table>
+# Behavior catalog
+
+This page lists every behavioral guarantee the package makes — one line per criterion, generated
+from the tests themselves, so it cannot drift. A criterion names what a consumer can observe, not
+how the code is written; see the
+[behavioral-verification protocol](https://coral.appsandtools.work/guides/behavioral-verification).
+
+## How to read it
+
+Each row is one guarantee. The **Tier** column says where it is checked:
+
+- **node** — the controller's contract, exercised against the built package in Node with a stand-in
+  element (no browser, no DOM).
+- **browser** — a story: the component's test in a real browser, with the accessibility check.
+- **consumer** — a whole page driven in real browsers, sometimes with JavaScript disabled where
+  marked.
+
+## How to challenge a line
+
+Every line is the exact name of a `test()` or a story export, so pick any criterion and ask for its
+test. The
+[mutation lists](../README.md#mutation-tests)
+prove each assertion fails when its behavior breaks: a change that makes a guarantee's test pass
+when it should fail is reported as `SURVIVED`.
+
+{/* behavior-catalog:start */}
+## Package contract
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`class-contract: every documented class and hook is styled, and every styled selector is documented or marked internal`</td></tr>
+    <tr><td>node</td><td>`native-declarations`</td></tr>
+    <tr><td>node</td><td>`native-import-without-dom`</td></tr>
+    <tr><td>node</td><td>`native-modules-mirror-source: each emitted module is one source module`</td></tr>
+    <tr><td>node</td><td>`native-output-framework-free`</td></tr>
+    <tr><td>node</td><td>`no-logging: importing the entry writes nothing and installs no handler`</td></tr>
+    <tr><td>node</td><td>`package-exports: the entry, every component subpath and the stylesheet resolve`</td></tr>
+  </tbody>
+</table>
+
+## Cross-family proofs
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>consumer</td><td>`css-only-page: the page served from a non-root path renders every CSS-only family with fonts and requests no design-system JS`</td></tr>
+    <tr><td>consumer</td><td>`css-only-page: with scripts disabled, every CSS-only family still renders from the prebuilt stylesheet`</td></tr>
+    <tr><td>consumer</td><td>`forced-colors-reflow: at 320x256 with forced colors, focus stays visible and no page overflows horizontally`</td></tr>
+    <tr><td>consumer</td><td>`lifecycle-page: every controller survives 100 open-state cycles without leaking resources or losing behavior`</td></tr>
+    <tr><td>consumer</td><td>`nested-overlays: a menu in a sheet, a select in a docked panel, a tooltip in a dialog and a dialog in a dialog close in order`</td></tr>
+    <tr><td>consumer</td><td>`packed-browser-consumer: the installed package drives every component family in a browser`</td></tr>
+    <tr><td>consumer</td><td>`packed-css-subpaths: every CSS export resolves in the tarball and selective files style a page from /ui/`</td></tr>
+    <tr><td>consumer</td><td>`packed-every-subpath: every public component subpath resolves and exposes its documented capability`</td></tr>
+    <tr><td>consumer</td><td>`packed-install: the packed entry carries the built package, stylesheet and fonts, and nothing else`</td></tr>
+    <tr><td>consumer</td><td>`packed-react-production: a production React build mounts, updates and unmounts the installed package`</td></tr>
+    <tr><td>consumer</td><td>`packed-selective-graph: a page importing one family loads no other controller family`</td></tr>
+  </tbody>
+</table>
+
+## alert-dialog
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`CancelAndConfirm`</td></tr>
+    <tr><td>browser</td><td>`MountedTogether`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>consumer</td><td>`controller-page alert-dialog.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js alert-dialog.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`alertdialog-named: the trigger opens an alert dialog named "Delete this item?" with its description`</td></tr>
+    <tr><td>node</td><td>`cancel-no-action: activating Cancel closes it with returnValue "cancel" and runs no deletion`</td></tr>
+    <tr><td>node</td><td>`confirm-once: activating Delete closes it with returnValue "confirm", and a close handler acting on confirm runs once`</td></tr>
+    <tr><td>node</td><td>`controller: a second createAlertDialog on the same dialog raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes what the controller added, and the dialog can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances no dialog and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: it finds the triggers in the dialog's shadow root`</td></tr>
+    <tr><td>node</td><td>`controller: only a show-modal button for the dialog opens it`</td></tr>
+    <tr><td>node</td><td>`controller: two alert dialogs on one page keep their own state [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup raises an error and changes nothing`</td></tr>
+    <tr><td>node</td><td>`escape-closes-no-action: Escape closes it without the confirm action`</td></tr>
+    <tr><td>node</td><td>`invoker commands open the dialog without the controller, and with it nothing fails`</td></tr>
+    <tr><td>node</td><td>`no-backdrop-dismiss: a click on the backdrop, a click on the padding and a press that straddles the edge leave it open`</td></tr>
+    <tr><td>node</td><td>`safe-initial-focus: focus is on Cancel, with a click and with the keyboard`</td></tr>
+  </tbody>
+</table>
+
+## article
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Composition`</td></tr>
+    <tr><td>browser</td><td>`RenderedMarkdown`</td></tr>
+    <tr><td>browser</td><td>`WideContent`</td></tr>
+  </tbody>
+</table>
+
+## badge
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Accent`</td></tr>
+    <tr><td>browser</td><td>`Neutral`</td></tr>
+    <tr><td>browser</td><td>`Variants`</td></tr>
+  </tbody>
+</table>
+
+## button
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Danger`</td></tr>
+    <tr><td>browser</td><td>`Defaults`</td></tr>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`Ghost`</td></tr>
+    <tr><td>browser</td><td>`IconOnly`</td></tr>
+    <tr><td>browser</td><td>`IconOnlySmall`</td></tr>
+    <tr><td>browser</td><td>`LabelAsButton`</td></tr>
+    <tr><td>browser</td><td>`LabelAsButtonDisabled`</td></tr>
+    <tr><td>browser</td><td>`Link`</td></tr>
+    <tr><td>browser</td><td>`Primary`</td></tr>
+    <tr><td>browser</td><td>`Secondary`</td></tr>
+    <tr><td>browser</td><td>`Small`</td></tr>
+  </tbody>
+</table>
+
+## code-block
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Canonical`</td></tr>
+    <tr><td>browser</td><td>`CopyFailure`</td></tr>
+    <tr><td>browser</td><td>`CopySuccess`</td></tr>
+    <tr><td>browser</td><td>`HighlightedLines`</td></tr>
+    <tr><td>browser</td><td>`IconActions`</td></tr>
+    <tr><td>browser</td><td>`LanguageLabel`</td></tr>
+    <tr><td>browser</td><td>`LineNumbers`</td></tr>
+    <tr><td>browser</td><td>`LongFilename`</td></tr>
+    <tr><td>browser</td><td>`Plain`</td></tr>
+    <tr><td>browser</td><td>`SyntaxTokens`</td></tr>
+    <tr><td>browser</td><td>`TitleBar`</td></tr>
+    <tr><td>browser</td><td>`Unenhanced`</td></tr>
+    <tr><td>browser</td><td>`UnknownToken`</td></tr>
+    <tr><td>browser</td><td>`WrapPreset`</td></tr>
+    <tr><td>browser</td><td>`WrapToggle`</td></tr>
+    <tr><td>consumer</td><td>`controller-page code-block.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js code-block.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`copy: a block with line spans joins each line's text with a newline, including token text`</td></tr>
+    <tr><td>node</td><td>`copy: a minimal block without line spans copies its exact code text`</td></tr>
+    <tr><td>node</td><td>`copy: a new copy replaces one already pending`</td></tr>
+    <tr><td>node</td><td>`copy: missing clipboard writes Copy failed`</td></tr>
+    <tr><td>node</td><td>`copy: promise settling after destroy writes nothing`</td></tr>
+    <tr><td>node</td><td>`copy: rejected write writes Copy failed`</td></tr>
+    <tr><td>node</td><td>`copy: status feedback and source correctness`</td></tr>
+    <tr><td>node</td><td>`destroy: handle methods raise after destroy`</td></tr>
+    <tr><td>node</td><td>`destroy: idempotent`</td></tr>
+    <tr><td>node</td><td>`destroy: leaves aria-pressed and data-y2-wrap values`</td></tr>
+    <tr><td>node</td><td>`destroy: restores the status text and clears pending work`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createCodeBlock raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup raises invalid-markup and leaves the element unchanged`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two code blocks keep their own state`</td></tr>
+    <tr><td>node</td><td>`re-create after destroy works`</td></tr>
+    <tr><td>node</td><td>`setWrapped: raises invalid-argument for non-boolean`</td></tr>
+    <tr><td>node</td><td>`setWrapped: writes without an event (no events declared)`</td></tr>
+    <tr><td>node</td><td>`the declarations type the handle for a consumer`</td></tr>
+    <tr><td>node</td><td>`wrap: click flips aria-pressed and data-y2-wrap`</td></tr>
+  </tbody>
+</table>
+
+## cover-image
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`CustomRatio`</td></tr>
+    <tr><td>browser</td><td>`EachPalette`</td></tr>
+    <tr><td>browser</td><td>`FocalPoint`</td></tr>
+    <tr><td>browser</td><td>`Hero`</td></tr>
+    <tr><td>browser</td><td>`HeroWithCaptionAndCredit`</td></tr>
+    <tr><td>browser</td><td>`NarrowAndWide`</td></tr>
+    <tr><td>browser</td><td>`PictureAndSrcset`</td></tr>
+    <tr><td>browser</td><td>`Thumbnail`</td></tr>
+  </tbody>
+</table>
+
+## dialog
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`OpensAndCloses`</td></tr>
+    <tr><td>consumer</td><td>`controller-page dialog.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js dialog.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`backdrop-click-closes: a click on the backdrop closes the dialog, a click inside does not`</td></tr>
+    <tr><td>node</td><td>`background-inert: while open, content outside cannot be focused or clicked`</td></tr>
+    <tr><td>node</td><td>`controller: a second createDialog on the same dialog raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes what the controller added, and the dialog can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances no dialog and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: it finds the triggers in the dialog's shadow root`</td></tr>
+    <tr><td>node</td><td>`controller: only a show-modal button for the dialog opens it`</td></tr>
+    <tr><td>node</td><td>`controller: two dialogs on one page keep their own options`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`escape-closes: Escape closes the open dialog`</td></tr>
+    <tr><td>node</td><td>`focus-returns: focus goes back to the trigger after Escape and after a backdrop click`</td></tr>
+    <tr><td>node</td><td>`initial-focus: focus goes to the first focusable element, or to the one with autofocus`</td></tr>
+    <tr><td>node</td><td>`invoker commands open the dialog without the controller, and with it nothing fails`</td></tr>
+    <tr><td>node</td><td>`listeners-cdp-agrees: the in-page registry and the Chromium CDP view agree, and destroy restores the initial set`</td></tr>
+    <tr><td>node</td><td>`listeners-engine-neutral: the registry observes the controller's listeners, and destroy() removes them, in every engine`</td></tr>
+    <tr><td>node</td><td>`nested-escape: Escape closes only the dialog opened from the other one`</td></tr>
+    <tr><td>node</td><td>`scroll-locked: while open, the page does not scroll`</td></tr>
+    <tr><td>node</td><td>`the submit button of the form closes the dialog, a type="button" button does not`</td></tr>
+    <tr><td>node</td><td>`transitions: the dialog and its backdrop fade in, and fade out where the browser supports overlay (D-05)`</td></tr>
+    <tr><td>node</td><td>`without the controller, an open dialog takes the focus, makes the page inert, and closes with Escape and its form`</td></tr>
+  </tbody>
+</table>
+
+## docked-panel
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ClosesWithButtonAndEscape`</td></tr>
+    <tr><td>browser</td><td>`EscapeInPopupClosesPopupOnly`</td></tr>
+    <tr><td>browser</td><td>`EscapeRequestsClose`</td></tr>
+    <tr><td>browser</td><td>`Left`</td></tr>
+    <tr><td>browser</td><td>`Right`</td></tr>
+    <tr><td>consumer</td><td>`controller-page docked-panel.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js docked-panel.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`escape-in-popup-closes-popup-only: Escape closes the listbox, then a second Escape emits one request`</td></tr>
+    <tr><td>node</td><td>`escape-outside-ignored: Escape outside the panel emits no request`</td></tr>
+    <tr><td>node</td><td>`escape-requests-close: Escape inside the panel emits one close request`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createDockedPanel raises invalid-state and changes nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: destroy() stops the close requests`</td></tr>
+    <tr><td>node</td><td>`lifecycle: importing the entry enhances nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup raises invalid-markup and changes nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid options raise invalid-argument`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two panels keep their own close requests [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`sides: reduced motion turns the slide-in off, and without it back on`</td></tr>
+  </tbody>
+</table>
+
+## dropdown-menu
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`DismissReturnsFocus`</td></tr>
+    <tr><td>browser</td><td>`ItemRunsAndCloses`</td></tr>
+    <tr><td>browser</td><td>`KeyboardNavigates`</td></tr>
+    <tr><td>browser</td><td>`KeyboardOpens`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`RadioItemSelectsAndCloses`</td></tr>
+    <tr><td>browser</td><td>`TriggerState`</td></tr>
+    <tr><td>consumer</td><td>`controller-page dropdown-menu.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js dropdown-menu.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`action-once-and-close: activating "Add country…" emits one click and closes the menu`</td></tr>
+    <tr><td>node</td><td>`controller: a non-boolean closeOnClick raises invalid-option and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: a second createDropdownMenu raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: the controller and positioning modules set nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two menus with different configuration keep their own state [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`dismiss-returns-focus: Escape and an outside click close the menu and return focus to the trigger, and the Escape keydown is cancelled`</td></tr>
+    <tr><td>node</td><td>`hover: hovering an enabled item focuses it, a disabled one keeps the focus`</td></tr>
+    <tr><td>node</td><td>`keyboard-navigate: ArrowDown and ArrowUp wrap, Home and End jump, a letter moves to the next match, disabled items are skipped`</td></tr>
+    <tr><td>node</td><td>`keyboard-open: Enter, Space and ArrowDown open with focus on the first item, ArrowUp with the last`</td></tr>
+    <tr><td>node</td><td>`lifecycle: the value of a destroyed handle raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`mutation: items added, removed, relabeled or disabled after creation are read on the next interaction`</td></tr>
+    <tr><td>node</td><td>`placement: a centered placement centers the menu on the trigger`</td></tr>
+    <tr><td>node</td><td>`placement: a menu taller than the space shrinks to --available-height and scrolls`</td></tr>
+    <tr><td>node</td><td>`placement: a top placement flips below when the space above is short`</td></tr>
+    <tr><td>node</td><td>`placement: the menu flips above when the space below is short`</td></tr>
+    <tr><td>node</td><td>`placement: the menu follows a scroll of an ancestor while it is open, and stops on close`</td></tr>
+    <tr><td>node</td><td>`placement: the menu opens below, start-aligned, 6 px away`</td></tr>
+    <tr><td>node</td><td>`placement: the menu repositions on a window resize while it is open`</td></tr>
+    <tr><td>node</td><td>`placement: the menu shifts back into the viewport when an edge overflows`</td></tr>
+    <tr><td>node</td><td>`radio-groups: a selection unchecks only its own group`</td></tr>
+    <tr><td>node</td><td>`radio-selects-and-closes: activating "United Kingdom" checks it alone, reports one change, closes the menu, and reopening works`</td></tr>
+    <tr><td>node</td><td>`radio-stays-open: with closeOnClick: false, activating an item selects it and the menu stays open`</td></tr>
+    <tr><td>node</td><td>`realm-iframe: a trigger inside a same-origin iframe opens, navigates, repositions, closes and returns focus in its own document`</td></tr>
+    <tr><td>node</td><td>`realm-shadow: a trigger inside a shadow root opens, navigates, closes and returns focus in the shadow tree`</td></tr>
+    <tr><td>node</td><td>`realm-unsupported: an element from a document without a window is rejected before anything changes`</td></tr>
+    <tr><td>node</td><td>`the open trigger closes on a click, and a closed one opens`</td></tr>
+    <tr><td>node</td><td>`trigger-state: the trigger has aria-haspopup="menu" and aria-expanded matching the state`</td></tr>
+    <tr><td>node</td><td>`without the controller, popovertarget opens the menu, an item does not close it, and the browser dismisses it`</td></tr>
+  </tbody>
+</table>
+
+## Example: htmx
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>consumer</td><td>`cleanup-destroys: htmx removes an enhanced element only after its handle is destroyed`</td></tr>
+    <tr><td>consumer</td><td>`history-restore: going back restores a fresh element, enhanced again without an invalid-state error`</td></tr>
+    <tr><td>consumer</td><td>`swap-enhances: an inner, outer and out-of-band swap each enhance their component once, and the components work`</td></tr>
+  </tbody>
+</table>
+
+## Example: react
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>consumer</td><td>`otel-bridge-example: a y2: transition is a span with its attributes, and a consumer reaction nests under it`</td></tr>
+    <tr><td>consumer</td><td>`otel-error-observability: a caught YesteryearError records the exception and an error status with category and code`</td></tr>
+    <tr><td>consumer</td><td>`otel-metrics-cardinality: the counters carry only closed-vocabulary attributes, with their values`</td></tr>
+    <tr><td>consumer</td><td>`otel-toast-correlation: a toast announcement names its trigger`</td></tr>
+    <tr><td>consumer</td><td>`props-update-syncs-without-event: an app data change updates the pressed state and dispatches no event`</td></tr>
+    <tr><td>consumer</td><td>`remount-fresh-controller-one-event: a remounted toggle follows the app's data and one click is one event`</td></tr>
+    <tr><td>consumer</td><td>`strict-mode-dialog-open-and-close: under Strict Mode the trigger and the form close it`</td></tr>
+    <tr><td>consumer</td><td>`strict-mode-toggle-one-event-per-click: under Strict Mode one click is one event on one controller`</td></tr>
+  </tbody>
+</table>
+
+## figure
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`FocalPoint`</td></tr>
+    <tr><td>browser</td><td>`Frame`</td></tr>
+    <tr><td>browser</td><td>`InArticle`</td></tr>
+    <tr><td>browser</td><td>`PictureAndSrcset`</td></tr>
+    <tr><td>browser</td><td>`PlainImage`</td></tr>
+    <tr><td>browser</td><td>`WideAndTall`</td></tr>
+  </tbody>
+</table>
+
+## form-field
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Basic`</td></tr>
+    <tr><td>browser</td><td>`CheckboxField`</td></tr>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`EachPalette`</td></tr>
+    <tr><td>browser</td><td>`Error`</td></tr>
+    <tr><td>browser</td><td>`Fieldset`</td></tr>
+    <tr><td>browser</td><td>`Hint`</td></tr>
+    <tr><td>browser</td><td>`LongMessages`</td></tr>
+    <tr><td>browser</td><td>`NativeSelect`</td></tr>
+    <tr><td>browser</td><td>`Required`</td></tr>
+    <tr><td>browser</td><td>`Textarea`</td></tr>
+  </tbody>
+</table>
+
+## icon
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`EveryIcon`</td></tr>
+    <tr><td>browser</td><td>`InButton`</td></tr>
+    <tr><td>browser</td><td>`InInputGroup`</td></tr>
+    <tr><td>browser</td><td>`InToolbar`</td></tr>
+    <tr><td>browser</td><td>`InheritedColor`</td></tr>
+    <tr><td>browser</td><td>`Sizes`</td></tr>
+    <tr><td>browser</td><td>`StandaloneNamed`</td></tr>
+  </tbody>
+</table>
+
+## input
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`SearchWithIcon`</td></tr>
+    <tr><td>browser</td><td>`WithLabel`</td></tr>
+  </tbody>
+</table>
+
+## label
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ForInput`</td></tr>
+  </tbody>
+</table>
+
+## overline
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`AboveAValue`</td></tr>
+    <tr><td>browser</td><td>`AsSectionHeading`</td></tr>
+  </tbody>
+</table>
+
+## palette
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`apply-read: an applied palette reads back, two elements hold different palettes, and on-primary is optional`</td></tr>
+    <tr><td>node</td><td>`invalid: each bad palette raises its documented error and changes nothing`</td></tr>
+    <tr><td>node</td><td>`no-storage: the package source uses no storage API`</td></tr>
+    <tr><td>node</td><td>`palette-tokens: the export lists exactly the eight palette roles and the derived tokens`</td></tr>
+    <tr><td>node</td><td>`serialize-parse: the text round-trips, is stable whatever the key order, and keeps on-primary`</td></tr>
+  </tbody>
+</table>
+
+## scroll-area
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`BoundedScroll`</td></tr>
+    <tr><td>browser</td><td>`KeyboardScroll`</td></tr>
+    <tr><td>browser</td><td>`LongList`</td></tr>
+    <tr><td>browser</td><td>`ScrollbarApproved`</td></tr>
+    <tr><td>node</td><td>`bounded-scroll: the content scrolls inside the area and the overscroll never chains to the page`</td></tr>
+    <tr><td>node</td><td>`keyboard-scroll: Tab focuses the area, ArrowDown scrolls it, and the focus ring shows`</td></tr>
+  </tbody>
+</table>
+
+## select
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`FormValue`</td></tr>
+    <tr><td>browser</td><td>`ListboxOpen`</td></tr>
+    <tr><td>browser</td><td>`ListboxOpenChecked`</td></tr>
+    <tr><td>browser</td><td>`NativeSelect`</td></tr>
+    <tr><td>browser</td><td>`SelectsAndShowsLabel`</td></tr>
+    <tr><td>browser</td><td>`WithoutChevron`</td></tr>
+    <tr><td>consumer</td><td>`native-select-page: a plain-text select is the native tier, with native form, events and no controller`</td></tr>
+    <tr><td>consumer</td><td>`native-select-page: with scripts disabled, the native selects render from the stylesheet alone`</td></tr>
+    <tr><td>node</td><td>`controller: a second createSelect raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: the controller and positioning modules set nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two selects with different values and placements keep their own state [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`custom-form-value: a custom select with a name submits its value, and reset restores it`</td></tr>
+    <tr><td>node</td><td>`dismiss-escape: Escape closes without changing the value, cancels the keydown, and returns focus`</td></tr>
+    <tr><td>node</td><td>`dismiss-outside: an outside press closes without change and returns focus, and its click reaches the element outside`</td></tr>
+    <tr><td>node</td><td>`hover: hovering an option focuses it`</td></tr>
+    <tr><td>node</td><td>`keyboard-navigate: the arrows wrap, Home and End jump, typeahead moves, and the highlighted option receives focus`</td></tr>
+    <tr><td>node</td><td>`keyboard-open: Enter, Space, ArrowDown and Alt+ArrowDown open with focus on the selected option, and the popup when nothing is selected`</td></tr>
+    <tr><td>node</td><td>`keyboard-select: Enter and Space select the focused option; a disabled option takes the highlight and nothing else`</td></tr>
+    <tr><td>node</td><td>`native-tier-styled: a select.y2-select renders with the trigger styles without JavaScript`</td></tr>
+    <tr><td>node</td><td>`no-chevron: the no-chevron trigger has no chevron and still selects`</td></tr>
+    <tr><td>node</td><td>`placeholder: nothing selected keeps the muted value color, and selecting fills the value`</td></tr>
+    <tr><td>node</td><td>`placement-end: with align="end" the listbox is at least the trigger\u2019s width and aligned to its end`</td></tr>
+    <tr><td>node</td><td>`placement: the listbox opens below, start-aligned, 6 px away, at least the trigger\u2019s width`</td></tr>
+    <tr><td>node</td><td>`realm-iframe: a trigger inside a same-origin iframe opens, navigates, selects and cancels an outside press in its own document`</td></tr>
+    <tr><td>node</td><td>`required-disabled: required blocks submission and disabled cannot be opened`</td></tr>
+    <tr><td>node</td><td>`rich-options: an option with a swatch and text is named by its text`</td></tr>
+    <tr><td>node</td><td>`select-closes: choosing "United Kingdom" closes the listbox, shows its label and emits one change event with GB`</td></tr>
+    <tr><td>node</td><td>`shows-label: the trigger shows the selected option\u2019s label, not its raw value`</td></tr>
+    <tr><td>node</td><td>`styles: the disabled option renders at half opacity, and the indicator shows only in the selected option`</td></tr>
+    <tr><td>node</td><td>`the open trigger closes on a press, and a closed one opens`</td></tr>
+    <tr><td>node</td><td>`trigger-state: the trigger keeps aria-haspopup="listbox" and the controller writes aria-expanded`</td></tr>
+    <tr><td>node</td><td>`without the controller, popovertarget opens the listbox, Escape closes it uncancelled, and an option click does not select`</td></tr>
+  </tbody>
+</table>
+
+## separator
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Horizontal`</td></tr>
+    <tr><td>browser</td><td>`Vertical`</td></tr>
+  </tbody>
+</table>
+
+## sheet
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`NamedByLabel`</td></tr>
+    <tr><td>browser</td><td>`OpenLeft`</td></tr>
+    <tr><td>browser</td><td>`OpenRight`</td></tr>
+    <tr><td>browser</td><td>`OpensAndCloses`</td></tr>
+    <tr><td>consumer</td><td>`controller-page sheet.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js sheet.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`controller: a second createSheet on the same sheet raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes what the controller added, and the sheet can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances no sheet and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two sheets on one page keep their own options [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`sheet-closes: Escape closes the open sheet, and the page scrolls again after it closed`</td></tr>
+    <tr><td>node</td><td>`sheet-closes: a click on the backdrop closes the sheet, a click inside does not`</td></tr>
+    <tr><td>node</td><td>`sheet-closes: the close button closes the sheet, and focus returns to the trigger`</td></tr>
+    <tr><td>node</td><td>`sheet-named-by-label: the aria-label names the sheet, which has no close button`</td></tr>
+    <tr><td>node</td><td>`sheet-sides: reduced motion turns the slide-in off, and without it back on`</td></tr>
+    <tr><td>node</td><td>`sheet-sides: the sheet is full height on its edge, with the inner border only`</td></tr>
+    <tr><td>node</td><td>`sheet-sides: the sheet slides in from its side, and slides out where the browser supports overlay (D-05)`</td></tr>
+  </tbody>
+</table>
+
+## slider
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`BoundsAndStep`</td></tr>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`FillShown`</td></tr>
+    <tr><td>browser</td><td>`FormValue`</td></tr>
+    <tr><td>browser</td><td>`KeyboardStep`</td></tr>
+    <tr><td>node</td><td>`bounds-and-step: End jumps to the maximum 100, and ArrowLeft steps back by 5 to 95`</td></tr>
+    <tr><td>node</td><td>`controller: a second createSlider raises invalid-state, and the first keeps the fill live`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup raises an error and changes nothing`</td></tr>
+    <tr><td>node</td><td>`disabled: neither Tab nor ArrowRight reaches the disabled range`</td></tr>
+    <tr><td>node</td><td>`fill-cross-engine: this engine shows the current value in its filled track, by key and by pointer`</td></tr>
+    <tr><td>node</td><td>`fill-explicit-style: an explicit --y2-slider-fill paints the fill, over the controller and over the native progress`</td></tr>
+    <tr><td>node</td><td>`fill-follows-bounds: End moves both the value and the fill to the maximum 100`</td></tr>
+    <tr><td>node</td><td>`fill-follows-keyboard: ArrowRight moves both the value and the fill to 61`</td></tr>
+    <tr><td>node</td><td>`fill-follows-pointer: a drag moves the value, and the fill represents the same value`</td></tr>
+    <tr><td>node</td><td>`keyboard-step: ArrowRight steps the range named "Opacity" from 60 to 61`</td></tr>
+    <tr><td>node</td><td>`rtl: the inherited direction puts the fill and the thumb at the same end`</td></tr>
+    <tr><td>node</td><td>`without-controller: the fill is Firefox's live progress or none, never a stale one`</td></tr>
+  </tbody>
+</table>
+
+## text
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Sizes`</td></tr>
+  </tbody>
+</table>
+
+## textarea
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`WithLabel`</td></tr>
+  </tbody>
+</table>
+
+## themes
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`highlight-tokens: every syntax token resolves by its recipe on the root, built-ins and a custom palette`</td></tr>
+    <tr><td>node</td><td>`mode-axis-removed: a data-mode attribute has no effect on the root (D-45)`</td></tr>
+    <tr><td>node</td><td>`palette-blocks: every built-in block sets its eight roles and on-primary`</td></tr>
+    <tr><td>node</td><td>`palette-data-equal: the native declarations export RetroPalette`</td></tr>
+    <tr><td>node</td><td>`palette-data: the entry exports the three retro palettes`</td></tr>
+    <tr><td>node</td><td>`palette-default: the root roles are the 80s pastel palette`</td></tr>
+    <tr><td>node</td><td>`palette-derived: every derived token resolves by its color-mix recipe on the root and a subtree`</td></tr>
+    <tr><td>node</td><td>`palettes-remain: each data-palette value applies exactly as the retro theme documents`</td></tr>
+    <tr><td>node</td><td>`theme-axis-removed: a data-theme attribute has no effect on the root or a subtree`</td></tr>
+  </tbody>
+</table>
+
+## toast
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ErrorStaysUntilClosed`</td></tr>
+    <tr><td>browser</td><td>`Limit`</td></tr>
+    <tr><td>browser</td><td>`Shown`</td></tr>
+    <tr><td>browser</td><td>`ShowsAndCloses`</td></tr>
+    <tr><td>browser</td><td>`TwoManagers`</td></tr>
+    <tr><td>consumer</td><td>`controller-page toast.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js toast.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`announced-once: the regions hold the newest message and never an older one`</td></tr>
+    <tr><td>node</td><td>`close: a ref closes its toast once, and close raises for an id no live toast has`</td></tr>
+    <tr><td>node</td><td>`destroy-cleans: a manager on a caller's viewport empties it and leaves it as it was`</td></tr>
+    <tr><td>node</td><td>`destroy-cleans: destroy() removes the viewport it created, ends its toasts' timeouts, and re-creation works`</td></tr>
+    <tr><td>node</td><td>`duplicate: a second createToastManager on one viewport raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`error-announced: a high-priority toast is announced through the assertive alert region`</td></tr>
+    <tr><td>node</td><td>`exit: a closing toast fades out while hidden, then disappears from the page`</td></tr>
+    <tr><td>node</td><td>`focus-not-stolen: adding a toast does not move focus, and the viewport is reachable with Tab`</td></tr>
+    <tr><td>node</td><td>`held-starts-when-shown: a released toast runs its full timeout from the moment it is shown`</td></tr>
+    <tr><td>node</td><td>`import: importing the entry creates nothing, adds nothing and raises nothing`</td></tr>
+    <tr><td>node</td><td>`invalid-arguments: wrong options raise a YesteryearError and change nothing`</td></tr>
+    <tr><td>node</td><td>`limit-boundaries: limit zero and limit one hold, show and time toasts per the documented rules`</td></tr>
+    <tr><td>node</td><td>`limit: the fourth of four toasts waits hidden until one closes`</td></tr>
+    <tr><td>node</td><td>`normal-announced-politely: a normal toast is announced through the polite status region`</td></tr>
+    <tr><td>node</td><td>`times-out: a toast closes after its timeout`</td></tr>
+    <tr><td>node</td><td>`times-out: the timeout pauses while the toast holds focus`</td></tr>
+    <tr><td>node</td><td>`times-out: the timeout pauses while the toast is hovered`</td></tr>
+    <tr><td>node</td><td>`two-managers: two managers with different configuration keep their own viewports and toasts [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`zero-limit-destroy: destroy() removes everything held, and later timeouts do nothing`</td></tr>
+    <tr><td>node</td><td>`zero-limit-explicit-close: a held toast closes exactly once and starts no other toast's timer`</td></tr>
+    <tr><td>node</td><td>`zero-limit-held: a toast held at limit zero stays live and hidden, and its timeout never starts`</td></tr>
+  </tbody>
+</table>
+
+## toggle
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`Ghost`</td></tr>
+    <tr><td>browser</td><td>`GhostPressed`</td></tr>
+    <tr><td>browser</td><td>`NotAButton`</td></tr>
+    <tr><td>browser</td><td>`SecondaryPressed`</td></tr>
+    <tr><td>consumer</td><td>`controller-page toggle.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js toggle.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`event: a click writes aria-pressed, then dispatches one y2:toggle-change as D-01 defines it`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a destroyed handle raises invalid-state, and a second destroy() does nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createToggle raises invalid-state, and the first controller keeps control`</td></tr>
+    <tr><td>node</td><td>`lifecycle: after destroy(), createToggle on the same button returns a new handle, and the old one stays destroyed`</td></tr>
+    <tr><td>node</td><td>`lifecycle: destroy() leaves nothing behind, and aria-pressed stays as it is`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup raises invalid-markup and leaves the element unchanged`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two toggles with different markup keep their own state and events [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`setPressed raises invalid-argument for a value that is not a boolean, and changes nothing`</td></tr>
+    <tr><td>node</td><td>`the declarations type the handle, the event and its detail for a consumer`</td></tr>
+  </tbody>
+</table>
+
+## toggle-group
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Disabled`</td></tr>
+    <tr><td>browser</td><td>`Multiple`</td></tr>
+    <tr><td>browser</td><td>`SingleSelection`</td></tr>
+    <tr><td>consumer</td><td>`controller-page toggle-group.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js toggle-group.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`arrow-focus: arrows move focus among the non-disabled toggles, the tab stop follows focus, and Home and End reach the ends`</td></tr>
+    <tr><td>node</td><td>`deselect-to-empty: a click on the pressed toggle releases it, and the event reports []`</td></tr>
+    <tr><td>node</td><td>`group-disabled: on a group with aria-disabled="true", the controller disables every toggle, and destroy() undoes it`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a destroyed handle raises invalid-state, and a second destroy() does nothing`</td></tr>
+    <tr><td>node</td><td>`lifecycle: a second createToggleGroup raises invalid-state, and the first controller keeps control`</td></tr>
+    <tr><td>node</td><td>`lifecycle: after destroy(), createToggleGroup on the same group returns a new handle, and the old one stays destroyed`</td></tr>
+    <tr><td>node</td><td>`lifecycle: destroy() leaves nothing behind, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`lifecycle: invalid markup or options raise invalid-markup or invalid-argument and leave the group unchanged`</td></tr>
+    <tr><td>node</td><td>`lifecycle: two groups with different configuration keep their own state and events [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`multiple: with multiple, pressing a second toggle keeps the first pressed`</td></tr>
+    <tr><td>node</td><td>`single-selection: a click presses the clicked toggle, releases the others, and one event reports the value on the group (D-01, D-24)`</td></tr>
+    <tr><td>node</td><td>`the declarations type the handle, the event and its detail for a consumer`</td></tr>
+  </tbody>
+</table>
+
+## toolbar
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`ArrowKeysTogglesAndTooltips`</td></tr>
+    <tr><td>browser</td><td>`ComposedTooltip`</td></tr>
+    <tr><td>browser</td><td>`DisabledItem`</td></tr>
+    <tr><td>browser</td><td>`Horizontal`</td></tr>
+    <tr><td>browser</td><td>`NativeDisabledItem`</td></tr>
+    <tr><td>browser</td><td>`Vertical`</td></tr>
+    <tr><td>consumer</td><td>`controller-page toolbar.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js toolbar.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`aria-disabled-navigation: arrows, Home and End reach the aria-disabled item, which focuses but never activates`</td></tr>
+    <tr><td>node</td><td>`arrow-focus: ArrowRight then ArrowLeft move focus and Tab leaves the toolbar`</td></tr>
+    <tr><td>node</td><td>`composed-state: clicking Place pin presses it and leaves Draw area unpressed`</td></tr>
+    <tr><td>node</td><td>`composed-tooltip: hovering Draw area shows "Draw area (D)"`</td></tr>
+    <tr><td>node</td><td>`controller: a second createToolbar raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two toolbars with different configuration keep their own roving focus [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`disabled-real-input: with trusted keyboard and pointer input, both disabled forms keep their focus and activation rules`</td></tr>
+    <tr><td>node</td><td>`native-disabled-navigation: arrows, Home and End skip the native disabled item, which never holds the tab stop`</td></tr>
+    <tr><td>node</td><td>`toolbar-named: the toolbar is exposed under its name, and Tab reaches its first item`</td></tr>
+    <tr><td>node</td><td>`vertical: ArrowDown and ArrowUp move focus`</td></tr>
+  </tbody>
+</table>
+
+## tooltip
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`AdjacentOpensInstantly`</td></tr>
+    <tr><td>browser</td><td>`DescribesTheTrigger`</td></tr>
+    <tr><td>browser</td><td>`DestroyCancelsPendingShow`</td></tr>
+    <tr><td>browser</td><td>`EscapeHides`</td></tr>
+    <tr><td>browser</td><td>`GroupShowsWithoutDelay`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`ShowsOnHoverAndFocus`</td></tr>
+    <tr><td>browser</td><td>`StaysWhileHovered`</td></tr>
+    <tr><td>consumer</td><td>`controller-page tooltip.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js tooltip.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`blur-hides: the focus leaving the trigger hides the tooltip`</td></tr>
+    <tr><td>node</td><td>`controller: a second createTooltip raises invalid-state, and the first keeps control`</td></tr>
+    <tr><td>node</td><td>`controller: destroy() closes an open tooltip, removes everything it added, and the element can be enhanced again`</td></tr>
+    <tr><td>node</td><td>`controller: importing the entry enhances nothing and changes nothing`</td></tr>
+    <tr><td>node</td><td>`controller: two tooltips with different configuration keep their own timing and placement`</td></tr>
+    <tr><td>node</td><td>`controller: without the controller, hovering and focusing the trigger show nothing`</td></tr>
+    <tr><td>node</td><td>`controller: wrong markup or options raise an error and change nothing`</td></tr>
+    <tr><td>node</td><td>`described: the trigger references the tooltip through aria-describedby`</td></tr>
+    <tr><td>node</td><td>`detached: a trigger and tooltip in a detached tree owned by the document resolve before insertion`</td></tr>
+    <tr><td>node</td><td>`escape-hides: Escape hides the tooltip and focus stays on the trigger`</td></tr>
+    <tr><td>node</td><td>`focus-shows: tabbing to the trigger shows the tooltip without the delay`</td></tr>
+    <tr><td>node</td><td>`group-adjacent: a tooltip of a group opens without the delay while another tooltip of the group is shown`</td></tr>
+    <tr><td>node</td><td>`group-delay: two tooltips in one caller-created group with delay 0 each show without delay [LIB-13]`</td></tr>
+    <tr><td>node</td><td>`hover-shows-hides: hovering the trigger shows the tooltip after the delay, leaving the trigger hides it`</td></tr>
+    <tr><td>node</td><td>`hoverable: the pointer moving from the trigger onto the tooltip keeps it open, leaving both hides it (WCAG 1.4.13)`</td></tr>
+    <tr><td>node</td><td>`placement: a centered tooltip at the left edge shifts to the viewport padding`</td></tr>
+    <tr><td>node</td><td>`placement: a page scrolled before opening still places the tooltip against the trigger`</td></tr>
+    <tr><td>node</td><td>`placement: the tooltip flips below when the space above is short`</td></tr>
+    <tr><td>node</td><td>`placement: the tooltip follows a scroll of an ancestor while it is open, and stops on close`</td></tr>
+    <tr><td>node</td><td>`placement: the tooltip shifts back into the viewport when an edge overflows`</td></tr>
+    <tr><td>node</td><td>`reduced-motion: prefers-reduced-motion turns the fade off, and without it back on`</td></tr>
+  </tbody>
+</table>
+
+## window
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`Closable`</td></tr>
+    <tr><td>browser</td><td>`Default`</td></tr>
+  </tbody>
+</table>
+
+## yesteryear-error
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`error-shape: a YesteryearError is an Error with a category, a code and a message`</td></tr>
+    <tr><td>node</td><td>`error-shape: the declarations give a consumer the categories and component-prefixed codes`</td></tr>
+    <tr><td>node</td><td>`error-shape: the native modules share one YesteryearError class`</td></tr>
+  </tbody>
+</table>
+
+## Repository tooling
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>node</td><td>`arch-crosscut-direction: a crosscut importing a family is reported`</td></tr>
+    <tr><td>node</td><td>`arch-css-tokens: a palette read and an undeclared token are reported; declared, local and family hooks are not`</td></tr>
+    <tr><td>node</td><td>`arch-import-cycle: a cycle between crosscuts is reported`</td></tr>
+    <tr><td>node</td><td>`arch-import-graph: a family importing another family is reported with both modules`</td></tr>
+    <tr><td>node</td><td>`arch-index-entry: a deep internal export is reported; an entry and a public module are not`</td></tr>
+    <tr><td>node</td><td>`arch-pass: a conforming tree has no problems`</td></tr>
+    <tr><td>node</td><td>`behavior-catalog: a backtick name with an unknown interpolation is skipped`</td></tr>
+    <tr><td>node</td><td>`behavior-catalog: a source path maps to its section and tier`</td></tr>
+    <tr><td>node</td><td>`behavior-catalog: an indented backtick name resolves ${PAGE} against the file constant`</td></tr>
+    <tr><td>node</td><td>`behavior-catalog: browser criteria are the Story and StoryObj exports, verbatim`</td></tr>
+    <tr><td>node</td><td>`behavior-catalog: node criteria are extracted from both quote styles, with apostrophes and skips handled`</td></tr>
+    <tr><td>node</td><td>`behavior-catalog: the generated region round-trips and detects a changed source`</td></tr>
+    <tr><td>node</td><td>`controller-page toggle.html: works`</td></tr>
+    <tr><td>node</td><td>`docs-controllers: every component subpath needs a matching page with a Controller section`</td></tr>
+    <tr><td>node</td><td>`docs-links: a missing relative target is broken, an absolute URL and an existing file are not`</td></tr>
+    <tr><td>node</td><td>`docs-markup: the first fence of the Markup section must be html`</td></tr>
+    <tr><td>node</td><td>`docs-sections: the required headings are reported when absent`</td></tr>
+    <tr><td>node</td><td>`docs-stale: each placeholder and pre-release phrase is reported with its line`</td></tr>
+    <tr><td>node</td><td>`docs-tables: a Markdown table is found, an HTML table and prose are not`</td></tr>
+    <tr><td>node</td><td>`docs-tokens: a semantic token must be named exactly or through a documented prefix glob`</td></tr>
+    <tr><td>node</td><td>`double quoted with an apostrophe\'s value`</td></tr>
+    <tr><td>node</td><td>`fallbacks-group: sites are listed by capability, then path and line`</td></tr>
+    <tr><td>node</td><td>`fallbacks-malformed: missing parentheses, an empty capability and an uppercase one are reported`</td></tr>
+    <tr><td>node</td><td>`fallbacks-parse: a marked line yields its capability, line and reason`</td></tr>
+    <tr><td>node</td><td>`fallbacks-scan: the walk reads every file and keeps a capability verbatim`</td></tr>
+    <tr><td>node</td><td>`first criterion`</td></tr>
+    <tr><td>node</td><td>`floor-report: the table names each engine, its floor build, version, features and failure`</td></tr>
+    <tr><td>node</td><td>`gate-verdict: a required check passes only when its latest run concluded successfully`</td></tr>
+    <tr><td>node</td><td>`measure-ceiling: an over-budget row is reported for the non-zero exit, a warning is not`</td></tr>
+    <tr><td>node</td><td>`measure-css-budgets: the D-50 CSS budgets and the controller budgets are in force`</td></tr>
+    <tr><td>node</td><td>`measure-discovery: the controller set is the exports map's JS family subpaths, not its CSS subpaths`</td></tr>
+    <tr><td>node</td><td>`measure-format: bytes format as the one-decimal KB the payload tables use`</td></tr>
+    <tr><td>node</td><td>`measure-graph: a module graph is the entry and the modules its relative imports reach`</td></tr>
+    <tr><td>node</td><td>`measure-gzip: the gzip -9 size is deterministic and smaller than repetitive input`</td></tr>
+    <tr><td>node</td><td>`measure-report: the report carries the stylesheet, the controller graphs and the fonts`</td></tr>
+    <tr><td>node</td><td>`measure-tier-required: a discovered controller without a declared tier fails loudly`</td></tr>
+    <tr><td>node</td><td>`measure-warning: a row warns only when it grew by more than both 5 % and 0.5 KB`</td></tr>
+    <tr><td>node</td><td>`mutation-cache: a second run of an entry reports it cached, and it runs again after a change`</td></tr>
+    <tr><td>node</td><td>`mutation-classify: a failing test kills, a passing one survives, an empty run proves nothing`</td></tr>
+    <tr><td>node</td><td>`mutation-find: the find text must occur exactly once`</td></tr>
+    <tr><td>node</td><td>`mutation-interrupt: SIGINT ends the run, restores the tree and removes the temporary copy`</td></tr>
+    <tr><td>node</td><td>`mutation-list-folder: a component folder resolves under src/components/, a path argument as given`</td></tr>
+    <tr><td>node</td><td>`mutation-list: matches and env are validated`</td></tr>
+    <tr><td>node</td><td>`mutation-manifest: a killed entry is kept and a survivor or an error is dropped`</td></tr>
+    <tr><td>node</td><td>`mutation-manifest: a missing, unreadable or older manifest is empty, and a saved one round-trips`</td></tr>
+    <tr><td>node</td><td>`mutation-manifest: an unchanged entry is cached; a changed file, test or edit runs it`</td></tr>
+    <tr><td>node</td><td>`mutation-pool: a failure starts no new task and waits for the running ones`</td></tr>
+    <tr><td>node</td><td>`mutation-pool: results keep the order of the tasks, whatever order they finish in`</td></tr>
+    <tr><td>node</td><td>`mutation-survivor: a no-op edit is classified SURVIVED, the command exits non-zero and no manifest is written`</td></tr>
+    <tr><td>node</td><td>`no-js toggle.html: renders`</td></tr>
+    <tr><td>node</td><td>`otel-catalog: events come from the declarations with their detail fields, and dispatched-only events join them`</td></tr>
+    <tr><td>node</td><td>`otel-catalog: the error catalog reads the category union and the literal and templated codes`</td></tr>
+    <tr><td>node</td><td>`otel-catalog: the page check names a missing event or code`</td></tr>
+    <tr><td>node</td><td>`second criterion`</td></tr>
+    <tr><td>node</td><td>`single quoted`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: a job that is not in the workflow is reported`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: a multi-line run is refused`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: a step added to, removed from or changed in ci.yml is reported`</td></tr>
+    <tr><td>node</td><td>`verify-matches-ci: the steps of verify are the run commands of the verification jobs, in order`</td></tr>
+  </tbody>
+</table>
+{/* behavior-catalog:end */}

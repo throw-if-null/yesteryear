@@ -17,6 +17,7 @@ import { findFallbacks, formatSites, groupByCapability, parseFallbacks } from '.
 import { checkGate } from './gate.mjs'
 import { FLOOR, formatReport } from './browser-floor.mjs'
 import { catalogGaps, errorCatalog, eventCatalog } from './otel-catalog.mjs'
+import { behaviorCatalog, browserCriteria, CATALOG_END, CATALOG_START, generatedRegion, groupSource, nodeCriteria, renderCatalog } from './behavior-catalog.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -739,4 +740,61 @@ test('measure-ceiling: an over-budget row is reported for the non-zero exit, a w
   }
   assert.deepEqual(overBudget(report), [{ scenario: 'Over', gzip: 6000, budget: 5120 }])
   assert.equal(regressionWarnings(report, { rows: { warned: 1000 } }).length, 1)
+})
+
+test('behavior-catalog: node criteria are extracted from both quote styles, with apostrophes and skips handled', () => {
+  const text = [
+    "test('single quoted', () => {})",
+    'test("double quoted with an apostrophe\'s value", () => {})',
+    'test.skip("skipped", () => {})',
+    "test.todo('todo', () => {})",
+  ].join('\n')
+  assert.deepEqual(nodeCriteria(text), ['single quoted', "double quoted with an apostrophe's value"])
+})
+
+test('behavior-catalog: browser criteria are the Story and StoryObj exports, verbatim', () => {
+  const text = [
+    'export const Plain: Story = {}',
+    'export const WithType: StoryObj<typeof meta> = {}',
+    'export const NotAnnotated = {}',
+    'export const AlsoSkipped: Story = {}',
+  ].join('\n')
+  assert.deepEqual(browserCriteria(text), ['Plain', 'WithType', 'AlsoSkipped'])
+})
+
+test('behavior-catalog: a source path maps to its section and tier', () => {
+  assert.deepEqual(groupSource('src/components/toggle/test/toggle.test.mjs'), { section: 'toggle', tier: 'node' })
+  assert.deepEqual(groupSource('src/components/toggle/test/toggle-consumer.test.mjs'), { section: 'toggle', tier: 'consumer' })
+  assert.deepEqual(groupSource('src/components/toggle/storybook/Toggle.stories.ts'), { section: 'toggle', tier: 'browser' })
+  assert.deepEqual(groupSource('src/index.test.mjs'), { section: 'Package contract', tier: 'node' })
+  assert.deepEqual(groupSource('testing/consumer.test.mjs'), { section: 'Cross-family proofs', tier: 'consumer' })
+  assert.deepEqual(groupSource('examples/htmx/htmx.test.mjs'), { section: 'Example: htmx', tier: 'consumer' })
+  assert.deepEqual(groupSource('scripts/scripts.test.mjs'), { section: 'Repository tooling', tier: 'node' })
+  assert.equal(groupSource('src/components/toggle/toggle.ts'), null)
+})
+
+test('behavior-catalog: the generated region round-trips and detects a changed source', () => {
+  const sources = [{ path: 'src/components/toggle/test/toggle.test.mjs', text: "test('first criterion', () => {})\n" }]
+  const region = renderCatalog(behaviorCatalog(sources))
+  const page = `${CATALOG_START}\n${region}\n${CATALOG_END}`
+  assert.equal(generatedRegion(page), region)
+  const changed = [{ path: sources[0].path, text: "test('second criterion', () => {})\n" }]
+  assert.notEqual(renderCatalog(behaviorCatalog(changed)), region)
+})
+
+test('behavior-catalog: an indented backtick name resolves ${PAGE} against the file constant', () => {
+  const text = [
+    "const PAGE = 'toggle.html'",
+    "    test(`controller-page ${PAGE}: works`, async () => {})",
+  ].join('\n')
+  assert.deepEqual(nodeCriteria(text), ['controller-page toggle.html: works'])
+})
+
+test('behavior-catalog: a backtick name with an unknown interpolation is skipped', () => {
+  const text = [
+    "const PAGE = 'toggle.html'",
+    "    test(`controller-page ${OTHER}: works`, async () => {})",
+    "    test(`no-js ${PAGE}: renders`, async () => {})",
+  ].join('\n')
+  assert.deepEqual(nodeCriteria(text), ['no-js toggle.html: renders'])
 })

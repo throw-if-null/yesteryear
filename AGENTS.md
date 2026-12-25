@@ -43,7 +43,7 @@ Layout:
   "Deployment" section describes the flow.
 - `.storybook-native/`: the Storybook configuration (`@storybook/html-vite`, `DECISIONS.md` D-09)
   with the theme toolbar and the accessibility check; a component's MDX page sits in its family
-  folder, and only the non-component pages (Tokens, Observability) stay here. README's "Stories and
+  folder, and only the non-component pages (Tokens, Observability, Behavior) stay here. README's "Stories and
   documentation" section describes it.
 - `scripts/`: `verify.mjs`, `measure.mjs` and `test-mutations.mjs`, plain Node, with
   `scripts.test.mjs`. README's "Verify locally", "Mutation tests" and "Development" describe them.

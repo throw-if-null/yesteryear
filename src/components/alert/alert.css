@@ -1,0 +1,56 @@
+/* The alert family is CSS-only: a banner with an optional icon, title and description. The
+   consumer owns the live-region role (role="alert" or role="status"), so none is added here. */
+.y2-alert {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--y2-space-3);
+  align-items: start;
+  padding: var(--y2-space-3) var(--y2-space-4);
+  border-radius: var(--y2-radius);
+  background-color: var(--y2-color-surface-raised);
+  color: var(--y2-color-text);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+}
+
+/* Without an icon the content wrapper is the only child; span both tracks so it fills the row. */
+.y2-alert > :only-child {
+  grid-column: 1 / -1;
+}
+
+.y2-alert[data-y2-variant="success"] {
+  background-color: var(--y2-color-accent);
+  color: var(--y2-color-accent-text);
+  border: none;
+}
+
+.y2-alert[data-y2-variant="warning"] {
+  background-color: var(--y2-color-highlight);
+  color: var(--y2-color-highlight-text);
+  border: none;
+}
+
+.y2-alert[data-y2-variant="danger"] {
+  background-color: var(--y2-color-danger);
+  color: var(--y2-color-danger-text);
+  border: none;
+}
+
+.y2-alert-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.y2-alert-title {
+  margin: 0;
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-bold);
+}
+
+.y2-alert-description {
+  margin: 0;
+  font-size: var(--y2-font-size-sm);
+  overflow-wrap: break-word;
+}

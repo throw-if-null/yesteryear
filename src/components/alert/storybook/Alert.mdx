@@ -1,0 +1,101 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as AlertStories from './Alert.stories'
+
+<Meta of={AlertStories} />
+
+# Alert
+
+The `y2-alert` class styles a `<div>` as an inline alert or banner. Alert has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<div class="y2-alert" data-y2-variant="info" role="status">
+  <span class="y2-alert-icon" aria-hidden="true">…optional UI-105 svg…</span>
+  <div>
+    <p class="y2-alert-title">Draft saved</p>
+    <p class="y2-alert-description">Your changes are kept locally until you publish.</p>
+  </div>
+</div>
+```
+
+A danger alert with an icon:
+
+```html
+<div class="y2-alert" data-y2-variant="danger" role="alert">
+  <span class="y2-alert-icon" aria-hidden="true">…svg…</span>
+  <div>
+    <p class="y2-alert-title">Could not save</p>
+    <p class="y2-alert-description">Check your connection and try again.</p>
+  </div>
+</div>
+```
+
+Without an icon:
+
+```html
+<div class="y2-alert" role="status">
+  <div>
+    <p class="y2-alert-title">Draft saved</p>
+    <p class="y2-alert-description">Your changes are kept locally until you publish.</p>
+  </div>
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-alert`</td><td>`<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-icon`</td><td>`<span>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-title`</td><td>`<p>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-description`</td><td>`<p>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the `y2-alert` element</td><td>`info`, `success`, `warning`, `danger`</td><td>`info`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `info` is the raised surface with the text color and a border; `success` is the accent surface with the
+  accent text color; `warning` is the highlight surface with the highlight text color; `danger` is the danger
+  surface with the danger text color. The icon, title, description and actions are all optional; the
+  description content is free-form, so buttons and links keep their own family styles and focus styles.
+
+## Accessible name and keyboard
+
+The alert has no controller and no keyboard interaction of its own. The consumer owns the live-region
+semantics: use `role="alert"` for urgent messages (the danger tone) and `role="status"` or
+`aria-live="polite"` for non-urgent ones. The role must exist in the markup before the content changes, or the
+announcement is missed. The alert's content (title plus description) is what gets announced. No focus stops are
+added by the package, and there is no auto-dismiss timer. A dismiss button is a normal, consumer-owned button.
+
+Non-color cues: every variant carries the title and/or the icon in addition to its tone color. The contrast
+pairs are the palette's enforced ones (accent-text on accent, highlight-text on highlight, danger-text on
+danger, text on surface-raised).
+
+## Without JavaScript
+
+Alert works without JavaScript.
+
+## Browser caveats
+
+None: the alert is plain CSS at the D-02 floor.
+
+## Migrating from 0.7
+
+```tsx
+<Alert variant="info" title="Draft saved">Your changes are kept locally until you publish.</Alert>
+```
+
+```html
+<div class="y2-alert" data-y2-variant="info" role="status">
+  <div>
+    <p class="y2-alert-title">Draft saved</p>
+    <p class="y2-alert-description">Your changes are kept locally until you publish.</p>
+  </div>
+</div>
+```
+
+- A `variant` becomes `data-y2-variant`.
+- Live-region behavior is now the consumer's markup, not a prop.

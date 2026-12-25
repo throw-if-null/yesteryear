@@ -266,6 +266,22 @@
       "find": "/* FALLBACK(forced-colors): the custom box's paints are suppressed in forced colors, so the input keeps its native appearance and the engine draws the states in system colors. */\n@media (forced-colors: none) {\n  .y2-checkbox-input {\n    appearance: none;\n    border: var(--y2-border-width) solid var(--y2-color-border);\n    border-radius: var(--y2-radius-sm);\n    background-color: var(--y2-color-surface-sunken);\n  }\n\n  .y2-checkbox-input:checked {\n    border-color: var(--y2-color-accent);\n    background-color: var(--y2-color-accent);\n    box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);\n  }\n\n  .y2-checkbox-input:indeterminate {\n    border-color: var(--y2-color-accent);\n    background-color: var(--y2-color-accent);\n    background-image: linear-gradient(var(--y2-color-accent-text), var(--y2-color-accent-text));\n    background-repeat: no-repeat;\n    background-position: center;\n    background-size: calc(100% - 0.5rem) 2px;\n  }\n\n  .y2-checkbox-input[aria-invalid=\"true\"] {\n    border-color: var(--y2-color-danger);\n  }\n}",
       "replace": ".y2-checkbox-input {\n  appearance: none;\n  border: var(--y2-border-width) solid var(--y2-color-border);\n  border-radius: var(--y2-radius-sm);\n  background-color: var(--y2-color-surface-sunken);\n}\n\n.y2-checkbox-input:checked {\n  border-color: var(--y2-color-accent);\n  background-color: var(--y2-color-accent);\n  box-shadow: inset 0 0 0 0.1875rem var(--y2-color-accent-text);\n}\n\n.y2-checkbox-input:indeterminate {\n  border-color: var(--y2-color-accent);\n  background-color: var(--y2-color-accent);\n  background-image: linear-gradient(var(--y2-color-accent-text), var(--y2-color-accent-text));\n  background-repeat: no-repeat;\n  background-position: center;\n  background-size: calc(100% - 0.5rem) 2px;\n}\n\n.y2-checkbox-input[aria-invalid=\"true\"] {\n  border-color: var(--y2-color-danger);\n}\n",
       "test": "forced-colors"
+    },
+    {
+      "id": "css-only-alert",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "edits": [
+        {
+          "find": "      <div class=\"y2-alert\" data-y2-variant=\"info\" role=\"status\" style=\"max-width: 320px\">\n        <div>\n          <p class=\"y2-alert-title\">Draft saved</p>\n          <p class=\"y2-alert-description\">Your changes are kept locally until you publish.</p>\n        </div>\n      </div>\n",
+          "replace": ""
+        },
+        {
+          "find": "      <div class=\"y2-alert\" data-y2-variant=\"danger\" style=\"max-width: 320px\">\n        <span class=\"y2-alert-icon\" aria-hidden=\"true\">\n          <svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n            <path d=\"M6 6L18 18M18 6L6 18\"></path>\n          </svg>\n        </span>\n        <div>\n          <p class=\"y2-alert-title\">Could not save</p>\n          <p class=\"y2-alert-description\">Check your connection and try again.</p>\n        </div>\n      </div>\n",
+          "replace": ""
+        }
+      ],
+      "test": "css-only-page"
     }
   ]
 }

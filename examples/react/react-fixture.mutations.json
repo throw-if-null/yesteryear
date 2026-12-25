@@ -18,7 +18,7 @@
     "props-update": {
       "runner": "node",
       "file": "examples/react/react-fixture.test.mjs",
-      "name": "^props-update-syncs-without-event"
+      "name": "^props\\-update\\-syncs\\-without\\-event:\\ an\\ app\\ data\\ change\\ updates\\ the\\ pressed\\ state\\ and\\ dispatches\\ no\\ event"
     },
     "otel-bridge": {
       "runner": "node",

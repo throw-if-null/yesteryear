@@ -125,7 +125,7 @@ export const HighlightedLines: Story = {
 <span class="y2-code-block-line"><span data-y2-token="keyword">const</span> y = <span data-y2-token="number">2</span></span></code></pre>
 </div>`,
   play: async ({ canvasElement, step }) => {
-    await step('code-block-highlight: a highlighted line uses the highlight tokens', async () => {
+    await step('code-block-highlight: a highlighted line shows the highlight tokens', async () => {
       const line = canvasElement.querySelector('.y2-code-block-line[data-y2-highlight]') as HTMLElement
       const look = getComputedStyle(line)
       await expect(look.backgroundColor).toBe(resolve(line, 'background-color', 'var(--y2-color-highlight)'))

@@ -298,7 +298,7 @@ test('lifecycle: invalid markup raises invalid-markup and leaves the element unc
   }
 })
 
-test('copy: source joins line textContent with newline and includes token text', () => {
+test("copy: a block with line spans joins each line's text with a newline, including token text", () => {
   const { root, status, copyBtn } = makeFull()
   standInWindow.navigator.clipboard = { writeText: async (t) => { standInWindow.__lastCopied = t } }
   const handle = createCodeBlock(root)
@@ -354,7 +354,7 @@ test('copy: rejected write writes Copy failed', async () => {
   handle.destroy()
 })
 
-test('copy: a new copy replaces pending timer', async () => {
+test('copy: a new copy replaces one already pending', async () => {
   const { root, status, copyBtn } = makeFull()
   let captured = []
   standInWindow.navigator.clipboard = { writeText: async (t) => { captured.push(t); return undefined } }
@@ -370,7 +370,7 @@ test('copy: a new copy replaces pending timer', async () => {
   handle.destroy()
 })
 
-test('copy: minimal block uses code textContent', async () => {
+test('copy: a minimal block without line spans copies its exact code text', async () => {
   const { root, code } = makeMinimal()
   // add copy + status to minimal
   const status = new FakeElement('span', { class: 'y2-code-block-status' })
@@ -407,7 +407,7 @@ test('copy: promise settling after destroy writes nothing', async () => {
   assert.equal(status.textContent, '')
 })
 
-test('destroy: restores status original text and clears timer', async () => {
+test('destroy: restores the status text and clears pending work', async () => {
   const { root, status, copyBtn } = makeFull()
   status.textContent = 'original'
   // rebuild root? status original captured at create; ensure text set before create. Re-run makeFull and set text before create.

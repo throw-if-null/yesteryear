@@ -99,7 +99,7 @@ for (const engine of ENGINES) {
         await stopServer(harness)
       }
     })
-    test('lifecycle-page: every controller survives 100 open-state cycles without a leaked listener, node, timer or positioning write, a duplicate event or a lost behavior', async () => {
+    test('lifecycle-page: every controller survives 100 open-state cycles without leaking resources or losing behavior', async () => {
       const harness = await startServer()
       try {
         const context = await browser.newContext()

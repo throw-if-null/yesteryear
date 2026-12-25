@@ -58,7 +58,7 @@
     "destroy": {
       "runner": "node",
       "file": "src/components/toggle-group/test/toggle-group.test.mjs",
-      "name": "^lifecycle: destroy"
+      "name": "^lifecycle:\\ destroy\\(\\)\\ leaves\\ nothing\\ behind,\\ and\\ the\\ element\\ can\\ be\\ enhanced\\ again"
     },
     "destroyed-handle": {
       "runner": "node",

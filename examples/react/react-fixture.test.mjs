@@ -288,7 +288,7 @@ for (const engine of ENGINES) {
       }
     })
 
-    test('props-update-syncs-without-event: an app data change follows through setPressed and dispatches no event', async () => {
+    test('props-update-syncs-without-event: an app data change updates the pressed state and dispatches no event', async () => {
       const harness = await startServer()
       try {
         const context = await browser.newContext({ viewport: { width: 800, height: 600 } })

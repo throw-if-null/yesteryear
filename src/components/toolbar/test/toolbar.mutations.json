@@ -58,12 +58,12 @@
     "node-destroy": {
       "runner": "node",
       "file": "src/components/toolbar/test/toolbar.test.mjs",
-      "name": "^controller: destroy"
+      "name": "^controller:\\ destroy\\(\\)\\ removes\\ everything\\ it\\ added,\\ and\\ the\\ element\\ can\\ be\\ enhanced\\ again"
     },
     "node-import-neutral": {
       "runner": "node",
       "file": "src/components/toolbar/test/toolbar.test.mjs",
-      "name": "^controller: importing the entry enhances nothing"
+      "name": "^controller:\\ importing\\ the\\ entry\\ enhances\\ nothing\\ and\\ changes\\ nothing"
     },
     "node-import-handler": {
       "runner": "node",

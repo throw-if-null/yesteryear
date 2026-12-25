@@ -33,7 +33,7 @@
     "node-confirm": {
       "runner": "node",
       "file": "src/components/alert-dialog/test/alert-dialog.test.mjs",
-      "name": "^confirm-once"
+      "name": "^confirm\\-once:\\ activating\\ Delete\\ closes\\ it\\ with\\ returnValue\\ \"confirm\",\\ and\\ a\\ close\\ handler\\ acting\\ on\\ confirm\\ runs\\ once"
     },
     "node-escape": {
       "runner": "node",
@@ -83,7 +83,7 @@
     "node-import": {
       "runner": "node",
       "file": "src/components/alert-dialog/test/alert-dialog.test.mjs",
-      "name": "^controller: importing the entry"
+      "name": "^controller:\\ importing\\ the\\ entry\\ enhances\\ no\\ dialog\\ and\\ changes\\ nothing"
     },
     "import-no-global-change": {
       "runner": "node",

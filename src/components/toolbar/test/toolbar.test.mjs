@@ -411,7 +411,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: destroy() removes listeners and tabindex and re-enhancement works', async () => {
+    test('controller: destroy() removes everything it added, and the element can be enhanced again', async () => {
       const page = await openPage(browser, mapTools('horizontal'))
       const initial = await page.evaluate(() => document.documentElement.outerHTML)
       await page.evaluate(async () => {
@@ -438,7 +438,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: importing the entry enhances nothing and adds no listener', async () => {
+    test('controller: importing the entry enhances nothing and changes nothing', async () => {
       const page = await openPage(browser, mapTools('horizontal'))
       const initial = await listeners(page, listenerTargets())
       await page.evaluate(() => import('/index.js').then(() => undefined))

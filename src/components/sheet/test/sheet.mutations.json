@@ -73,7 +73,7 @@
     "import": {
       "runner": "node",
       "file": "src/components/sheet/test/sheet.test.mjs",
-      "name": "^controller: importing the entry"
+      "name": "^controller:\\ importing\\ the\\ entry\\ enhances\\ no\\ sheet\\ and\\ changes\\ nothing"
     }
   },
   "mutations": [

@@ -149,7 +149,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('times-out: the timer pauses while the toast is hovered', async () => {
+    test('times-out: the timeout pauses while the toast is hovered', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 400 }), null)
       await add(page, 'm', { title: 'Item saved' })
@@ -163,7 +163,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('times-out: the timer pauses while the toast holds focus', async () => {
+    test('times-out: the timeout pauses while the toast holds focus', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 400 }), null)
       await add(page, 'm', { title: 'Item saved' })
@@ -279,7 +279,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('zero-limit-destroy: destroy() removes every held node, and no later timeout mutates the manager', async () => {
+    test('zero-limit-destroy: destroy() removes everything held, and later timeouts do nothing', async () => {
       // A caller's viewport: the manager does not remove it, so a held node it failed to remove
       // stays observable.
       const page = await openPage(browser, '<div class="y2-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
@@ -556,7 +556,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('exit: a closing toast fades out while hidden, then its node is removed', async () => {
+    test('exit: a closing toast fades out while hidden, then disappears from the page', async () => {
       const page = await openPage(browser, '', { duration: '2s' })
       assert.equal(await createManager(page, 'm', { timeout: 0 }), null)
       await add(page, 'm', { title: 'Item saved' })
@@ -662,7 +662,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('import: importing the entry creates no viewport, adds no listener and raises nothing', async () => {
+    test('import: importing the entry creates nothing, adds nothing and raises nothing', async () => {
       const page = await openPage(browser)
       const initial = await html(page)
       const initialListeners = await listeners(page, ['window', 'document'])

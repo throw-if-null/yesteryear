@@ -78,7 +78,7 @@
     "node-destroy": {
       "runner": "node",
       "file": "src/components/slider/test/slider.test.mjs",
-      "name": "^controller: destroy"
+      "name": "^controller:\\ destroy\\(\\)\\ removes\\ everything\\ it\\ added,\\ and\\ the\\ element\\ can\\ be\\ enhanced\\ again"
     },
     "node-import-handler": {
       "runner": "node",
@@ -277,7 +277,7 @@
     {
       "id": "slider-class-internalized",
       "criterion": "class-contract: every styled selector is documented or marked internal",
-      "file": ".storybook-native/Slider.mdx",
+      "file": "src/components/slider/storybook/Slider.mdx",
       "find": "<tr><td>`y2-slider`</td>",
       "replace": "<tr><td>`y2-__slider`</td>",
       "test": "class-contract"

@@ -43,7 +43,7 @@
     "destroy-leaves-nothing": {
       "runner": "node",
       "file": "src/components/toggle/test/toggle.test.mjs",
-      "name": "^lifecycle: destroy\\(\\) leaves no listener"
+      "name": "^lifecycle:\\ destroy\\(\\)\\ leaves\\ nothing\\ behind,\\ and\\ aria\\-pressed\\ stays\\ as\\ it\\ is"
     },
     "re-enhance": {
       "runner": "node",

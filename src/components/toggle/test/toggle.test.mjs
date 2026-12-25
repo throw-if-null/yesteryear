@@ -251,7 +251,7 @@ test('lifecycle: invalid markup raises invalid-markup and leaves the element unc
   }
 })
 
-test('lifecycle: destroy() leaves no listener, timer, mark or added attribute, and aria-pressed as it is', () => {
+test('lifecycle: destroy() leaves nothing behind, and aria-pressed stays as it is', () => {
   const element = toggleButton('false')
   const before = traces(element)
   let live

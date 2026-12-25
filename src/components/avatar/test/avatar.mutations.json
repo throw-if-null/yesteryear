@@ -1,0 +1,166 @@
+{
+  "tests": {
+    "image": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Image"
+    },
+    "image-decorative": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Image Decorative"
+    },
+    "initials": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Initials"
+    },
+    "initials-only": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Initials Only"
+    },
+    "sizes": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Sizes"
+    },
+    "long-initials": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Long Initials"
+    },
+    "byline": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Byline"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/avatar/storybook/Avatar.stories.ts",
+      "name": "Each Palette"
+    }
+  },
+  "mutations": [
+    {
+      "id": "avatar-md-size",
+      "criterion": "sizes",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  inline-size: 2rem;\n  block-size: 2rem;",
+      "replace": "  inline-size: 1.5rem;\n  block-size: 1.5rem;",
+      "test": "sizes"
+    },
+    {
+      "id": "avatar-sm-size",
+      "criterion": "sizes",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  inline-size: 1.5rem;\n  block-size: 1.5rem;",
+      "replace": "  inline-size: 2rem;\n  block-size: 2rem;",
+      "test": "sizes"
+    },
+    {
+      "id": "avatar-lg-size",
+      "criterion": "sizes",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  inline-size: 3rem;\n  block-size: 3rem;",
+      "replace": "  inline-size: 2rem;\n  block-size: 2rem;",
+      "test": "sizes"
+    },
+    {
+      "id": "avatar-wrapper-border",
+      "criterion": "image",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  border: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "  border: none;",
+      "test": "image"
+    },
+    {
+      "id": "avatar-wrapper-radius",
+      "criterion": "image",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  border-radius: var(--y2-radius-sm);",
+      "replace": "  border-radius: 0;",
+      "test": "image"
+    },
+    {
+      "id": "avatar-wrapper-overflow",
+      "criterion": "image",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  vertical-align: middle;\n  overflow: hidden;",
+      "replace": "  vertical-align: middle;\n  overflow: visible;",
+      "test": "image"
+    },
+    {
+      "id": "avatar-wrapper-inline-flex",
+      "criterion": "byline",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  display: inline-flex;",
+      "replace": "  display: inline-block;",
+      "test": "byline"
+    },
+    {
+      "id": "avatar-wrapper-vertical-align",
+      "criterion": "byline",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  vertical-align: middle;",
+      "replace": "  vertical-align: baseline;",
+      "test": "byline"
+    },
+    {
+      "id": "avatar-image-cover",
+      "criterion": "image",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  object-fit: cover;",
+      "replace": "  object-fit: fill;",
+      "test": "image"
+    },
+    {
+      "id": "avatar-image-fill",
+      "criterion": "image",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  inline-size: 100%;\n  block-size: 100%;\n  object-fit: cover;",
+      "replace": "  inline-size: 100%;\n  block-size: 50%;\n  object-fit: cover;",
+      "test": "image"
+    },
+    {
+      "id": "avatar-fallback-background",
+      "criterion": "each-palette",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  background-color: var(--y2-color-accent);",
+      "replace": "  background-color: transparent;",
+      "test": "each-palette"
+    },
+    {
+      "id": "avatar-fallback-color",
+      "criterion": "each-palette",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  color: var(--y2-color-accent-text);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "each-palette"
+    },
+    {
+      "id": "avatar-fallback-font-weight",
+      "criterion": "sizes",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  font-weight: var(--y2-font-weight-bold);",
+      "replace": "  font-weight: 400;",
+      "test": "sizes"
+    },
+    {
+      "id": "avatar-fallback-font-per-size",
+      "criterion": "sizes",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  font-size: var(--y2-font-size-xs);",
+      "replace": "  font-size: var(--y2-font-size-md);",
+      "test": "sizes"
+    },
+    {
+      "id": "avatar-long-initials-clipping",
+      "criterion": "long-initials",
+      "file": "src/components/avatar/avatar.css",
+      "find": "  vertical-align: middle;\n  overflow: hidden;",
+      "replace": "  vertical-align: middle;\n  overflow: visible;",
+      "test": "long-initials"
+    }
+  ]
+}

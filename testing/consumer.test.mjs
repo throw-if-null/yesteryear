@@ -16,6 +16,7 @@ import { ENGINES, MOUNT, requestedUrls, startServer, stopServer } from './consum
 const CSS_ONLY_ROOTS = [
   '.y2-alert',
   '.y2-article',
+  '.y2-avatar',
   '.y2-badge',
   '.y2-button',
   '.y2-checkbox',

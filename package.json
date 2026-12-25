@@ -74,6 +74,7 @@
     "./components/alert/style.css": "./dist/components/alert/style.css",
     "./components/alert-dialog/style.css": "./dist/components/alert-dialog/style.css",
     "./components/article/style.css": "./dist/components/article/style.css",
+    "./components/avatar/style.css": "./dist/components/avatar/style.css",
     "./components/badge/style.css": "./dist/components/badge/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
     "./components/checkbox/style.css": "./dist/components/checkbox/style.css",

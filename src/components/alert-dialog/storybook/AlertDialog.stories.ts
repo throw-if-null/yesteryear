@@ -113,7 +113,7 @@ export const CancelAndConfirm: Story = {
       await expect(trigger).toHaveFocus()
     })
 
-    await step('confirm-once: activating Delete item closes it with returnValue "confirm" and a close listener acting on confirm runs once', async () => {
+    await step('confirm-once: activating Delete item closes it with returnValue "confirm" and a close handler acting on confirm runs once', async () => {
       await userEvent.click(trigger)
       const dialog = (await screen.findByRole('alertdialog')) as HTMLDialogElement
       await userEvent.click(screen.getByRole('button', { name: 'Delete item' }))

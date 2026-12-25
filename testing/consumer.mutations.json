@@ -9,7 +9,7 @@
     "lifecycle-page": {
       "runner": "node",
       "file": "testing/consumer.test.mjs",
-      "name": "^lifecycle-page:",
+      "name": "^lifecycle\\-page:\\ every\\ controller\\ survives\\ 100\\ open\\-state\\ cycles\\ without\\ leaking\\ resources\\ or\\ losing\\ behavior",
       "matches": 1
     },
     "nested-overlays": {

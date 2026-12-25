@@ -334,7 +334,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: importing the entry enhances no dialog and adds no listener', async () => {
+    test('controller: importing the entry enhances no dialog and changes nothing', async () => {
       const page = await openPage(browser, loginDialog('login'))
       const initial = await listeners(page, listenerTargets('login'))
       await page.evaluate(() => import('/index.js').then(() => undefined))

@@ -48,7 +48,7 @@
     "copy-minimal": {
       "runner": "node",
       "file": "src/components/code-block/test/code-block.test.mjs",
-      "name": "^copy: minimal block"
+      "name": "^copy:\\ a\\ minimal\\ block\\ without\\ line\\ spans\\ copies\\ its\\ exact\\ code\\ text"
     },
     "copy-failed": {
       "runner": "node",
@@ -63,7 +63,7 @@
     "destroy-restore": {
       "runner": "node",
       "file": "src/components/code-block/test/code-block.test.mjs",
-      "name": "^destroy: restores status"
+      "name": "^destroy:\\ restores\\ the\\ status\\ text\\ and\\ clears\\ pending\\ work"
     },
     "destroyed-handle": {
       "runner": "node",

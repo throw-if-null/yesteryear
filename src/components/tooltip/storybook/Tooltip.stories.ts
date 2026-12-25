@@ -186,7 +186,7 @@ export const DestroyCancelsPendingShow: Story = {
     const tooltip = document.getElementById('pending-tip')!
     enhance(context.canvasElement, trigger, { delay: 300 })
 
-    await step('unmount-destroys: a pending show timer is cancelled with the controller', async () => {
+    await step('unmount-destroys: a pending show is cancelled when the controller is destroyed', async () => {
       await userEvent.hover(trigger)
       await beat(50)
       destroyOwned(context.canvasElement)

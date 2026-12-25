@@ -459,7 +459,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: importing the entry enhances no sheet and adds no listener', async () => {
+    test('controller: importing the entry enhances no sheet and changes nothing', async () => {
       const page = await openPage(browser, settingsSheet('sheet-import', 'right'))
       const initial = await listeners(page, listenerTargets('sheet-import'))
       await page.evaluate(() => import('/index.js').then(() => undefined))

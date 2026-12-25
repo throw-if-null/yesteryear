@@ -166,7 +166,7 @@
     "node-destroy": {
       "runner": "node",
       "file": "src/components/tooltip/test/tooltip.test.mjs",
-      "name": "^controller: destroy\\(\\) removes",
+      "name": "^controller:\\ destroy\\(\\)\\ closes\\ an\\ open\\ tooltip,\\ removes\\ everything\\ it\\ added,\\ and\\ the\\ element\\ can\\ be\\ enhanced\\ again",
       "env": {
         "Y2_FORCE_FALLBACK": "1"
       }
@@ -504,7 +504,7 @@
     },
     {
       "id": "story-destroy-timer-survives",
-      "criterion": "unmount-destroys: a pending show timer is cancelled with the controller",
+      "criterion": "unmount-destroys: a pending show is cancelled when the controller is destroyed",
       "file": "src/components/tooltip/tooltip.ts",
       "find": "    // A timer the controller scheduled must not survive it.\n    window.clearTimeout(showTimer)\n    window.clearTimeout(hideTimer)\n    showTimer = undefined\n    hideTimer = undefined\n    closeNow()",
       "replace": "    closeNow()",

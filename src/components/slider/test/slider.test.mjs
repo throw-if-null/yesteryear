@@ -278,7 +278,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: destroy() removes the synchronized fill and the mark, and re-enhancement works', async () => {
+    test('controller: destroy() removes everything it added, and the element can be enhanced again', async () => {
       const page = await openPage(browser, range('value="60" min="0" max="100"'))
       assert.equal(await create(page), null)
       assert.equal((await fill(page)).includes('60%'), true)

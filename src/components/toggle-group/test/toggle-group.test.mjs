@@ -443,7 +443,7 @@ test('lifecycle: invalid markup or options raise invalid-markup or invalid-argum
   assert.doesNotThrow(() => createToggleGroup(group))
 })
 
-test('lifecycle: destroy() leaves no listener, timer, mark or added attribute, and re-enhancement works', () => {
+test('lifecycle: destroy() leaves nothing behind, and the element can be enhanced again', () => {
   const group = statusGroup([toggleButton('New', { pressed: true }), toggleButton('Contacted')], { 'aria-disabled': 'true' })
   const before = { group: traces(group), toggles: group.children.map(toggle => traces(toggle)) }
   let live

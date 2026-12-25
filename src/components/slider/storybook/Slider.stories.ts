@@ -89,7 +89,7 @@ export const FillShown: Story = {
       await expect(style.backgroundImage).toContain(track)
       await expect(style.backgroundImage).toContain('60%')
     })
-    await step('fill-shown: the fill follows a value changed in script after sync()', async () => {
+    await step('fill-shown: the fill follows a value changed after sync()', async () => {
       slider.value = '30'
       await expect(getComputedStyle(slider).backgroundImage).toContain('60%')
       handle.sync()

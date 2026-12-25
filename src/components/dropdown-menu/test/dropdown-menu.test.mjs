@@ -636,7 +636,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: destroy() removes listeners, added attributes and the positioning writes, and re-enhancement works', async () => {
+    test('controller: destroy() removes everything it added, and the element can be enhanced again', async () => {
       const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${menuMarkup('menu')}</div>`)
       const initial = await html(page)
       // One open and close through popovertarget warms up the window listeners Playwright adds on
@@ -671,7 +671,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: importing the entry enhances nothing and adds no listener', async () => {
+    test('controller: importing the entry enhances nothing and changes nothing', async () => {
       const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${menuMarkup('menu')}</div>`)
       const initial = await listeners(page, listenerTargets('menu-trigger', 'menu'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
@@ -971,7 +971,7 @@ for (const engine of ENGINES) {
   })
 }
 
-test('controller: the controller and positioning modules set no timer', () => {
+test('controller: the controller and positioning modules set nothing', () => {
   for (const file of ['components/dropdown-menu/dropdown-menu.js', 'positioning/positioning.js']) {
     const source = readFileSync(join(DIST, file), 'utf8')
     assert.doesNotMatch(source, /\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback)\b/)

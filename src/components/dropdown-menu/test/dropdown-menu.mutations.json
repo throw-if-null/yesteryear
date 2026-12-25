@@ -113,7 +113,7 @@
     "node-destroy": {
       "runner": "node",
       "file": "src/components/dropdown-menu/test/dropdown-menu.test.mjs",
-      "name": "^controller: destroy\\(\\) removes"
+      "name": "^controller:\\ destroy\\(\\)\\ removes\\ everything\\ it\\ added,\\ and\\ the\\ element\\ can\\ be\\ enhanced\\ again"
     },
     "node-hover": {
       "runner": "node",

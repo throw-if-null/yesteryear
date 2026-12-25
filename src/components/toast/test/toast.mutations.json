@@ -63,12 +63,12 @@
     "exit": {
       "runner": "node",
       "file": "src/components/toast/test/toast.test.mjs",
-      "name": "^exit:"
+      "name": "^exit:\\ a\\ closing\\ toast\\ fades\\ out\\ while\\ hidden,\\ then\\ disappears\\ from\\ the\\ page"
     },
     "import": {
       "runner": "node",
       "file": "src/components/toast/test/toast.test.mjs",
-      "name": "^import:"
+      "name": "^import:\\ importing\\ the\\ entry\\ creates\\ nothing,\\ adds\\ nothing\\ and\\ raises\\ nothing"
     },
     "announce-error": {
       "runner": "node",
@@ -103,7 +103,7 @@
     "zero-limit-destroy": {
       "runner": "node",
       "file": "src/components/toast/test/toast.test.mjs",
-      "name": "^zero-limit-destroy:"
+      "name": "^zero\\-limit\\-destroy:\\ destroy\\(\\)\\ removes\\ everything\\ held,\\ and\\ later\\ timeouts\\ do\\ nothing"
     },
     "held-shown": {
       "runner": "node",

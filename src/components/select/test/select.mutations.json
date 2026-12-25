@@ -38,7 +38,7 @@
     "node-keyboard-navigate": {
       "runner": "node",
       "file": "src/components/select/test/select.test.mjs",
-      "name": "^keyboard-navigate"
+      "name": "^keyboard\\-navigate:\\ the\\ arrows\\ wrap,\\ Home\\ and\\ End\\ jump,\\ typeahead\\ moves,\\ and\\ the\\ highlighted\\ option\\ receives\\ focus"
     },
     "node-keyboard-select": {
       "runner": "node",
@@ -103,7 +103,7 @@
     "node-destroy": {
       "runner": "node",
       "file": "src/components/select/test/select.test.mjs",
-      "name": "^controller: destroy"
+      "name": "^controller:\\ destroy\\(\\)\\ removes\\ everything\\ it\\ added,\\ and\\ the\\ element\\ can\\ be\\ enhanced\\ again"
     },
     "node-realm-iframe": {
       "runner": "node",
@@ -113,7 +113,7 @@
     "node-import": {
       "runner": "node",
       "file": "src/components/select/test/select.test.mjs",
-      "name": "^controller: importing"
+      "name": "^controller:\\ importing\\ the\\ entry\\ enhances\\ nothing\\ and\\ changes\\ nothing"
     },
     "node-placeholder": {
       "runner": "node",

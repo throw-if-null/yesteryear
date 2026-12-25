@@ -551,7 +551,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: importing the entry enhances nothing and adds no listener', async () => {
+    test('controller: importing the entry enhances nothing and changes nothing', async () => {
       const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}</div>`)
       const initial = await listeners(page, listenerTargets('tooltip-trigger', 'tooltip'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
@@ -616,7 +616,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: destroy() removes listeners, timers and the mark, closes an open tooltip, and re-enhancement works', async () => {
+    test('controller: destroy() closes an open tooltip, removes everything it added, and the element can be enhanced again', async () => {
       const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip', { triggerStyle: 'width: 160px' })}</div>`)
       const initial = await html(page)
       // One show and hide warms up the window listeners Playwright adds on its first input, so that

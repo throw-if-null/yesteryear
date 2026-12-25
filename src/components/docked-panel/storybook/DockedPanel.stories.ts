@@ -136,7 +136,7 @@ export const ClosesWithButtonAndEscape: Story = {
     // The close action is the consumer's: a click listener, as any consumer script adds one.
     const onClose = fn()
     close.addEventListener('click', onClose)
-    await step('close-click-once: a click runs the close listener once', async () => {
+    await step('close-click-once: a click runs the close handler once', async () => {
       await userEvent.click(close)
       await expect(onClose).toHaveBeenCalledOnce()
     })

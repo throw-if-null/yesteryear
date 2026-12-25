@@ -209,7 +209,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('confirm-once: activating Delete closes it with returnValue "confirm", and a close listener acting on confirm runs once', async () => {
+    test('confirm-once: activating Delete closes it with returnValue "confirm", and a close handler acting on confirm runs once', async () => {
       const page = await openPage(browser, deleteDialog('item'))
       await create(page, '#item')
 
@@ -283,7 +283,7 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('controller: importing the entry enhances no dialog and adds no listener', async () => {
+    test('controller: importing the entry enhances no dialog and changes nothing', async () => {
       const page = await openPage(browser, deleteDialog('item'))
       const initial = await listeners(page, listenerTargets('item'))
       await page.evaluate(() => import('/index.js').then(() => undefined))

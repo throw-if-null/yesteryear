@@ -27,7 +27,8 @@
 .y2-field:has(:required, [aria-required="true"]) > .y2-label::after {
   content: "*" / "";
   color: var(--y2-color-danger);
-  margin-inline-start: var(--y2-space-1);
+  /* the label is a gap flex container: cancel the gap and apply the intended space-1; net 4px */
+  margin-inline-start: calc(var(--y2-space-1) - var(--y2-space-2));
 }
 
 /* Invalid control accent, delegated to the field wrapper so the control families stay untouched. */

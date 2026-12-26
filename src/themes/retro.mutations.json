@@ -25,11 +25,6 @@
       "file": "src/themes/Palettes.stories.ts",
       "name": "All Palettes"
     },
-    "node-class-contract": {
-      "runner": "node",
-      "file": "src/index.test.mjs",
-      "name": "^class-contract"
-    },
     "node-palette-derived": {
       "runner": "node",
       "file": "src/themes/retro.test.mjs",
@@ -59,6 +54,11 @@
       "runner": "story-native",
       "file": "src/themes/Palettes.stories.ts",
       "name": "Swatches"
+    },
+    "node-class-contract": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^class-contract"
     }
   },
   "mutations": [
@@ -114,23 +114,23 @@
       "id": "vaporwave-on-primary-removed",
       "criterion": "palette-on-primary",
       "file": "src/themes/retro.css",
-      "find": "  --y2-palette-danger: #e56c80;\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
-      "replace": "  --y2-palette-danger: #e56c80;\n",
+      "find": "  --y2-palette-danger: oklch(0.680447 0.150931 11.6712);\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "replace": "  --y2-palette-danger: oklch(0.680447 0.150931 11.6712);\n",
       "test": "node-palette-derived"
     },
     {
       "id": "zine-on-primary-removed",
       "criterion": "palette-on-primary",
       "file": "src/themes/retro.css",
-      "find": "  --y2-palette-danger: #8c3321;\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
-      "replace": "  --y2-palette-danger: #8c3321;\n",
+      "find": "  --y2-palette-danger: oklch(0.445858 0.125227 33.2637);\n  --y2-palette-on-primary: var(--y2-palette-bg);\n",
+      "replace": "  --y2-palette-danger: oklch(0.445858 0.125227 33.2637);\n",
       "test": "node-palette-derived"
     },
     {
       "id": "root-on-primary-defaults-to-text",
       "criterion": "palette-on-primary",
       "file": "src/tokens/tokens.css",
-      "find": ":root:not([data-palette]) {\n  --y2-palette-on-primary: #000000;\n}\n",
+      "find": ":root:not([data-palette]) {\n  --y2-palette-on-primary: oklch(0.000000 0.000000 0.0000);\n}\n",
       "replace": "",
       "test": "node-palette-derived"
     },
@@ -138,8 +138,8 @@
       "id": "palette-default-highlight-changed",
       "criterion": "palette-default",
       "file": "src/tokens/tokens.css",
-      "find": "--y2-palette-bg: #fdf6e3;",
-      "replace": "--y2-palette-bg: #ffffff;",
+      "find": "--y2-palette-bg: oklch(0.973528 0.026053 90.0953);",
+      "replace": "--y2-palette-bg: oklch(1.000000 0.000000 89.8756);",
       "test": "node-palette-default"
     },
     {
@@ -162,7 +162,7 @@
       "id": "palette-on-primary-contrast-broken",
       "criterion": "palette-contrast",
       "file": "src/themes/retro.css",
-      "find": "  --y2-palette-on-primary: #000000;\n",
+      "find": "  --y2-palette-on-primary: oklch(0.000000 0.000000 0.0000);\n",
       "replace": "  --y2-palette-on-primary: var(--y2-palette-bg);\n",
       "test": "story-all-palettes"
     },

@@ -78,6 +78,18 @@
       "file": "testing/consumer.test.mjs",
       "name": "^blog-auth-page: with scripts disabled",
       "matches": 1
+    },
+    "blog-editor-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-editor-page: the editor recipe renders",
+      "matches": 1
+    },
+    "blog-editor-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-editor-page: with scripts disabled",
+      "matches": 1
     }
   },
   "mutations": [
@@ -325,7 +337,7 @@
       "id": "css-only-spinner",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading\u2026</span>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading…</span>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -341,7 +353,7 @@
       "id": "css-only-progress",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading\u2026</p>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading…</p>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -404,6 +416,62 @@
         }
       ],
       "test": "blog-auth-page-no-js"
+    },
+    {
+      "id": "blog-editor-scripts-wiring",
+      "criterion": "blog-editor-page",
+      "file": "testing/data/blog-editor.html",
+      "edits": [
+        {
+          "find": "    import { createMarkdownEditor } from './components/markdown-editor/markdown-editor.js'\n    import { createTagInput } from './components/tag-input/tag-input.js'\n    import { createFileUpload } from './components/file-upload/file-upload.js'\n    import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'\n    import { createDialog } from './components/dialog/dialog.js'\n    import { createToggleGroup } from './components/toggle-group/toggle-group.js'\n    window.blogEditorReady = false\n    const editorRoot = document.getElementById('editor')\n    if (editorRoot) {\n      const handle = createMarkdownEditor(editorRoot)\n      const group = editorRoot.querySelector('[role=\"group\"]')\n      if (group) createToggleGroup(group)\n      const ta = document.getElementById('body')\n      const preview = document.getElementById('preview')\n      if (ta && preview) {\n        ta.addEventListener('input', () => {\n          preview.innerHTML = ta.value.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')\n          window.editorInputFired = (window.editorInputFired || 0) + 1\n        })\n      }\n      window.editorHandle = handle\n    }\n    const tagRoot = document.getElementById('tags')\n    if (tagRoot) createTagInput(tagRoot)\n    const uploadRoot = document.getElementById('cover')\n    if (uploadRoot) createFileUpload(uploadRoot)\n    const publishDialog = document.getElementById('publish-confirm')\n    if (publishDialog) {\n      createAlertDialog(publishDialog)\n      publishDialog.addEventListener('close', () => { window.lastReturnValue = publishDialog.returnValue })\n    }\n    const guardDialog = document.getElementById('leave-confirm')\n    if (guardDialog) {\n      createDialog(guardDialog)\n      guardDialog.addEventListener('close', () => { window.lastGuardValue = guardDialog.returnValue })\n    }\n    window.blogEditorReady = true\n",
+          "replace": "    window.blogEditorReady = true\n"
+        }
+      ],
+      "test": "blog-editor-page"
+    },
+    {
+      "id": "blog-editor-bold-button",
+      "criterion": "blog-editor-page",
+      "file": "testing/data/blog-editor.html",
+      "find": "        <button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" data-y2-size=\"icon-sm\" data-y2-command=\"bold\" aria-label=\"Bold\"></button>\n",
+      "replace": "",
+      "test": "blog-editor-page"
+    },
+    {
+      "id": "blog-editor-tag-wiring",
+      "criterion": "blog-editor-page",
+      "file": "testing/data/blog-editor.html",
+      "find": "    const tagRoot = document.getElementById('tags')\n    if (tagRoot) createTagInput(tagRoot)\n",
+      "replace": "",
+      "test": "blog-editor-page"
+    },
+    {
+      "id": "blog-editor-input-listener",
+      "criterion": "blog-editor-page",
+      "file": "testing/data/blog-editor.html",
+      "find": "      if (ta && preview) {\n        ta.addEventListener('input', () => {\n          preview.innerHTML = ta.value.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')\n          window.editorInputFired = (window.editorInputFired || 0) + 1\n        })\n      }\n",
+      "replace": "",
+      "test": "blog-editor-page"
+    },
+    {
+      "id": "blog-editor-publish-wiring",
+      "criterion": "blog-editor-page",
+      "file": "testing/data/blog-editor.html",
+      "test": "blog-editor-page",
+      "edits": [
+        {
+          "find": "commandfor=\"publish-confirm\" command=\"show-modal\" id=\"unpublish-trigger\"",
+          "replace": "commandfor=\"missing\" command=\"show-modal\" id=\"unpublish-trigger\""
+        }
+      ]
+    },
+    {
+      "id": "blog-editor-no-js-form",
+      "criterion": "blog-editor-page-no-js",
+      "file": "testing/data/blog-editor.html",
+      "find": "  <h2>Plain form (no scripts)</h2>\n  <form id=\"plain\" method=\"post\" action=\"/posts\">\n",
+      "replace": "  <h2>Plain form (no scripts)</h2>\n  <!-- removed -->\n",
+      "test": "blog-editor-page-no-js"
     }
   ]
 }

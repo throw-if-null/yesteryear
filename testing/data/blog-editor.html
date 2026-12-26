@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog editor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Post editor</h1>
+
+  <form id="metadata" method="post" action="/posts/42/metadata" novalidate>
+    <div class="y2-field">
+      <label class="y2-label" for="title">Title</label>
+      <input class="y2-input" id="title" name="title" type="text" required aria-describedby="title-error" aria-invalid="true">
+      <p class="y2-field-error" id="title-error">Title is required.</p>
+    </div>
+    <div class="y2-field">
+      <label class="y2-label" for="slug">Slug</label>
+      <p class="y2-field-hint" id="slug-hint">Lowercase letters, numbers and hyphens.</p>
+      <input class="y2-input" id="slug" name="slug" type="text" required pattern="[a-z0-9-]+" aria-describedby="slug-hint slug-error" aria-invalid="true">
+      <p class="y2-field-error" id="slug-error">Use only lowercase letters, numbers and hyphens.</p>
+    </div>
+    <div class="y2-field">
+      <label class="y2-label" for="excerpt">Excerpt</label>
+      <textarea class="y2-textarea" id="excerpt" name="excerpt" rows="3"></textarea>
+    </div>
+    <div class="y2-field">
+      <label class="y2-label" for="publish-date">Publish date</label>
+      <input class="y2-input" id="publish-date" name="publishDate" type="date">
+    </div>
+    <div class="y2-field">
+      <label class="y2-label" for="tags-entry">Tags</label>
+      <div class="y2-tag-input" id="tags">
+        <ul class="y2-tag-input-list"></ul>
+        <input class="y2-input y2-tag-input-entry" id="tags-entry" name="tags-entry" aria-label="Add a tag">
+        <input type="hidden" name="tags" value="draft,editor">
+      </div>
+    </div>
+    <div class="y2-file-upload" id="cover">
+      <label class="y2-file-upload-zone" for="cover-file">
+        <input type="file" class="y2-file-upload-input" id="cover-file" name="cover" accept="image/*">
+        <span>Drop a cover image here, or click to browse</span>
+      </label>
+      <img class="y2-file-upload-preview" alt="" hidden>
+      <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+      <label class="y2-label" for="cover-alt">Alt text</label>
+      <input class="y2-input" id="cover-alt" name="coverAlt" required>
+      <label class="y2-label" for="cover-caption">Caption</label>
+      <input class="y2-input" id="cover-caption" name="coverCaption">
+      <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
+      <p class="y2-file-upload-error" role="alert" hidden></p>
+    </div>
+    <button type="submit" class="y2-button" data-y2-variant="primary">Save metadata</button>
+  </form>
+
+  <div role="status" aria-live="polite" id="status">Draft</div>
+
+  <h2>Publish</h2>
+  <button type="button" class="y2-button" data-y2-variant="danger" commandfor="publish-confirm" command="show-modal" id="unpublish-trigger">Unpublish</button>
+
+  <dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="publish-confirm" aria-labelledby="publish-title" aria-describedby="publish-desc">
+    <div class="y2-chrome-titlebar y2-alert-dialog-header">
+      <h2 class="y2-chrome-title" id="publish-title">Unpublish this post?</h2>
+    </div>
+    <p class="y2-alert-dialog-description" id="publish-desc">It will no longer be visible to readers.</p>
+    <form method="dialog">
+      <div class="y2-alert-dialog-footer">
+        <button class="y2-button" data-y2-variant="secondary" value="cancel" autofocus>Cancel</button>
+        <button class="y2-button" data-y2-variant="danger" value="confirm">Unpublish</button>
+      </div>
+    </form>
+  </dialog>
+
+  <h2>Unsaved guard</h2>
+  <button type="button" class="y2-button" commandfor="leave-confirm" command="show-modal" id="leave-trigger">Leave editor</button>
+
+  <dialog class="y2-chrome y2-dialog" id="leave-confirm" aria-labelledby="leave-title" aria-describedby="leave-desc">
+    <div class="y2-chrome-titlebar y2-dialog-header">
+      <h2 class="y2-chrome-title" id="leave-title">Leave without saving?</h2>
+    </div>
+    <p class="y2-dialog-description" id="leave-desc">Your unsaved changes will be lost.</p>
+    <form method="dialog">
+      <div class="y2-dialog-footer">
+        <button class="y2-button" data-y2-variant="secondary" value="cancel" autofocus>Stay</button>
+        <button class="y2-button" data-y2-variant="primary" value="confirm">Leave</button>
+      </div>
+    </form>
+  </dialog>
+
+  <h2>Editor</h2>
+  <div class="y2-markdown-editor" data-y2-mode="write" id="editor">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px">
+      <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Formatting">
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold"></button>
+      </div>
+      <div class="y2-toggle-group" role="group" aria-label="Editor mode" style="margin-inline-start: auto">
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="split" value="split" aria-pressed="false">Split</button>
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="preview" value="preview" aria-pressed="false">Preview</button>
+      </div>
+    </div>
+    <label class="y2-label" for="body">Body</label>
+    <textarea class="y2-textarea" id="body" name="body">Hello important world</textarea>
+    <div class="y2-markdown-editor-preview y2-article" id="preview" hidden></div>
+  </div>
+
+  <h2>Plain form (no scripts)</h2>
+  <form id="plain" method="post" action="/posts">
+    <label class="y2-label" for="plain-title">Title</label>
+    <input class="y2-input" id="plain-title" name="title" type="text" required>
+    <label class="y2-label" for="plain-body">Body</label>
+    <textarea class="y2-textarea" id="plain-body" name="body"></textarea>
+    <button type="submit" class="y2-button" data-y2-variant="primary">Save</button>
+  </form>
+
+  <script type="module">
+    import { createMarkdownEditor } from './components/markdown-editor/markdown-editor.js'
+    import { createTagInput } from './components/tag-input/tag-input.js'
+    import { createFileUpload } from './components/file-upload/file-upload.js'
+    import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
+    import { createDialog } from './components/dialog/dialog.js'
+    import { createToggleGroup } from './components/toggle-group/toggle-group.js'
+    window.blogEditorReady = false
+    const editorRoot = document.getElementById('editor')
+    if (editorRoot) {
+      const handle = createMarkdownEditor(editorRoot)
+      const group = editorRoot.querySelector('[role="group"]')
+      if (group) createToggleGroup(group)
+      const ta = document.getElementById('body')
+      const preview = document.getElementById('preview')
+      if (ta && preview) {
+        ta.addEventListener('input', () => {
+          preview.innerHTML = ta.value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          window.editorInputFired = (window.editorInputFired || 0) + 1
+        })
+      }
+      window.editorHandle = handle
+    }
+    const tagRoot = document.getElementById('tags')
+    if (tagRoot) createTagInput(tagRoot)
+    const uploadRoot = document.getElementById('cover')
+    if (uploadRoot) createFileUpload(uploadRoot)
+    const publishDialog = document.getElementById('publish-confirm')
+    if (publishDialog) {
+      createAlertDialog(publishDialog)
+      publishDialog.addEventListener('close', () => { window.lastReturnValue = publishDialog.returnValue })
+    }
+    const guardDialog = document.getElementById('leave-confirm')
+    if (guardDialog) {
+      createDialog(guardDialog)
+      guardDialog.addEventListener('close', () => { window.lastGuardValue = guardDialog.returnValue })
+    }
+    window.blogEditorReady = true
+  </script>
+</body>
+</html>

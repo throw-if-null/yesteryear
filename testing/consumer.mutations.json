@@ -91,6 +91,18 @@
       "name": "^blog-editor-page: with scripts disabled",
       "matches": 1
     },
+    "blog-reading-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-reading-page: the reading recipe renders",
+      "matches": 1
+    },
+    "blog-reading-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-reading-page: with scripts disabled",
+      "matches": 1
+    },
     "blog-account-page": {
       "runner": "node",
       "file": "testing/consumer.test.mjs",
@@ -532,6 +544,130 @@
         }
       ],
       "test": "blog-account-page-no-js"
+    },
+    {
+      "id": "blog-reading-codeblock-wiring",
+      "criterion": "blog-reading-page",
+      "file": "testing/data/blog-reading.html",
+      "edits": [
+        {
+          "find": "    const codeRoot = document.getElementById('code')\n    if (codeRoot) {\n      window.blogReadingHandle = createCodeBlock(codeRoot)\n    }\n",
+          "replace": ""
+        }
+      ],
+      "test": "blog-reading-page"
+    },
+    {
+      "id": "blog-reading-wrap-button",
+      "criterion": "blog-reading-page",
+      "file": "testing/data/blog-reading.html",
+      "find": "        <button type=\"button\" class=\"y2-button y2-code-block-wrap\" data-y2-variant=\"ghost\" data-y2-size=\"sm\" aria-pressed=\"false\">Wrap</button>\n",
+      "replace": "",
+      "test": "blog-reading-page"
+    },
+    {
+      "id": "blog-reading-code-text",
+      "criterion": "blog-reading-page",
+      "file": "testing/data/blog-reading.html",
+      "find": "<span class=\"y2-code-block-line\"><span data-y2-token=\"keyword\">const</span> x = <span data-y2-token=\"number\">1</span></span>\n",
+      "replace": "",
+      "test": "blog-reading-page"
+    },
+    {
+      "id": "blog-reading-cover-ratio",
+      "criterion": "blog-reading-page",
+      "file": "src/components/cover-image/cover-image.css",
+      "find": "  aspect-ratio: var(--y2-cover-image-ratio, 21 / 9);",
+      "replace": "  aspect-ratio: var(--y2-cover-image-ratio, 16 / 9);",
+      "test": "blog-reading-page"
+    },
+    {
+      "id": "blog-reading-figure-ratio",
+      "criterion": "blog-reading-page",
+      "file": "testing/data/blog-reading.html",
+      "find": "style=\"aspect-ratio: 4 / 3; --y2-figure-focal-point: 25% 75%\"",
+      "replace": "style=\"--y2-figure-focal-point: 25% 75%\"",
+      "test": "blog-reading-page"
+    },
+    {
+      "id": "blog-reading-figure-focal",
+      "criterion": "blog-reading-page",
+      "file": "src/components/figure/figure.css",
+      "find": "  object-position: var(--y2-figure-focal-point, 50% 50%);",
+      "replace": "  object-position: 50% 50%;",
+      "test": "blog-reading-page"
+    },
+    {
+      "id": "blog-reading-no-js-article",
+      "criterion": "blog-reading-page-no-js",
+      "file": "testing/data/blog-reading.html",
+      "find": "  <article class=\"y2-article\" id=\"plain\">",
+      "replace": "  <!-- removed -->",
+      "test": "blog-reading-page-no-js"
+    },
+    {
+      "id": "lifecycle-codeblock-copied",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.codeBlock = { nodesStable: counts.nodeLeaks === 0, copied, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.codeBlock = { nodesStable: counts.nodeLeaks === 0, copied: 0, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-codeblock-destroy-leak",
+      "criterion": "lifecycle-page",
+      "file": "src/components/code-block/code-block.ts",
+      "find": "    if (timer !== null) {\n      realm.window.clearTimeout(timer)\n      timer = null\n    }\n",
+      "replace": "",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-password-toggles",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.passwordInput = { nodesStable: counts.nodeLeaks === 0, toggles, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.passwordInput = { nodesStable: counts.nodeLeaks === 0, toggles: 0, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-tag-cycles",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.tagInput = { nodesStable: counts.nodeLeaks === 0, cycles: cyclesDone, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.tagInput = { nodesStable: counts.nodeLeaks === 0, cycles: 0, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-file-selections",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.fileUpload = { nodesStable: counts.nodeLeaks === 0, selections, objectUrls: { created: urlCreates - createdBefore, revoked: urlRevokes - revokedBefore }, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.fileUpload = { nodesStable: counts.nodeLeaks === 0, selections: 0, objectUrls: { created: urlCreates - createdBefore, revoked: urlRevokes - revokedBefore }, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-file-objecturls",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.fileUpload = { nodesStable: counts.nodeLeaks === 0, selections, objectUrls: { created: urlCreates - createdBefore, revoked: urlRevokes - revokedBefore }, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.fileUpload = { nodesStable: counts.nodeLeaks === 0, selections, objectUrls: { created: 0, revoked: urlRevokes - revokedBefore }, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-md-commands",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.markdownEditor = { nodesStable: counts.nodeLeaks === 0, commands, inputEvents, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.markdownEditor = { nodesStable: counts.nodeLeaks === 0, commands: 0, inputEvents, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
+    },
+    {
+      "id": "lifecycle-md-inputevents",
+      "criterion": "lifecycle-page",
+      "file": "testing/data/lifecycle.html",
+      "find": "      report.markdownEditor = { nodesStable: counts.nodeLeaks === 0, commands, inputEvents, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "replace": "      report.markdownEditor = { nodesStable: counts.nodeLeaks === 0, commands, inputEvents: 0, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }",
+      "test": "lifecycle-page"
     }
   ]
 }

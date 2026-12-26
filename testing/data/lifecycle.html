@@ -83,14 +83,72 @@
       <div class="y2-chrome-titlebar y2-sheet-header"><h2 class="y2-chrome-title" id="sheet-title">Sheet</h2></div>
       <form method="dialog"><button class="y2-button">Close</button></form>
     </dialog>
+  <h2>Code block stress</h2>
+  <div class="y2-code-block" id="cb-stress">
+    <div class="y2-code-block-header">
+      <span class="y2-code-block-title">example.ts</span>
+      <div class="y2-code-block-actions">
+        <button type="button" class="y2-button y2-code-block-wrap" data-y2-variant="ghost" data-y2-size="sm" aria-pressed="false">Wrap</button>
+        <button type="button" class="y2-button y2-code-block-copy" data-y2-variant="ghost" data-y2-size="sm">Copy</button>
+        <span class="y2-code-block-status" role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>
+    </div>
+    <pre class="y2-code-block-pre"><code class="y2-code-block-code"><span class="y2-code-block-line">const x = 1</span></code></pre>
+  </div>
+
+  <h2>Password stress</h2>
+  <div class="y2-password-input" id="pw-stress">
+    <input type="password" class="y2-input" id="pw-input" value="secret">
+    <button type="button" class="y2-password-input-toggle" aria-pressed="false" aria-label="Show password">
+      <svg class="y2-icon" data-y2-icon="show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 12C3.5 12 7 6.5 12 6.5C17 6.5 20.5 12 20.5 12"></path></svg>
+    </button>
+  </div>
+
+  <h2>Tag stress</h2>
+  <div class="y2-tag-input" id="tag-stress">
+    <ul class="y2-tag-input-list"></ul>
+    <input class="y2-input y2-tag-input-entry" id="tag-entry" aria-label="Add a tag">
+    <input type="hidden" name="tags" value="">
+  </div>
+
+  <h2>Upload stress</h2>
+  <div class="y2-file-upload" id="up-stress">
+    <label class="y2-file-upload-zone" for="up-file">
+      <input type="file" class="y2-file-upload-input" id="up-file" accept="image/*">
+      <span>Drop</span>
+    </label>
+    <img class="y2-file-upload-preview" alt="" hidden>
+    <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+    <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
+    <p class="y2-file-upload-error" role="alert" hidden></p>
+  </div>
+
+  <h2>Markdown stress</h2>
+  <div class="y2-markdown-editor" data-y2-mode="write" id="md-stress">
+    <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Formatting">
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold">B</button>
+    </div>
+    <div class="y2-toggle-group" role="group" aria-label="Editor mode">
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="split" value="split" aria-pressed="false">Split</button>
+    </div>
+    <label class="y2-label" for="md-body">Body</label>
+    <textarea class="y2-textarea" id="md-body" name="body">Hello world</textarea>
+    <div class="y2-markdown-editor-preview y2-article" hidden></div>
+  </div>
   </main>
   <script type="module">
     import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
+    import { createCodeBlock } from './components/code-block/code-block.js'
     import { createDialog } from './components/dialog/dialog.js'
     import { createDockedPanel } from './components/docked-panel/docked-panel.js'
     import { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
+    import { createFileUpload } from './components/file-upload/file-upload.js'
+    import { createMarkdownEditor } from './components/markdown-editor/markdown-editor.js'
+    import { createPasswordInput } from './components/password-input/password-input.js'
     import { createSelect } from './components/select/select.js'
     import { createSheet } from './components/sheet/sheet.js'
+    import { createTagInput } from './components/tag-input/tag-input.js'
     import { createToastManager } from './components/toast/toast.js'
     import { createToggle } from './components/toggle/toggle.js'
     import { createToggleGroup } from './components/toggle-group/toggle-group.js'
@@ -103,7 +161,7 @@
 
     // The timers set and not yet cleared, so that a destroyed controller's pending timer is
     // observable as a leak even when its effect would be invisible.
-    const pendingTimers = new Set()
+    const pendingTimers = new Map()
     const setTimeout0 = window.setTimeout
     const clearTimeout0 = window.clearTimeout
     window.setTimeout = (callback, ms, ...args) => {
@@ -111,13 +169,16 @@
         pendingTimers.delete(id)
         callback(...inner)
       }, ms, ...args)
-      pendingTimers.add(id)
+      pendingTimers.set(id, new Error().stack)
       return id
     }
     window.clearTimeout = id => {
       pendingTimers.delete(id)
       return clearTimeout0(id)
     }
+    // Controller timers are the ones whose creation stack reaches a controller module; the test's
+    // own polling loop (setTimeout(check, 50)) is not a leak and is excluded by its stack.
+    const leakedTimers = () => [...pendingTimers.values()].filter(stack => !/eval|check/.test(stack || '')).length
     const tick = () => new Promise(resolve => setTimeout0(resolve, 0))
 
     // The listeners still active on each target, as one comparable string. The registry is the
@@ -127,6 +188,15 @@
       .map(target => `${target.id || target.localName}:${window.__listenerRegistry.of(target).join(',')}`)
       .join(' ')
 
+    // Count the object URLs the file-upload controller creates and revokes, so a leak across a
+    // hundred select/remove cycles is observable as an imbalance.
+    let urlCreates = 0
+    let urlRevokes = 0
+    const createObjectURL0 = URL.createObjectURL
+    const revokeObjectURL0 = URL.revokeObjectURL
+    URL.createObjectURL = (blob) => { urlCreates += 1; return createObjectURL0(blob) }
+    URL.revokeObjectURL = (url) => { urlRevokes += 1; return revokeObjectURL0(url) }
+
     // Runs `create`, `open`, `close` and `destroy` 100 times and counts the cycles that leaked a
     // listener, a node or a controller-owned positioning style on the popup. The baseline is the
     // state before the first cycle, taken once.
@@ -134,14 +204,14 @@
       const targets = () => [popup(), document, window, ...extra()]
       const baselineNodes = countNodes()
       const baselineListeners = listenerKey(targets())
-      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, positioningLeaks: 0 }
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
       let firstFailure = null
       for (let index = 0; index < CYCLES; index += 1) {
         const handle = create()
         await open()
         await close()
         handle.destroy()
-        await tick()
+        await new Promise(resolve => setTimeout0(resolve, 50))
         const failure = (kind, detail) => {
           counts[`${kind}Leaks`] += 1
           firstFailure ??= `${name} ${kind} at cycle ${index}: ${detail}`
@@ -149,8 +219,14 @@
         const nodes = countNodes()
         const listeners = listenerKey(targets())
         const style = popup().getAttribute('style') ?? ''
+        const timers = leakedTimers()
         if (nodes !== baselineNodes) failure('node', `${nodes} nodes vs ${baselineNodes}`)
         if (listeners !== baselineListeners) failure('listener', `${listeners} vs ${baselineListeners}`)
+        if (timers !== 0) {
+          const stack = [...pendingTimers.values()].find(s => !/eval|check/.test(s || '')) || ''
+          firstFailure ??= `timer at cycle ${index}: ${stack}`
+          failure('timer', `${timers} timers`)
+        }
         if (style !== '') failure('positioning', style)
       }
       return { ...counts, firstFailure }
@@ -274,7 +350,6 @@
 
       // Finite, infinite and held toasts: each destroy leaves no toast, announcement region,
       // viewport or timer behind.
-      const timerBaseline = pendingTimers.size
       const openStates = { cycles: CYCLES, nodeLeaks: 0, regionLeaks: 0, timerLeaks: 0 }
       for (let index = 0; index < CYCLES; index += 1) {
         // Limit 2: two toasts are shown with running finite timers, and the third is held.
@@ -285,7 +360,7 @@
         stressed.destroy()
         if (document.querySelector('.y2-toast')) openStates.nodeLeaks += 1
         if (document.querySelector('.y2-toast-viewport, .y2-toast-announce')) openStates.regionLeaks += 1
-        openStates.timerLeaks += pendingTimers.size - timerBaseline
+        openStates.timerLeaks += leakedTimers()
       }
       // Past the finite timeout: a surviving timer would now have run.
       await new Promise(resolve => setTimeout0(resolve, 60))
@@ -351,6 +426,173 @@
       else dialog.close()
       report[name] = { nodesStable: openCycles.nodeLeaks === 0, opened, closed: !dialog.open, openCycles }
       handle.destroy()
+    }
+
+    // Code block: 100 copy clicks, status feedback each cycle, timer cleared.
+    {
+      const root = document.getElementById('cb-stress')
+      const baselineNodes = countNodes()
+      const baselineListeners = listenerKey([root, document, window])
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
+      let firstFailure = null
+      let copied = 0
+      const w = window
+      try {
+        Object.defineProperty(w.navigator, 'clipboard', {
+          value: { writeText: async (t) => { w.__copied = t; return undefined } },
+          configurable: true,
+          writable: true,
+        })
+      } catch (e) {
+        if (!w.navigator.clipboard) w.navigator.clipboard = { writeText: async (t) => { w.__copied = t; return undefined } }
+      }
+      for (let index = 0; index < CYCLES; index += 1) {
+        const handle = createCodeBlock(root)
+        const btn = root.querySelector('.y2-code-block-copy')
+        w.__copied = null
+        btn.click()
+        await tick()
+        await new Promise(resolve => setTimeout0(resolve, 0))
+        if (root.querySelector('.y2-code-block-status').textContent === 'Copied') copied += 1
+        handle.destroy()
+        await tick()
+        const nodes = countNodes()
+        const listeners = listenerKey([root, document, window])
+        const timers = leakedTimers()
+        if (nodes !== baselineNodes) { counts.nodeLeaks += 1; firstFailure ??= `codeBlock node at cycle ${index}` }
+        if (listeners !== baselineListeners) { counts.listenerLeaks += 1; firstFailure ??= `codeBlock listener at cycle ${index}` }
+        if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `codeBlock timer at cycle ${index}` }
+      }
+      report.codeBlock = { nodesStable: counts.nodeLeaks === 0, copied, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
+    }
+
+    // Password input: 100 toggle cycles, type flips, value preserved.
+    {
+      const root = document.getElementById('pw-stress')
+      const baselineNodes = countNodes()
+      const baselineListeners = listenerKey([root, document, window])
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
+      let firstFailure = null
+      let toggles = 0
+      for (let index = 0; index < CYCLES; index += 1) {
+        const handle = createPasswordInput(root)
+        const input = document.getElementById('pw-input')
+        const toggle = root.querySelector('.y2-password-input-toggle')
+        const beforeValue = input.value
+        toggle.click()
+        if (input.type === 'text' && input.value === beforeValue) toggles += 1
+        toggle.click()
+        handle.destroy()
+        await tick()
+        const nodes = countNodes()
+        const listeners = listenerKey([root, document, window])
+        const timers = leakedTimers()
+        if (nodes !== baselineNodes) { counts.nodeLeaks += 1; firstFailure ??= `passwordInput node at cycle ${index}` }
+        if (listeners !== baselineListeners) { counts.listenerLeaks += 1; firstFailure ??= `passwordInput listener at cycle ${index}` }
+        if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `passwordInput timer at cycle ${index}` }
+      }
+      report.passwordInput = { nodesStable: counts.nodeLeaks === 0, toggles, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
+    }
+
+    // Tag input: 100 add/remove cycles, chip nodes go.
+    {
+      const root = document.getElementById('tag-stress')
+      const baselineNodes = countNodes()
+      const baselineListeners = listenerKey([root, document, window])
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
+      let firstFailure = null
+      let cyclesDone = 0
+      for (let index = 0; index < CYCLES; index += 1) {
+        const handle = createTagInput(root)
+        const entry = document.getElementById('tag-entry')
+        const beforeChips = root.querySelectorAll('.y2-tag-input-tag').length
+        entry.value = 'stress-tag'
+        entry.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        const afterAdd = root.querySelectorAll('.y2-tag-input-tag').length
+        const removeBtn = root.querySelector('.y2-tag-input-remove')
+        if (removeBtn) removeBtn.click()
+        const afterRemove = root.querySelectorAll('.y2-tag-input-tag').length
+        if (afterAdd === beforeChips + 1 && afterRemove === beforeChips) cyclesDone += 1
+        handle.destroy()
+        await tick()
+        const nodes = countNodes()
+        const listeners = listenerKey([root, document, window])
+        const timers = leakedTimers()
+        if (nodes !== baselineNodes) { counts.nodeLeaks += 1; firstFailure ??= `tagInput node at cycle ${index}` }
+        if (listeners !== baselineListeners) { counts.listenerLeaks += 1; firstFailure ??= `tagInput listener at cycle ${index}` }
+        if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `tagInput timer at cycle ${index}` }
+      }
+      report.tagInput = { nodesStable: counts.nodeLeaks === 0, cycles: cyclesDone, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
+    }
+
+    // File upload: 100 select/remove cycles, object-URL balance.
+    {
+      const root = document.getElementById('up-stress')
+      const baselineNodes = countNodes()
+      const baselineListeners = listenerKey([root, document, window])
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
+      let firstFailure = null
+      let selections = 0
+      const createdBefore = urlCreates
+      const revokedBefore = urlRevokes
+      for (let index = 0; index < CYCLES; index += 1) {
+        const handle = createFileUpload(root)
+        const input = document.getElementById('up-file')
+        const cycleCreatedStart = urlCreates
+        const cycleRevokedStart = urlRevokes
+        const file = new File(['x'], 'pic.png', { type: 'image/png' })
+        const dt = new DataTransfer()
+        dt.items.add(file)
+        input.files = dt.files
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+        const removeBtn = root.querySelector('.y2-file-upload-remove')
+        if (removeBtn && !removeBtn.hidden) removeBtn.click()
+        const cycleCreated = urlCreates - cycleCreatedStart
+        const cycleRevoked = urlRevokes - cycleRevokedStart
+        if (cycleCreated === 1 && cycleRevoked === 1) selections += 1
+        handle.destroy()
+        await tick()
+        const nodes = countNodes()
+        const listeners = listenerKey([root, document, window])
+        const timers = leakedTimers()
+        if (nodes !== baselineNodes) { counts.nodeLeaks += 1; firstFailure ??= `fileUpload node at cycle ${index}` }
+        if (listeners !== baselineListeners) { counts.listenerLeaks += 1; firstFailure ??= `fileUpload listener at cycle ${index}` }
+        if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `fileUpload timer at cycle ${index}` }
+      }
+      report.fileUpload = { nodesStable: counts.nodeLeaks === 0, selections, objectUrls: { created: urlCreates - createdBefore, revoked: urlRevokes - revokedBefore }, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
+    }
+
+    // Markdown editor: 100 command/mode cycles, input fires once per command.
+    {
+      const root = document.getElementById('md-stress')
+      const textarea = document.getElementById('md-body')
+      let inputEvents = 0
+      textarea.addEventListener('input', () => { inputEvents += 1 })
+      const baselineNodes = countNodes()
+      const baselineListeners = listenerKey([root, document, window])
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
+      let firstFailure = null
+      let commands = 0
+      for (let index = 0; index < CYCLES; index += 1) {
+        const beforeInputs = inputEvents
+        const handle = createMarkdownEditor(root)
+        const boldBtn = root.querySelector('[data-y2-command="bold"]')
+        const splitBtn = root.querySelector('[data-y2-mode-button="split"]')
+        const writeBtn = root.querySelector('[data-y2-mode-button="write"]')
+        boldBtn.click()
+        if (inputEvents === beforeInputs + 1) commands += 1
+        if (splitBtn) splitBtn.click()
+        if (writeBtn) writeBtn.click()
+        handle.destroy()
+        await tick()
+        const nodes = countNodes()
+        const listeners = listenerKey([root, document, window])
+        const timers = leakedTimers()
+        if (nodes !== baselineNodes) { counts.nodeLeaks += 1; firstFailure ??= `markdownEditor node at cycle ${index}` }
+        if (listeners !== baselineListeners) { counts.listenerLeaks += 1; firstFailure ??= `markdownEditor listener at cycle ${index}` }
+        if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `markdownEditor timer at cycle ${index}` }
+      }
+      report.markdownEditor = { nodesStable: counts.nodeLeaks === 0, commands, inputEvents, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
     }
 
     window.lifecycleReport = report

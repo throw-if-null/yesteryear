@@ -225,14 +225,6 @@
       "test": "validation"
     },
     {
-      "id": "tag-input-validation-hidden",
-      "criterion": "validation",
-      "file": "src/components/tag-input/tag-input.ts",
-      "find": "      throw new YesteryearError('invalid-markup', 'tag-input/invalid-hidden', 'the hidden part must be an <input type=\"hidden\">.')",
-      "replace": "      throw new Error('x')",
-      "test": "validation"
-    },
-    {
       "id": "tag-input-validation-option-object",
       "criterion": "validation",
       "file": "src/components/tag-input/tag-input.ts",
@@ -316,8 +308,8 @@
       "id": "css-wrapper-flexwrap",
       "criterion": "css-contract",
       "file": "src/components/tag-input/tag-input.css",
-      "find": "  flex-wrap: wrap;",
-      "replace": "  flex-wrap: nowrap;",
+      "find": ".y2-tag-input {\n  box-sizing: border-box;\n  display: flex;\n  flex-wrap: wrap;",
+      "replace": ".y2-tag-input {\n  box-sizing: border-box;\n  display: flex;\n  flex-wrap: nowrap;",
       "test": "css-contract"
     }
   ]

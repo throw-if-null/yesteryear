@@ -62,3 +62,12 @@
   outline: 2px solid var(--y2-color-focus);
   outline-offset: 1px;
 }
+
+.y2-tag-input-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--y2-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

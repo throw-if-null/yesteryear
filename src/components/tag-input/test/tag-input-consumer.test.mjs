@@ -30,7 +30,7 @@ const smoke = async (page) => {
 }
 
 const withoutScripts = async (page) => {
-  const hidden = await page.getAttribute('#basic .y2-tag-input-hidden', 'value')
+  const hidden = await page.getAttribute('#basic input[type="hidden"]', 'value')
   assert.equal(hidden, 'retro, design-system')
 }
 

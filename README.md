@@ -110,8 +110,12 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   `@throw-if-null/yesteryear/styles/window-chrome.css` carries the shared `y2-chrome`, title bar,
   overlay and backdrop rules; load it when the markup uses `y2-chrome`, `y2-chrome-titlebar` or
   `y2-chrome-title`. Each `@throw-if-null/yesteryear/components/<family>/style.css` carries one
-  family's rules only. Selective files are standalone, reference the packaged fonts relatively as
-  `../fonts/<file>` and work from any non-root mount
+  family's rules only — one export for each of the 38 families (alert, alert-dialog, article,
+  avatar, badge, button, checkbox, code-block, cover-image, dialog, docked-panel, dropdown-menu,
+  figure, file-upload, form-field, icon, input, label, markdown-editor, overline, password-input,
+  progress, radio-group, scroll-area, select, separator, sheet, slider, spinner, tag-input, text,
+  textarea, toast, toggle, toggle-group, toolbar, tooltip, window). Selective files are standalone,
+  reference the packaged fonts relatively as `../fonts/<file>` and work from any non-root mount
   ([D-50](docs/decisions/D-50-per-family-css-subpath-exports-and-budgets.md)). A new family adds its
   own `./components/<family>/style.css` export.
 - Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
@@ -163,6 +167,13 @@ the eight roles; `src/tokens/tokens.css` derives the other palette tokens with
 AA contrast (4.5:1), and outlines and focus rings meet 3:1. A consuming project can adjust the
 theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page lists
 the tokens, and "Foundations/Palettes" shows every palette.
+
+The palette roles are authored in OKLCH ([D-55](docs/decisions/D-55-author-palette-roles-in-oklch.md)):
+`tokens.css` and `retro.css` declare each role as `oklch(L C H)`. The resolved colors are
+byte-identical to the previous hex authoring, so consumers see no visual change; only the
+serialization of the internal `--y2-palette-*` custom properties moves to oklch. Palette token
+names are internal ([D-38](docs/decisions/D-38-public-classes-and-the-private-marker.md)); the
+exported palette API keeps its hex strings.
 
 ## Components
 
@@ -251,6 +262,11 @@ is. A family stylesheet is discovered from its `./components/<family>/style.css`
 - [`docs/maintenance.md`](docs/maintenance.md): the legacy 0.7 line, and the browser and dependency
   review cadence.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): the checklist for a native component change.
+- The cross-family consumer proofs live in `testing/` and drive the fixture pages served from
+  `/ui/`: `css-only.html` (every family without a controller), `lifecycle.html` (the stress
+  fixture), `nested.html` (overlays), and the recipe fixtures `blog-auth.html`,
+  `blog-account.html` and `blog-editor.html`. UI-106 adds `blog-reading.html` in the parallel
+  integration PR; it will need one line here when it lands.
 
 ### Verify locally
 
@@ -359,6 +375,10 @@ accessibility violation anywhere in `<body>`.
   `scripts/behavior-catalog.mjs`: every criterion name, grouped by family and tier.
 - The "Auth recipes" page, `.storybook-native/AuthRecipes.mdx`, documents the auth recipe pack
   (sign-in, sign-up, magic link, OAuth, passkeys, forgot/reset password, session states).
+- The "Editor recipes" page, `.storybook-native/EditorRecipes.mdx`, documents the editor workflow recipe pack
+  (post metadata, save/autosave status, publish/unpublish).
+- The "Account recipes" page, `.storybook-native/AccountRecipes.mdx`, documents the account chrome recipe pack
+  (user/account menu, sign-out control/confirmation).
 
 ### Visual regression
 

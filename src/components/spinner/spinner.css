@@ -1,6 +1,6 @@
 /* The spinner family is CSS-only: a currentColor half-ring arc sized by --y2-icon-size that
    rotates. No controller. In forced colors the border and currentColor force to system colors and
-   the arc remains clearly visible, so there is no fallback site and no FALLBACK marker (D-41). */
+   the arc remains clearly visible, so there is no fallback site and no marker (D-41). */
 .y2-spinner {
   display: inline-block;
   flex-shrink: 0;

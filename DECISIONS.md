@@ -56,7 +56,7 @@ D-01 to D-10 decide the native migration planned in
 | D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 | D-54 |
 | D-37 | [Required checks on main, and the scoped admin bypass](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md) | 2026-12-18 |  |
 | D-38 | [Public classes and the `<prefix>__` private marker](docs/decisions/D-38-public-classes-and-the-private-marker.md) | 2026-12-18 |  |
-| D-39 | [Retro is the only theme](docs/decisions/D-39-retro-is-the-only-theme.md) | 2026-12-17 |  |
+| D-39 | [Retro is the only theme](docs/decisions/D-39-retro-is-the-only-theme.md) | 2026-12-17 | D-45 |
 | D-40 | [The package is yesteryear, with the y2- namespace](docs/decisions/D-40-the-package-is-yesteryear-with-the-y2-namespace.md) | 2026-12-18 |  |
 | D-41 | [Retain the Baseline 2024 floor and mark every fallback](docs/decisions/D-41-retain-baseline-2024-and-mark-fallbacks.md) | 2026-12-19 |  |
 | D-42 | [Controller realm and dynamic DOM mutation contract](docs/decisions/D-42-controller-realm-and-dom-mutation-contract.md) | 2026-12-19 |  |

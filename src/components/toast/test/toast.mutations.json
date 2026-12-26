@@ -532,6 +532,14 @@
       "find": "  animation: y2-__toast-timeout var(--y2-__toast-timeout) linear forwards;\n",
       "replace": "",
       "test": "times-out"
+    },
+    {
+      "id": "toast-two-managers-wiring",
+      "criterion": "two-managers",
+      "file": "src/components/toast/storybook/Toast.stories.ts",
+      "find": "    showToast.addEventListener('click', () => {\n      created.add({ title: 'Shown from the created viewport', timeout: 0 })\n    })",
+      "replace": "    showToast.addEventListener('click', () => {\n      caller.add({ title: 'Shown from the created viewport', timeout: 0 })\n    })",
+      "test": "two-story"
     }
   ]
 }

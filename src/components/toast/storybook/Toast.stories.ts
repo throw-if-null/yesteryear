@@ -162,20 +162,29 @@ export const Limit: Story = {
 export const TwoManagers: Story = {
   render: () =>
     `${triggers}<div class="y2-toast-viewport" id="own-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>`,
-  play: async ({ context, step }) => {
+  play: async ({ canvas, context, step }) => {
     // One manager creates its viewport; one uses the caller's. The caller names its own region,
     // so that the two regions stay distinguishable.
     const created = createToastManager()
     const caller = createToastManager({ viewport: document.getElementById('own-viewport')! })
     own(context.canvasElement, created)
     own(context.canvasElement, caller)
+    // Wire the shared triggers markup to the two managers (story glue; the buttons die with the mount).
+    const showToast = canvas.getByRole('button', { name: 'Show toast' })
+    const showError = canvas.getByRole('button', { name: 'Show error' })
+    showToast.addEventListener('click', () => {
+      created.add({ title: 'Shown from the created viewport', timeout: 0 })
+    })
+    showError.addEventListener('click', () => {
+      caller.add({ title: 'Could not reach the server', type: 'error', timeout: 0 })
+    })
     await step('two-managers: two managers with different viewports each show only their own toasts', async () => {
-      created.add({ title: 'From the created viewport', timeout: 0 })
-      caller.add({ title: 'From the caller\'s viewport', timeout: 0 })
-      await expect(created.viewport).toHaveTextContent('From the created viewport')
-      await expect(created.viewport).not.toHaveTextContent('From the caller\'s viewport')
-      await expect(caller.viewport).toHaveTextContent('From the caller\'s viewport')
-      await expect(caller.viewport).not.toHaveTextContent('From the created viewport')
+      await userEvent.click(showToast)
+      await userEvent.click(showError)
+      await expect(created.viewport).toHaveTextContent('Shown from the created viewport')
+      await expect(created.viewport).not.toHaveTextContent('Could not reach the server')
+      await expect(caller.viewport).toHaveTextContent('Could not reach the server')
+      await expect(caller.viewport).not.toHaveTextContent('Shown from the created viewport')
     })
   },
 }

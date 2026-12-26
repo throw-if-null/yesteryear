@@ -783,6 +783,8 @@ ${links}
         badgeBackground: style('#badge').backgroundColor,
         chromeShadow: style('#window').boxShadow,
         titlebarBackground: style('#titlebar').backgroundColor,
+        badgeBackgroundExpected: (() => { const p = document.createElement('span'); document.body.append(p); p.style.backgroundColor = 'oklch(0.478068 0.089115 89.3843)'; const v = getComputedStyle(p).backgroundColor; p.remove(); return v; })(),
+        titlebarBackgroundExpected: (() => { const p = document.createElement('span'); document.body.append(p); p.style.backgroundColor = 'oklch(0.410622 0.135197 16.3204)'; const v = getComputedStyle(p).backgroundColor; p.remove(); return v; })(),
         titleFont: style('#window-title').fontFamily,
         windowOverflow: style('#window').overflow,
         bodyPadding: style('#window-body').padding,
@@ -792,9 +794,9 @@ ${links}
     assert.notEqual(styles.buttonShadow, 'none', 'button.css did not apply')
     assert.match(styles.buttonFont, /Space Mono/, 'foundations did not apply the heading font')
     assert.equal(styles.badgeDisplay, 'inline-flex', 'badge.css did not apply')
-    assert.equal(styles.badgeBackground, 'rgb(113, 90, 20)', 'foundations did not apply the zine palette')
+    assert.equal(styles.badgeBackground, styles.badgeBackgroundExpected, 'foundations did not apply the zine palette')
     assert.notEqual(styles.chromeShadow, 'none', 'window-chrome.css did not apply')
-    assert.equal(styles.titlebarBackground, 'rgb(132, 31, 48)', 'window-chrome.css or the zine palette did not apply')
+    assert.equal(styles.titlebarBackground, styles.titlebarBackgroundExpected, 'window-chrome.css or the zine palette did not apply')
     assert.match(styles.titleFont, /Space Mono/, 'window-chrome.css did not apply the heading font')
     assert.equal(styles.windowOverflow, 'hidden', 'window.css did not apply')
     assert.equal(styles.bodyPadding, '16px', 'window.css did not apply')
@@ -824,12 +826,20 @@ ${links}
     complete.on('request', request => completeUrls.push(request.url()))
     await complete.goto(`${harness.origin}/complete.html`)
     await complete.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 5000 })
-    const completeStyles = await complete.evaluate(() => ({
-      buttonRadius: getComputedStyle(document.querySelector('#save')).borderRadius,
-      titlebarBackground: getComputedStyle(document.querySelector('#titlebar')).backgroundColor,
-    }))
+    const completeStyles = await complete.evaluate(() => {
+      const probe = document.createElement('span')
+      document.body.append(probe)
+      probe.style.backgroundColor = 'oklch(0.410622 0.135197 16.3204)'
+      const expected = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return {
+        buttonRadius: getComputedStyle(document.querySelector('#save')).borderRadius,
+        titlebarBackground: getComputedStyle(document.querySelector('#titlebar')).backgroundColor,
+        titlebarBackgroundExpected: expected,
+      }
+    })
     assert.equal(completeStyles.buttonRadius, '4px', 'the complete stylesheet did not style the button')
-    assert.equal(completeStyles.titlebarBackground, 'rgb(132, 31, 48)', 'the complete stylesheet did not style the title bar')
+    assert.equal(completeStyles.titlebarBackground, completeStyles.titlebarBackgroundExpected, 'the complete stylesheet did not style the title bar')
     assert.ok(
       harness.requests.some(request => request.path === '/ui/styles.css' && request.status === 200),
       'the complete stylesheet was not served',

@@ -161,8 +161,8 @@ const formMarkup = `
         <div class="y2-select-list" role="listbox" id="form-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="y2-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}<div class="y2-select-item" role="option" aria-selected="false" data-y2-value="GB" tabindex="-1">${indicator}<div class="y2-select-item-text">United Kingdom</div></div>${option('FI', 'Finland')}</div>
       </div>
     </div>
-    <button type="submit">Submit</button>
-    <button type="reset">Reset</button>
+    <button type="submit" class="y2-button">Submit</button>
+    <button type="reset" class="y2-button">Reset</button>
   </form>`
 
 export const FormValue: Story = {
@@ -175,6 +175,10 @@ export const FormValue: Story = {
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Default country' })
     const form = trigger.closest('form')!
+    await step('submit and reset compose the button look', async () => {
+      const submit = canvas.getByRole('button', { name: 'Submit' })
+      await expect(getComputedStyle(submit).height).toBe('32px')
+    })
     let submitted: string | null = null
     form.addEventListener('submit', event => {
       event.preventDefault()

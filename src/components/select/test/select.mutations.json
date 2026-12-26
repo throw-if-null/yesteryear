@@ -159,6 +159,11 @@
       "runner": "story-native",
       "file": "src/components/select/storybook/Select.stories.ts",
       "name": "Listbox Open Checked"
+    },
+    "story-form-value": {
+      "runner": "story-native",
+      "file": "src/components/select/storybook/Select.stories.ts",
+      "name": "Form Value"
     }
   },
   "mutations": [
@@ -913,6 +918,14 @@
       "find": "    await userEvent.click(trigger)\n    await waitFor(() => expect(screen.getByRole('listbox'",
       "replace": "    await waitFor(() => expect(screen.getByRole('listbox'",
       "test": "story-listbox-open"
+    },
+    {
+      "id": "form-value-submit-unstyled",
+      "criterion": "form-value",
+      "file": "src/components/select/storybook/Select.stories.ts",
+      "find": "    <button type=\"submit\" class=\"y2-button\">Submit</button>",
+      "replace": "    <button type=\"submit\">Submit</button>",
+      "test": "story-form-value"
     }
   ]
 }

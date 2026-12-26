@@ -1,0 +1,64 @@
+/* The file-upload family: a drop zone, preview, alt/caption fields, progress and error. */
+.y2-file-upload {
+  display: grid;
+  gap: var(--y2-space-2);
+}
+
+.y2-file-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--y2-space-2);
+  padding: var(--y2-space-6) var(--y2-space-4);
+  border: var(--y2-border-width) dashed var(--y2-color-border);
+  border-radius: var(--y2-radius);
+  background-color: var(--y2-color-surface-sunken);
+  color: var(--y2-color-text-muted);
+  cursor: pointer;
+  text-align: center;
+}
+
+.y2-file-upload-zone:hover {
+  background-color: var(--y2-color-surface-hover);
+}
+
+.y2-file-upload-zone:focus-within {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+.y2-file-upload[data-y2-dragover] .y2-file-upload-zone {
+  border-style: solid;
+  border-color: var(--y2-color-accent);
+  color: var(--y2-color-accent);
+}
+
+.y2-file-upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.y2-file-upload-preview {
+  max-inline-size: 100%;
+  block-size: auto;
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius);
+}
+
+.y2-file-upload-remove {
+  justify-self: start;
+}
+
+.y2-file-upload-error {
+  margin: 0;
+  color: var(--y2-color-danger);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-semibold);
+}

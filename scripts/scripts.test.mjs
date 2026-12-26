@@ -140,6 +140,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     mkdirSync(join(dist, 'components', 'toggle-group'), { recursive: true })
     mkdirSync(join(dist, 'components', 'toast'), { recursive: true })
     mkdirSync(join(dist, 'components', 'dropdown-menu'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'file-upload'), { recursive: true })
     mkdirSync(join(dist, 'components', 'select'), { recursive: true })
     mkdirSync(join(dist, 'components', 'sheet'), { recursive: true })
     mkdirSync(join(dist, 'components', 'slider'), { recursive: true })
@@ -162,6 +163,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'components', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'toast', 'toast.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'dropdown-menu', 'dropdown-menu.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'file-upload', 'file-upload.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
     writeFileSync(join(dist, 'components', 'select', 'select.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'slider', 'slider.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
@@ -195,6 +197,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)',
       'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
       'DropdownMenu graph (dropdown-menu.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
+      'FileUpload graph (file-upload.js, controller-lifecycle.js, yesteryear-error.js)',
       'PasswordInput graph (password-input.js, controller-lifecycle.js, yesteryear-error.js)',
       'Select graph (select.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
       'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)',
@@ -205,7 +208,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
       'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'All 15 controllers, shared modules once',
+      'All 16 controllers, shared modules once',
     ])
     assert.deepEqual(report.rows.map(row => row.id).slice(0, 3 + cssFamilies.length), [
       'stylesheet', 'foundations', 'window-chrome', ...cssFamilies.map(family => `css:${family}`),
@@ -220,7 +223,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     // The combined row counts every shared module once: fourteen graphs whose union is seventeen
     // modules (fourteen controller entries, the lifecycle, ui-error, and the menu and select's
     // shared positioning).
-    assert.equal(report.rows.at(-1).files.length, 18)
+    assert.equal(report.rows.at(-1).files.length, 19)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }

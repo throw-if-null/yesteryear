@@ -36,6 +36,10 @@
       "types": "./dist/components/dropdown-menu/dropdown-menu.d.ts",
       "import": "./dist/components/dropdown-menu/dropdown-menu.js"
     },
+    "./components/password-input": {
+      "types": "./dist/components/password-input/password-input.d.ts",
+      "import": "./dist/components/password-input/password-input.js"
+    },
     "./components/select": {
       "types": "./dist/components/select/select.d.ts",
       "import": "./dist/components/select/select.js"
@@ -89,6 +93,7 @@
     "./components/input/style.css": "./dist/components/input/style.css",
     "./components/label/style.css": "./dist/components/label/style.css",
     "./components/overline/style.css": "./dist/components/overline/style.css",
+    "./components/password-input/style.css": "./dist/components/password-input/style.css",
     "./components/progress/style.css": "./dist/components/progress/style.css",
     "./components/radio-group/style.css": "./dist/components/radio-group/style.css",
     "./components/scroll-area/style.css": "./dist/components/scroll-area/style.css",

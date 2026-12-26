@@ -14,6 +14,9 @@ export type { DockedPanelCloseRequestDetail, DockedPanelHandle, DockedPanelOptio
 export { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
 export type { DropdownMenuChangeDetail, DropdownMenuHandle, DropdownMenuOptions, DropdownMenuPlacement } from './components/dropdown-menu/dropdown-menu.js'
 
+export { createPasswordInput } from './components/password-input/password-input.js'
+export type { PasswordInputHandle } from './components/password-input/password-input.js'
+
 export { createSelect } from './components/select/select.js'
 export type { SelectChangeDetail, SelectHandle, SelectOptions, SelectPlacement } from './components/select/select.js'
 

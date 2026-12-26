@@ -317,5 +317,61 @@ for (const engine of ENGINES) {
         await stopServer(harness)
       }
     })
+
+    test('blog-account-page: the account recipe renders from the built package and its controllers work', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-account.html`)
+        await page.waitForFunction(() => window.blogAccountReady === true, null, { timeout: 5000 })
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        // menu opens
+        await page.click('#account-trigger')
+        assert.equal(await page.locator('#account-menu').isVisible(), true, 'the account menu did not open')
+        // Escape closes
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#account-menu', { state: 'hidden' })
+
+        // sign-out confirmation opens
+        await page.click('#signout-trigger')
+        assert.equal(await page.locator('#signout-dialog').isVisible(), true, 'the sign-out dialog did not open')
+        // Cancel returns focus to trigger
+        await page.click('#signout-cancel')
+        await page.waitForSelector('#signout-dialog', { state: 'hidden' })
+        const focused = await page.evaluate(() => document.activeElement && document.activeElement.id)
+        assert.equal(focused, 'signout-trigger', 'focus did not return to the sign-out trigger')
+
+        // session states render
+        assert.equal(await page.locator('#session-expired').isVisible(), true, 'session expired alert not visible')
+        assert.equal(await page.locator('#session-retry').isVisible(), true, 'retry button not visible')
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-account-page: with scripts disabled, the page remains usable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-account.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        assert.equal(await page.locator('#account-links').isVisible(), true, 'plain account links not visible')
+        assert.equal(await page.locator('#account-links a').count(), 3, 'expected three plain account links')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
   })
 }

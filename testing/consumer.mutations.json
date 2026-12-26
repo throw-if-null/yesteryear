@@ -78,6 +78,18 @@
       "file": "testing/consumer.test.mjs",
       "name": "^blog-auth-page: with scripts disabled",
       "matches": 1
+    },
+    "blog-account-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-account-page: the account recipe renders",
+      "matches": 1
+    },
+    "blog-account-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-account-page: with scripts disabled",
+      "matches": 1
     }
   },
   "mutations": [
@@ -404,6 +416,54 @@
         }
       ],
       "test": "blog-auth-page-no-js"
+    },
+    {
+      "id": "blog-account-menu-wiring",
+      "criterion": "blog-account-page",
+      "file": "testing/data/blog-account.html",
+      "edits": [
+        {
+          "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" popovertarget=\"account-menu\" aria-haspopup=\"menu\" id=\"account-trigger\">",
+          "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" aria-haspopup=\"menu\" id=\"account-trigger\">"
+        }
+      ],
+      "test": "blog-account-page"
+    },
+    {
+      "id": "blog-account-confirm-wiring",
+      "criterion": "blog-account-page",
+      "file": "testing/data/blog-account.html",
+      "edits": [
+        {
+          "find": "      <form method=\"dialog\">",
+          "replace": "      <form>"
+        }
+      ],
+      "test": "blog-account-page"
+    },
+    {
+      "id": "blog-account-session-expired",
+      "criterion": "blog-account-page",
+      "file": "testing/data/blog-account.html",
+      "edits": [
+        {
+          "find": "<div class=\"y2-alert\" data-y2-variant=\"danger\" role=\"alert\" id=\"session-expired\">",
+          "replace": "<div class=\"y2-alert\" data-y2-variant=\"danger\" role=\"alert\" id=\"session-expired-disabled\">"
+        }
+      ],
+      "test": "blog-account-page"
+    },
+    {
+      "id": "blog-account-plain-links",
+      "criterion": "blog-account-page-no-js",
+      "file": "testing/data/blog-account.html",
+      "edits": [
+        {
+          "find": "<ul id=\"account-links\">",
+          "replace": "<ul id=\"account-links\" hidden>"
+        }
+      ],
+      "test": "blog-account-page-no-js"
     }
   ]
 }

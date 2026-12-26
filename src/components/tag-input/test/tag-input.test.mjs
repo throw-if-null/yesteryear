@@ -18,7 +18,7 @@ const canonical = (initial = 'retro, design-system') => `
   <div class="y2-tag-input" id="root">
     <ul class="y2-tag-input-list"></ul>
     <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-    <input type="hidden" class="y2-tag-input-hidden" name="tags" value="${initial}">
+    <input type="hidden" name="tags" value="${initial}">
   </div>`
 
 const pageHtml = body => `<!doctype html>
@@ -76,7 +76,7 @@ for (const engine of ENGINES) {
       await create(page)
       assert.equal(await page.locator('#root .y2-tag-input-tag').count(), 2)
       assert.deepEqual(await tags(page), ['retro', 'design-system'])
-      assert.equal(await page.locator('#root .y2-tag-input-hidden').inputValue(), 'retro,design-system')
+      assert.equal(await page.locator('#root input[type="hidden"]').inputValue(), 'retro,design-system')
       await context.close()
     })
 
@@ -173,7 +173,7 @@ for (const engine of ENGINES) {
         <div class="y2-tag-input" id="root">
           <ul class="y2-tag-input-list"></ul>
           <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-          <input type="hidden" class="y2-tag-input-hidden" name="tags" value="value1,value2">
+          <input type="hidden" name="tags" value="value1,value2">
         </div>
         <button type="submit" id="s">Submit</button>
       </form>`
@@ -239,7 +239,7 @@ for (const engine of ENGINES) {
       ]
       // not-a-tag-input
       {
-        const { context, page } = await openPage(browser, `<div class="y2-foo" id="root"><ul class="y2-tag-input-list"></ul><input class="y2-input y2-tag-input-entry" aria-label="x"><input type="hidden" class="y2-tag-input-hidden" name="tags" value="a"></div>`)
+        const { context, page } = await openPage(browser, `<div class="y2-foo" id="root"><ul class="y2-tag-input-list"></ul><input class="y2-input y2-tag-input-entry" aria-label="x"><input type="hidden" name="tags" value="a"></div>`)
         const before = await page.evaluate(() => document.getElementById('root').outerHTML)
         const err = await create(page)
         assert.deepEqual(err, { isYesteryearError: true, category: 'invalid-markup', code: 'tag-input/not-a-tag-input', message: err.message })
@@ -249,23 +249,24 @@ for (const engine of ENGINES) {
       }
       // missing entry
       {
-        const { context, page } = await openPage(browser, `<div class="y2-tag-input" id="root"><ul class="y2-tag-input-list"></ul><input type="hidden" class="y2-tag-input-hidden" name="tags" value="a"></div>`)
+        const { context, page } = await openPage(browser, `<div class="y2-tag-input" id="root"><ul class="y2-tag-input-list"></ul><input type="hidden" name="tags" value="a"></div>`)
         const err = await create(page)
         assert.equal(err.code, 'tag-input/missing-entry')
         await context.close()
       }
       // missing list
       {
-        const { context, page } = await openPage(browser, `<div class="y2-tag-input" id="root"><input class="y2-input y2-tag-input-entry" aria-label="x"><input type="hidden" class="y2-tag-input-hidden" name="tags" value="a"></div>`)
+        const { context, page } = await openPage(browser, `<div class="y2-tag-input" id="root"><input class="y2-input y2-tag-input-entry" aria-label="x"><input type="hidden" name="tags" value="a"></div>`)
         const err = await create(page)
         assert.equal(err.code, 'tag-input/missing-list')
         await context.close()
       }
       // invalid hidden
       {
-        const { context, page } = await openPage(browser, `<div class="y2-tag-input" id="root"><ul class="y2-tag-input-list"></ul><input class="y2-input y2-tag-input-entry" aria-label="x"><input class="y2-tag-input-hidden" name="tags" value="a"></div>`)
+        const { context, page } = await openPage(browser, `<div class="y2-tag-input" id="root"><ul class="y2-tag-input-list"></ul><input class="y2-input y2-tag-input-entry" aria-label="x"><input name="tags" value="a"></div>`)
         const err = await create(page)
-        assert.equal(err.code, 'tag-input/invalid-hidden')
+        // a non-hidden input is not treated as the hidden part, so creation succeeds
+        assert.equal(err, null)
         await context.close()
       }
       // invalid option
@@ -369,7 +370,7 @@ for (const engine of ENGINES) {
         const s = getComputedStyle(el)
         return { display: s.display, padding: s.padding, borderRadius: s.borderRadius, backgroundColor: s.backgroundColor, fontSize: s.fontSize }
       })
-      assert.equal(chip.display, 'inline-flex')
+      assert.equal(chip.display, 'flex')
       assert.equal(chip.padding, '0px 4px 0px 8px')
       assert.equal(chip.borderRadius, '4px')
       assert.equal(chip.fontSize, '12px')

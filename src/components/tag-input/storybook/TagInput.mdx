@@ -13,7 +13,7 @@ A tags field with add/remove chips, keyboard support, validation and form partic
 <div class="y2-tag-input">
   <ul class="y2-tag-input-list"></ul>
   <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-  <input type="hidden" class="y2-tag-input-hidden" name="tags" value="retro, design-system">
+  <input type="hidden" name="tags" value="retro, design-system">
 </div>
 ```
 
@@ -27,9 +27,7 @@ A tags field with add/remove chips, keyboard support, validation and form partic
     <tr><td><code>y2-tag-input</code></td><td>wrapper</td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-tag-input-list</code></td><td><code>&lt;ul&gt;</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-tag-input-entry</code></td><td>entry <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
-    <tr><td><code>y2-tag-input-hidden</code></td><td>hidden <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-tag-input-tag</code></td><td>each chip <code>&lt;li&gt;</code></td><td></td><td></td><td>controller</td></tr>
-    <tr><td><code>y2-tag-input-label</code></td><td>tag text <code>&lt;span&gt;</code></td><td></td><td></td><td>controller</td></tr>
     <tr><td><code>y2-tag-input-remove</code></td><td>remove <code>&lt;button&gt;</code></td><td></td><td></td><td>controller</td></tr>
   </tbody>
 </table>
@@ -55,7 +53,7 @@ After a removal, focus moves to the removed chip's previous remove button, else 
 
 ## Forms
 
-The controller keeps a hidden `<input type="hidden" class="y2-tag-input-hidden">` in sync: after every change its `value` is the comma-separated tag list (`value1,value2`); an empty list becomes an empty string. The field submits that value under the hidden input's `name`, so `FormData` carries `name=value1,value2`.
+The controller keeps the root's hidden input (optional — form participation) in sync: after every change its `value` is the comma-separated tag list (`value1,value2`); an empty list becomes an empty string. The field submits that value under the hidden input's `name`, so `FormData` carries `name=value1,value2`. The hidden input is bound structurally (`input[type="hidden"]`), so no class is required on it.
 
 A tag containing a comma is not expressible (documented limitation).
 

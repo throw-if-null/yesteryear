@@ -32,6 +32,9 @@ export type { RetroPalette } from './themes/retro.js'
 export { applyPalette, DERIVED_TOKENS, PALETTE_TOKENS, parsePalette, readPalette, serializePalette } from './palette/palette.js'
 export type { DerivedPaletteToken, Palette, PaletteToken } from './palette/palette.js'
 
+export { createTagInput } from './components/tag-input/tag-input.js'
+export type { TagInputChangeDetail, TagInputHandle, TagInputOptions } from './components/tag-input/tag-input.js'
+
 export { createToastManager } from './components/toast/toast.js'
 export type { ToastManagerHandle, ToastManagerOptions, ToastOptions, ToastRef } from './components/toast/toast.js'
 

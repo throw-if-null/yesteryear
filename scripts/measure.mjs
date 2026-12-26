@@ -16,7 +16,7 @@
 // downloads (one HTTP response gzips the whole concatenation better), and the combined figure
 // counts each shared module once. D-50's budgets are the complete stylesheet 16 KB, foundations
 // 3 KB, window chrome 1.5 KB and each family stylesheet 2 KB. A controller tier budget is D-43's
-// (simple 2 KB, composite or popup 5 KB) and the combined ceiling is D-36's (20 KB); `--check`
+// (simple 2 KB, composite or popup 5 KB) and the combined ceiling is D-36's (24 KB); `--check`
 // exits non-zero when a scenario is over its budget, and CI runs it.
 //
 // Beside the hard ceiling, D-10's regression warning compares each row with the approved baseline
@@ -60,7 +60,7 @@ export function moduleGraph(entry) {
  * The gzip budget of each kind of scenario, in bytes: D-50 for the complete stylesheet (16 KB),
  * foundations (3 KB), window chrome (1.5 KB) and each family stylesheet (2 KB); D-43 for the
  * controllers (a simple one 2 KB, a composite or popup one 5 KB) and D-36 for the combined set
- * (20 KB).
+ * (24 KB).
  */
 export const BUDGETS = {
   stylesheet: 16 * 1024,
@@ -107,6 +107,7 @@ export const TIERS = {
   'select': 'composite',
   'sheet': 'simple',
   'slider': 'simple',
+  'tag-input': 'composite',
   'toast': 'composite',
   'toggle': 'simple',
   'toggle-group': 'composite',

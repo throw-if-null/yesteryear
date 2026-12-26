@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TagInput</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="y2-tag-input" id="basic">
+    <ul class="y2-tag-input-list"></ul>
+    <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
+    <input type="hidden" class="y2-tag-input-hidden" name="tags" value="retro, design-system">
+  </div>
+
+  <div class="y2-tag-input" id="maxed" data-max="3">
+    <ul class="y2-tag-input-list"></ul>
+    <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
+    <input type="hidden" class="y2-tag-input-hidden" name="tags" value="">
+  </div>
+
+  <form id="form">
+    <div class="y2-tag-input" id="formfield">
+      <ul class="y2-tag-input-list"></ul>
+      <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
+      <input type="hidden" class="y2-tag-input-hidden" name="tags" value="a, b">
+    </div>
+    <button type="submit" id="submit">Submit</button>
+  </form>
+
+  <script type="module">
+    import { createTagInput } from './components/tag-input/tag-input.js'
+    window.tagInputReady = false
+    const basic = document.getElementById('basic')
+    window.basicHandle = createTagInput(basic)
+    const maxed = document.getElementById('maxed')
+    window.maxedHandle = createTagInput(maxed, { maxTags: 3 })
+    const formfield = document.getElementById('formfield')
+    window.formHandle = createTagInput(formfield)
+    window.tagInputReady = true
+  </script>
+</body>
+</html>

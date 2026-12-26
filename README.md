@@ -169,7 +169,7 @@ the tokens, and "Foundations/Palettes" shows every palette.
 The markup-only families need no JavaScript: `Alert`, `Avatar`, `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
 `Badge`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField` and `Spinner`. The others have a controller:
 `Dialog`, `AlertDialog`, `Sheet`, `CodeBlock`, `DockedPanel`, `DropdownMenu`, `PasswordInput`, `Select`, `Slider`,
-`Toast`, `Toggle`, `ToggleGroup`, `Toolbar` and `Tooltip`.
+`TagInput`, `Toast`, `Toggle`, `ToggleGroup`, `Toolbar` and `Tooltip`.
 
 - Dialogs and sheets are `<dialog>` elements with the window chrome; `createDialog`, `createAlertDialog`
   and `createSheet` open them from their `commandfor` trigger and close them on a backdrop click.

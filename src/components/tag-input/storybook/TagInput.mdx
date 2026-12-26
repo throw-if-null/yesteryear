@@ -13,7 +13,7 @@ A tags field with add/remove chips, keyboard support, validation and form partic
 <div class="y2-tag-input">
   <ul class="y2-tag-input-list"></ul>
   <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-  <input type="hidden" class="y2-tag-input-hidden" name="tags" value="retro, design-system">
+  <input type="hidden" name="tags" value="retro, design-system">
 </div>
 ```
 
@@ -52,7 +52,7 @@ After a removal, focus moves to the removed chip's previous remove button, else 
 
 ## Forms
 
-The controller keeps a hidden `<input type="hidden" class="y2-tag-input-hidden">` in sync: after every change its `value` is the comma-separated tag list (`value1,value2`); an empty list becomes an empty string. The field submits that value under the hidden input's `name`, so `FormData` carries `name=value1,value2`.
+The controller keeps the root's hidden input (optional — form participation) in sync: after every change its `value` is the comma-separated tag list (`value1,value2`); an empty list becomes an empty string. The field submits that value under the hidden input's `name`, so `FormData` carries `name=value1,value2`. The hidden input is bound structurally (`input[type="hidden"]`), so no class is required on it.
 
 A tag containing a comma is not expressible (documented limitation).
 

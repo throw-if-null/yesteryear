@@ -87,7 +87,7 @@ export function createTagInput(root: Element, options?: TagInputOptions): TagInp
   if (!list) {
     throw new YesteryearError('invalid-markup', 'tag-input/missing-list', 'needs a list.')
   }
-  const hidden = root.querySelector('.y2-tag-input-hidden')
+  const hidden = root.querySelector('input[type="hidden"]')
   if (hidden) {
     if (!(hidden.localName === 'input' && hidden.getAttribute('type') === 'hidden')) {
       throw new YesteryearError('invalid-markup', 'tag-input/invalid-hidden', 'the hidden part must be an <input type="hidden">.')
@@ -133,10 +133,7 @@ export function createTagInput(root: Element, options?: TagInputOptions): TagInp
       const li = document.createElement('li')
       li.className = 'y2-tag-input-tag'
 
-      const span = document.createElement('span')
-      span.className = 'y2-tag-input-label'
-      span.textContent = tag
-      li.append(span)
+      li.append(document.createTextNode(tag))
 
       const button = document.createElement('button')
       button.type = 'button'

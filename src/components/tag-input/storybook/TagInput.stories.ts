@@ -29,7 +29,7 @@ function field(initial = 'retro, design-system') {
   return `<div class="y2-tag-input" style="width:320px">
     <ul class="y2-tag-input-list"></ul>
     <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-    <input type="hidden" class="y2-tag-input-hidden" name="tags" value="${initial}">
+    <input type="hidden" name="tags" value="${initial}">
   </div>`
 }
 
@@ -47,7 +47,7 @@ export const Default: Story = {
     const container = context.canvasElement.querySelector('.y2-tag-input') as HTMLElement
     enhance(context.canvasElement, container)
     await expect(container.querySelectorAll('.y2-tag-input-tag').length).toBe(2)
-    const labels = Array.from(container.querySelectorAll('.y2-tag-input-label')).map(e => e.textContent)
+    const labels = Array.from(container.querySelectorAll('.y2-tag-input-tag')).map(e => e.textContent?.trim())
     await expect(labels).toEqual(['retro', 'design-system'])
     await expect(container.querySelectorAll('.y2-tag-input-remove').length).toBe(2)
   },
@@ -116,7 +116,7 @@ export const DuplicatesAndMax: Story = {
   render: () => `<div class="y2-tag-input" style="width:320px">
     <ul class="y2-tag-input-list"></ul>
     <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-    <input type="hidden" class="y2-tag-input-hidden" name="tags" value="">
+    <input type="hidden" name="tags" value="">
   </div>`,
   play: async ({ context }) => {
     const container = context.canvasElement.querySelector('.y2-tag-input') as HTMLElement
@@ -150,7 +150,7 @@ export const FormDataStory: Story = {
     <div class="y2-tag-input" style="width:320px">
       <ul class="y2-tag-input-list"></ul>
       <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-      <input type="hidden" class="y2-tag-input-hidden" name="tags" value="value1,value2">
+      <input type="hidden" name="tags" value="value1,value2">
     </div>
   </form>`,
   play: async ({ context }) => {
@@ -166,7 +166,7 @@ export const Disabled: Story = {
   render: () => `<div class="y2-tag-input" style="width:320px">
     <ul class="y2-tag-input-list"></ul>
     <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag" disabled>
-    <input type="hidden" class="y2-tag-input-hidden" name="tags" value="a">
+    <input type="hidden" name="tags" value="a">
   </div>`,
   play: async ({ context }) => {
     const container = context.canvasElement.querySelector('.y2-tag-input') as HTMLElement
@@ -183,7 +183,7 @@ export const InField: Story = {
     <div class="y2-tag-input" style="width:320px">
       <ul class="y2-tag-input-list"></ul>
       <input class="y2-input y2-tag-input-entry" id="ti" name="tags-entry" aria-label="Add a tag" aria-describedby="hint">
-      <input type="hidden" class="y2-tag-input-hidden" name="tags" value="">
+      <input type="hidden" name="tags" value="">
     </div>
     <p class="y2-hint" id="hint">Comma separated.</p>
   </div>`,

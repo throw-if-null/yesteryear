@@ -85,7 +85,7 @@ export function createCodeBlock(root: Element): CodeBlockHandle {
   })
 
   if (copyButton) {
-    copyButton.addEventListener('click', () => {
+    lifecycle.listen(copyButton, 'click', () => {
       if (timer !== null) {
         realm.window.clearTimeout(timer)
         timer = null
@@ -129,16 +129,16 @@ export function createCodeBlock(root: Element): CodeBlockHandle {
             if (status) status.textContent = originalStatusText
           }, 2000)
         })
-    }, { signal: lifecycle.signal })
+    })
   }
 
   if (wrapButton) {
-    wrapButton.addEventListener('click', () => {
+    lifecycle.listen(wrapButton, 'click', () => {
       const next = wrapButton.getAttribute('aria-pressed') !== 'true'
       wrapButton.setAttribute('aria-pressed', String(next))
       if (next) root.setAttribute('data-y2-wrap', '')
       else root.removeAttribute('data-y2-wrap')
-    }, { signal: lifecycle.signal })
+    })
   }
 
   const isWrapped = () => {

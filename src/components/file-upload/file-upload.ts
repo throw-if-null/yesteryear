@@ -232,12 +232,12 @@ export function createFileUpload(root: Element, options?: FileUploadOptions): Fi
     selectFile(file)
   }
 
-  input.addEventListener('change', onPick, { signal: lifecycle.signal })
-  if (removeBtn) removeBtn.addEventListener('click', onRemove, { signal: lifecycle.signal })
-  zone.addEventListener('dragenter', onDragEnter, { signal: lifecycle.signal })
-  zone.addEventListener('dragover', onDragOver, { signal: lifecycle.signal })
-  zone.addEventListener('dragleave', onDragLeave, { signal: lifecycle.signal })
-  zone.addEventListener('drop', onDrop, { signal: lifecycle.signal })
+  lifecycle.listen(input, 'change', onPick)
+  if (removeBtn) lifecycle.listen(removeBtn, 'click', onRemove)
+  lifecycle.listen(zone, 'dragenter', onDragEnter)
+  lifecycle.listen(zone, 'dragover', onDragOver)
+  lifecycle.listen(zone, 'dragleave', onDragLeave)
+  lifecycle.listen(zone, 'drop', onDrop)
 
   const handle: FileUploadHandle = {
     get file() {

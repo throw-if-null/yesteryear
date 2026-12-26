@@ -52,15 +52,14 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
     throw new YesteryearError('invalid-argument', 'dialog/invalid-option', 'closeOnBackdropClick must be a boolean.')
   }
   const lifecycle = createControllerLifecycle(dialog, 'dialog')
-  const { signal } = lifecycle
 
   for (const trigger of triggersOf(dialog)) {
     // FALLBACK(invoker-commands): Baseline 2025; the controller opens the dialog at the D-02 floor.
     // Where the browser supports invoker commands, it opens the dialog after this listener, and
     // its showModal() does nothing on an open dialog.
-    trigger.addEventListener('click', () => {
+    lifecycle.listen(trigger, 'click', () => {
       if (!dialog.open) dialog.showModal()
-    }, { signal })
+    })
   }
 
   if (closeOnBackdropClick) {
@@ -73,13 +72,13 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
       return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
     }
     let pressedOnBackdrop = false
-    dialog.addEventListener('pointerdown', event => {
+    lifecycle.listen(dialog, 'pointerdown', ((event: MouseEvent) => {
       pressedOnBackdrop = onBackdrop(event)
-    }, { signal })
-    dialog.addEventListener('click', event => {
+    }) as EventListener)
+    lifecycle.listen(dialog, 'click', ((event: MouseEvent) => {
       if (pressedOnBackdrop && onBackdrop(event)) dialog.close()
       pressedOnBackdrop = false
-    }, { signal })
+    }) as EventListener)
   }
 
   return {

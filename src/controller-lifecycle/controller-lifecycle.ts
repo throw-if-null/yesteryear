@@ -13,6 +13,12 @@ export interface ControllerLifecycle {
   /** Raises `invalid-state` `<component>/destroyed` after `destroy()`. */
   assertLive(): void
   /**
+   * The one door a controller registers event listeners through. It forwards `capture`, `passive`
+   * and `once`, and always binds the lifecycle's signal, so `destroy()` removes every listener the
+   * controller added. A raw `addEventListener` in a component family fails architecture-check (D-57).
+   */
+  listen(target: EventTarget, type: string, handler: EventListenerOrEventListenerObject, options?: AddEventListenerOptions): void
+  /**
    * Runs the cleanup the controller passed, aborts the listeners and removes the mark. A second
    * call does nothing.
    */
@@ -37,6 +43,9 @@ export function createControllerLifecycle(
       if (destroyed) {
         throw new YesteryearError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)
       }
+    },
+    listen(target, type, handler, options) {
+      target.addEventListener(type, handler, { ...options, signal: listeners.signal })
     },
     destroy() {
       if (destroyed) return

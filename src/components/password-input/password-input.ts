@@ -84,8 +84,8 @@ export function createPasswordInput(root: Element): PasswordInputHandle {
   })
 
   let pointerActivation = false
-  toggle.addEventListener('pointerdown', () => { pointerActivation = true }, { signal: lifecycle.signal })
-  toggle.addEventListener('keydown', () => { pointerActivation = false }, { signal: lifecycle.signal })
+  lifecycle.listen(toggle, 'pointerdown', () => { pointerActivation = true })
+  lifecycle.listen(toggle, 'keydown', () => { pointerActivation = false })
 
   const isVisible = () => (input as HTMLInputElement).type === 'text'
 
@@ -107,9 +107,9 @@ export function createPasswordInput(root: Element): PasswordInputHandle {
     toggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password')
   }
 
-  toggle.addEventListener('click', () => {
+  lifecycle.listen(toggle, 'click', () => {
     apply(!isVisible())
-  }, { signal: lifecycle.signal })
+  })
 
   return {
     get visible() {

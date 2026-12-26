@@ -246,24 +246,24 @@ export function createMarkdownEditor(root: Element, options?: MarkdownEditorOpti
   // Command buttons.
   for (const button of commandButtons) {
     const command = button.getAttribute(COMMAND_ATTR) as string
-    button.addEventListener('click', () => {
+    lifecycle.listen(button, 'click', () => {
       runCommand(command)
-    }, { signal: lifecycle.signal })
+    })
   }
 
   // Mode buttons.
   for (const button of modeButtons) {
-    button.addEventListener('click', () => {
+    lifecycle.listen(button, 'click', () => {
       const group = button.parentElement ? button.parentElement.closest('[role="group"]') : null
       const enhanced = !!group && Object.prototype.hasOwnProperty.call(group, Symbol.for('@throw-if-null/yesteryear:toggle-group'))
       if (enhanced) return
       const mode = button.getAttribute(MODE_BUTTON_ATTR)
       if (mode) applyMode(mode)
-    }, { signal: lifecycle.signal })
+    })
   }
 
   // Composition with a ToggleGroup created on the mode buttons' group: apply the mode from its event.
-  root.addEventListener('y2:toggle-group-change', (event) => {
+  lifecycle.listen(root, 'y2:toggle-group-change', (event) => {
     const target = (event as Event).target as Element | null
     if (!target || !modeButtons.some(button => target.contains(button))) return
     const detail = (event as CustomEvent<{ value?: string[] }>).detail
@@ -272,10 +272,10 @@ export function createMarkdownEditor(root: Element, options?: MarkdownEditorOpti
     if (mode && knownModes.has(mode)) {
       applyMode(mode)
     }
-  }, { signal: lifecycle.signal })
+  })
 
   // Keyboard shortcuts while the textarea has focus.
-  textarea.addEventListener('keydown', (event) => {
+  lifecycle.listen(textarea, 'keydown', (event) => {
     const ke = event as KeyboardEvent
     if (!(ke.ctrlKey || ke.metaKey)) return
     if (ke.altKey) return
@@ -287,7 +287,7 @@ export function createMarkdownEditor(root: Element, options?: MarkdownEditorOpti
     if (!command) return
     ke.preventDefault()
     runCommand(command)
-  }, { signal: lifecycle.signal })
+  })
 
   const handle: MarkdownEditorHandle = {
     get mode() {

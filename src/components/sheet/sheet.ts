@@ -53,15 +53,14 @@ export function createSheet(sheet: HTMLDialogElement, options: SheetOptions = {}
     throw new YesteryearError('invalid-argument', 'sheet/invalid-option', 'closeOnBackdropClick must be a boolean.')
   }
   const lifecycle = createControllerLifecycle(sheet, 'sheet')
-  const { signal } = lifecycle
 
   for (const trigger of triggersOf(sheet)) {
     // FALLBACK(invoker-commands): Baseline 2025; the controller opens the sheet at the D-02 floor.
     // Where the browser supports invoker commands, it opens the sheet after this listener, and
     // its showModal() does nothing on an open sheet.
-    trigger.addEventListener('click', () => {
+    lifecycle.listen(trigger, 'click', () => {
       if (!sheet.open) sheet.showModal()
-    }, { signal })
+    })
   }
 
   if (closeOnBackdropClick) {
@@ -74,13 +73,13 @@ export function createSheet(sheet: HTMLDialogElement, options: SheetOptions = {}
       return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
     }
     let pressedOnBackdrop = false
-    sheet.addEventListener('pointerdown', event => {
+    lifecycle.listen(sheet, 'pointerdown', ((event: MouseEvent) => {
       pressedOnBackdrop = onBackdrop(event)
-    }, { signal })
-    sheet.addEventListener('click', event => {
+    }) as EventListener)
+    lifecycle.listen(sheet, 'click', ((event: MouseEvent) => {
       if (pressedOnBackdrop && onBackdrop(event)) sheet.close()
       pressedOnBackdrop = false
-    }, { signal })
+    }) as EventListener)
   }
 
   return {

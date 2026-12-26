@@ -373,5 +373,65 @@ for (const engine of ENGINES) {
         await stopServer(harness)
       }
     })
+    test('blog-editor-page: the editor recipe renders from the built package and its controllers work', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-editor.html`)
+        await page.waitForFunction(() => window.blogEditorReady === true, null, { timeout: 5000 })
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        // editor toolbar command works and native input event fires
+        const before = await page.evaluate(() => window.editorInputFired || 0)
+        await page.click('#editor [data-y2-command="bold"]')
+        const after = await page.evaluate(() => window.editorInputFired || 0)
+        assert.ok(after > before, 'the native input event did not fire')
+        const value = await page.inputValue('#body')
+        assert.ok(value.includes('**'), 'the bold command did not edit the textarea')
+
+        // a tag adds through the tag-input
+        await page.fill('#tags-entry', 'newtag')
+        await page.press('#tags-entry', 'Enter')
+        const tagCount = await page.locator('#tags .y2-tag-input-tag').count()
+        assert.ok(tagCount > 2, 'the tag did not add')
+
+        // publish confirmation opens and closes
+        await page.click('#unpublish-trigger')
+        assert.equal(await page.locator('#publish-confirm').isVisible(), true, 'the publish confirmation did not open')
+        await page.click('#publish-confirm button[value="cancel"]')
+        await page.waitForSelector('#publish-confirm', { state: 'hidden' })
+        const active = await page.evaluate(() => document.activeElement && document.activeElement.id)
+        assert.equal(active, 'unpublish-trigger', 'focus did not return to the trigger')
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-editor-page: with scripts disabled, the form fields stay usable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-editor.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        // native form fields and submit button remain usable
+        assert.equal(await page.locator('#plain').isVisible(), true)
+        assert.equal(await page.locator('#plain button[type="submit"]').isVisible(), true)
+        assert.equal(await page.locator('#title').isVisible(), true)
+        assert.equal(await page.locator('#body').isVisible(), true)
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
   })
 }

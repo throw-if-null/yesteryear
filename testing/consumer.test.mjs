@@ -136,7 +136,7 @@ for (const engine of ENGINES) {
           const check = () => (window.lifecycleReady ? resolve() : setTimeout(check, 50))
           check()
         }))
-        const noLeaks = { cycles: 100, listenerLeaks: 0, nodeLeaks: 0, positioningLeaks: 0, firstFailure: null }
+        const noLeaks = { cycles: 100, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0, firstFailure: null }
         assert.deepEqual(await page.evaluate(() => window.lifecycleReport), {
           toggle: { nodesStable: true, changes: 1, pressed: 'true' },
           toggleGroup: { nodesStable: true, changes: 1, value: ['b'] },
@@ -156,6 +156,11 @@ for (const engine of ENGINES) {
           dialog: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
           alertDialog: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
           sheet: { nodesStable: true, opened: true, closed: true, openCycles: noLeaks },
+          codeBlock: { nodesStable: true, copied: 100, openCycles: noLeaks },
+          passwordInput: { nodesStable: true, toggles: 100, openCycles: noLeaks },
+          tagInput: { nodesStable: true, cycles: 100, openCycles: noLeaks },
+          fileUpload: { nodesStable: true, selections: 100, objectUrls: { created: 100, revoked: 100 }, openCycles: noLeaks },
+          markdownEditor: { nodesStable: true, commands: 100, inputEvents: 100, openCycles: noLeaks },
         })
         await context.close()
       } finally {
@@ -428,6 +433,62 @@ for (const engine of ENGINES) {
         assert.equal(await page.locator('#plain button[type="submit"]').isVisible(), true)
         assert.equal(await page.locator('#title').isVisible(), true)
         assert.equal(await page.locator('#body').isVisible(), true)
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-reading-page: the reading recipe renders from the built package and its controllers work', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-reading.html`)
+        await page.waitForFunction(() => window.blogReadingReady === true, null, { timeout: 5000 })
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        await page.evaluate(() => { window.__copied = null })
+        await page.click('#code .y2-code-block-copy')
+        assert.equal(await page.textContent('#code .y2-code-block-status'), 'Copied')
+        const copied = await page.evaluate(() => window.__copied)
+        assert.equal(copied, 'const x = 1\nconst y = 2', 'the copied text did not match the code block')
+
+        assert.equal(await page.getAttribute('#code .y2-code-block-wrap', 'aria-pressed'), 'false')
+        await page.click('#code .y2-code-block-wrap')
+        assert.equal(await page.getAttribute('#code .y2-code-block-wrap', 'aria-pressed'), 'true')
+        assert.equal(await page.getAttribute('#code', 'data-y2-wrap'), '')
+
+        const coverRatio = await page.evaluate(() => getComputedStyle(document.querySelector('.y2-cover-image')).aspectRatio)
+        assert.equal(coverRatio, '21 / 9', `cover aspect ratio is ${coverRatio}`)
+
+        const figureRatio = await page.evaluate(() => getComputedStyle(document.getElementById('figure')).aspectRatio)
+        assert.equal(figureRatio, '4 / 3', `figure aspect ratio is ${figureRatio}`)
+        const focal = await page.evaluate(() => getComputedStyle(document.querySelector('#figure img')).objectPosition)
+        assert.equal(focal, '25% 75%', `figure focal point is ${focal}`)
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-reading-page: with scripts disabled, the article and code remain readable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-reading.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        assert.equal(await page.locator('#article').isVisible(), true, 'the article is not visible without scripts')
+        assert.equal(await page.locator('#code .y2-code-block-pre').isVisible(), true, 'the code block is not readable without scripts')
+        assert.equal(await page.locator('#plain').isVisible(), true, 'the plain article is not visible without scripts')
         await context.close()
       } finally {
         await stopServer(harness)

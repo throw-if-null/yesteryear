@@ -85,10 +85,7 @@ export function createFileUpload(root: Element, options?: FileUploadOptions): Fi
     throw new YesteryearError('invalid-markup', 'file-upload/missing-error', 'needs an alert region.')
   }
 
-  const progressEl = root.querySelector('.y2-file-upload-progress') as (HTMLProgressElement | null)
-  if (progressEl && progressEl.localName !== 'progress') {
-    throw new YesteryearError('invalid-markup', 'file-upload/invalid-progress', 'the progress part must be a <progress>.')
-  }
+  const progressEl = root.querySelector('progress') as (HTMLProgressElement | null)
 
   if (options !== undefined) {
     if (typeof options !== 'object' || options === null) {

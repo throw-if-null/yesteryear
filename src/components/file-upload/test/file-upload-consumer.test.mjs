@@ -24,7 +24,7 @@ const smoke = async (page) => {
 
 const withoutScripts = async (page) => {
   assert.ok(await page.locator('#basic .y2-file-upload-input').count() > 0)
-  assert.ok(await page.locator('#basic .y2-file-upload-alt').count() > 0)
+  assert.ok(await page.locator('#basic input[name="cover-alt"]').count() > 0)
 }
 
 for (const engine of ENGINES) {

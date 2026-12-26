@@ -14,15 +14,15 @@ An image upload control with pick/drop, preview, alt and caption fields, progres
   <label class="y2-file-upload-zone" for="cover-file">
     <input type="file" class="y2-file-upload-input" id="cover-file" name="cover" accept="image/*">
     <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 15.5V5M8 8.5L12 4.5 16 8.5M4.5 16V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V16"></path></svg>
-    <span class="y2-file-upload-zone-text">Drop an image here, or click to browse</span>
+<span>Drop an image here, or click to browse</span>
   </label>
   <img class="y2-file-upload-preview" alt="" hidden>
   <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
   <label class="y2-label" for="cover-alt">Alt text</label>
-  <input class="y2-input y2-file-upload-alt" id="cover-alt" name="cover-alt" required>
+  <input class="y2-input" id="cover-alt" name="cover-alt" required>
   <label class="y2-label" for="cover-caption">Caption</label>
-  <input class="y2-input y2-file-upload-caption" id="cover-caption" name="cover-caption">
-  <progress class="y2-progress y2-file-upload-progress" hidden aria-label="Upload progress"></progress>
+  <input class="y2-input" id="cover-caption" name="cover-caption">
+  <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
   <p class="y2-file-upload-error" role="alert" hidden></p>
 </div>
 ```
@@ -37,12 +37,8 @@ An image upload control with pick/drop, preview, alt and caption fields, progres
     <tr><td><code>y2-file-upload</code></td><td>wrapper</td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-file-upload-zone</code></td><td><code>&lt;label&gt;</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-file-upload-input</code></td><td>file <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
-    <tr><td><code>y2-file-upload-zone-text</code></td><td><code>&lt;span&gt;</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-file-upload-preview</code></td><td><code>&lt;img&gt;</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-file-upload-remove</code></td><td><code>&lt;button&gt;</code></td><td></td><td></td><td>consumer</td></tr>
-    <tr><td><code>y2-file-upload-alt</code></td><td>alt <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
-    <tr><td><code>y2-file-upload-caption</code></td><td>caption <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
-    <tr><td><code>y2-file-upload-progress</code></td><td><code>&lt;progress&gt;</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>y2-file-upload-error</code></td><td><code>&lt;p&gt;</code>/<code>&lt;span&gt;</code> <code>role="alert"</code></td><td></td><td></td><td>consumer</td></tr>
     <tr><td><code>data-y2-dragover</code></td><td>wrapper</td><td>present while dragging</td><td></td><td>controller</td></tr>
     <tr><td><code>aria-invalid</code></td><td>file input</td><td><code>true</code> on validation failure</td><td></td><td>controller</td></tr>
@@ -88,7 +84,7 @@ Import: `import { createFileUpload } from '@throw-if-null/yesteryear'`, or from 
 Handle:
 
 - `file`: the currently selected `File`, or `null`.
-- `setProgress(percent)`: clamps 0–100 onto the progress element, shows it while `0 < percent < 100`, hides it at 0 and 100. Raises `file-upload/not-a-number` for a non-number. Dispatches no event.
+- `setProgress(percent)`: clamps 0–100 onto the root's `<progress>` element (optional), shows it while `0 < percent < 100`, hides it at 0 and 100. Raises `file-upload/not-a-number` for a non-number. Dispatches no event.
 - `setError(message)`: writes the message into the error region and unhides it. Raises `file-upload/not-a-string` for a non-string. Dispatches no event.
 - `reset()`: revokes the object URL, clears the preview, the input's files, the error and the progress; leaves the alt/caption text untouched. Dispatches no event.
 - `destroy()`: `reset()`'s cleanup plus listeners and the mark. Idempotent. Afterwards every member raises `file-upload/destroyed`.
@@ -110,7 +106,6 @@ Error codes:
     <tr><td><code>file-upload/missing-zone</code></td><td>invalid-markup</td><td>missing or unbound zone label.</td></tr>
     <tr><td><code>file-upload/not-a-button</code></td><td>invalid-markup</td><td>remove control is not a <code>&lt;button type="button"&gt;</code>.</td></tr>
     <tr><td><code>file-upload/missing-error</code></td><td>invalid-markup</td><td>missing <code>role="alert"</code> region.</td></tr>
-    <tr><td><code>file-upload/invalid-progress</code></td><td>invalid-markup</td><td>progress part is not a <code>&lt;progress&gt;</code>.</td></tr>
     <tr><td><code>file-upload/invalid-option</code></td><td>invalid-argument</td><td>bad options, <code>accept</code> or <code>maxSize</code>.</td></tr>
     <tr><td><code>file-upload/already-enhanced</code></td><td>invalid-state</td><td>already enhanced.</td></tr>
     <tr><td><code>file-upload/not-a-number</code></td><td>invalid-argument</td><td><code>setProgress()</code> got a non-number.</td></tr>

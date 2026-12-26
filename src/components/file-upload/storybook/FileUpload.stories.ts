@@ -35,15 +35,15 @@ function field() {
     <label class="y2-file-upload-zone" for="cover-file">
       <input type="file" class="y2-file-upload-input" id="cover-file" name="cover" accept="image/*">
       <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 15.5V5M8 8.5L12 4.5 16 8.5M4.5 16V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V16"></path></svg>
-      <span class="y2-file-upload-zone-text">Drop an image here, or click to browse</span>
+      <span>Drop an image here, or click to browse</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
     <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
     <label class="y2-label" for="cover-alt">Alt text</label>
-    <input class="y2-input y2-file-upload-alt" id="cover-alt" name="cover-alt" required>
+    <input class="y2-input" id="cover-alt" name="cover-alt" required>
     <label class="y2-label" for="cover-caption">Caption</label>
-    <input class="y2-input y2-file-upload-caption" id="cover-caption" name="cover-caption">
-    <progress class="y2-progress y2-file-upload-progress" hidden aria-label="Upload progress"></progress>
+    <input class="y2-input" id="cover-caption" name="cover-caption">
+    <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
     <p class="y2-file-upload-error" role="alert" hidden></p>
   </div>`
 }
@@ -81,7 +81,7 @@ export const Selected: Story = {
     await expect(container.querySelector('.y2-file-upload-preview')!.hasAttribute('hidden')).toBe(false)
     await expect(container.querySelector('.y2-file-upload-remove')!.hasAttribute('hidden')).toBe(false)
     await expect(events.details()[0]).toMatchObject({ file: expect.any(File) })
-    await expect(events.details()[0].file.name).toBe('cover.png')
+    await expect(events.details()[0].file!.name).toBe('cover.png')
   },
 }
 
@@ -141,11 +141,11 @@ export const ValidationSize: Story = {
   render: () => `<div class="y2-file-upload" style="width:360px">
     <label class="y2-file-upload-zone" for="cover-file2">
       <input type="file" class="y2-file-upload-input" id="cover-file2" name="cover" accept="image/*">
-      <span class="y2-file-upload-zone-text">Drop</span>
+      <span>Drop</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
     <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
-    <progress class="y2-progress y2-file-upload-progress" hidden aria-label="Upload progress"></progress>
+    <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
     <p class="y2-file-upload-error" role="alert" hidden></p>
   </div>`,
   play: async ({ context }) => {
@@ -165,9 +165,9 @@ export const Progress: Story = {
     const container = context.canvasElement.querySelector('.y2-file-upload') as HTMLElement
     const handle = enhance(context.canvasElement, container)
     handle.setProgress(45)
-    await expect(container.querySelector('.y2-file-upload-progress')!.hasAttribute('hidden')).toBe(false)
+    await expect(container.querySelector('progress')!.hasAttribute('hidden')).toBe(false)
     handle.setProgress(100)
-    await expect(container.querySelector('.y2-file-upload-progress')!.hasAttribute('hidden')).toBe(true)
+    await expect(container.querySelector('progress')!.hasAttribute('hidden')).toBe(true)
     let threw = false
     try { handle.setProgress('x' as unknown as number) } catch { threw = true }
     await expect(threw).toBe(true)
@@ -183,7 +183,7 @@ export const Reset: Story = {
     const file = makePng()
     const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files
     input.dispatchEvent(new Event('change', { bubbles: true }))
-    const alt = container.querySelector('.y2-file-upload-alt') as HTMLInputElement
+    const alt = container.querySelector('#cover-alt') as HTMLInputElement
     alt.value = 'my alt'
     handle.reset()
     await expect(container.querySelector('.y2-file-upload-preview')!.hasAttribute('hidden')).toBe(true)
@@ -196,7 +196,7 @@ export const Disabled: Story = {
   render: () => `<div class="y2-file-upload" style="width:360px">
     <label class="y2-file-upload-zone" for="dfile" aria-disabled="true">
       <input type="file" class="y2-file-upload-input" id="dfile" name="cover" accept="image/*" disabled>
-      <span class="y2-file-upload-zone-text">Drop</span>
+      <span>Drop</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
     <p class="y2-file-upload-error" role="alert" hidden></p>
@@ -214,12 +214,12 @@ export const InField: Story = {
     <div class="y2-file-upload">
       <label class="y2-file-upload-zone" for="ifile">
         <input type="file" class="y2-file-upload-input" id="ifile" name="cover" accept="image/*">
-        <span class="y2-file-upload-zone-text">Drop</span>
+        <span>Drop</span>
       </label>
       <img class="y2-file-upload-preview" alt="" hidden>
       <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
       <label class="y2-label" for="ialt">Alt text</label>
-      <input class="y2-input y2-file-upload-alt" id="ialt" name="cover-alt" required>
+      <input class="y2-input" id="ialt" name="cover-alt" required>
       <p class="y2-file-upload-error" role="alert" hidden></p>
     </div>
   </div>`,

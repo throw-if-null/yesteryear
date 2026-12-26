@@ -18,15 +18,15 @@ const canonical = () => `
     <label class="y2-file-upload-zone" for="root-file">
       <input type="file" class="y2-file-upload-input" id="root-file" name="cover" accept="image/*">
       <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 15.5V5M8 8.5L12 4.5 16 8.5M4.5 16V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V16"></path></svg>
-      <span class="y2-file-upload-zone-text">Drop an image here, or click to browse</span>
+      <span>Drop an image here, or click to browse</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
     <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
     <label class="y2-label" for="root-alt">Alt text</label>
-    <input class="y2-input y2-file-upload-alt" id="root-alt" name="cover-alt" required>
+    <input class="y2-input" id="root-alt" name="cover-alt" required>
     <label class="y2-label" for="root-caption">Caption</label>
-    <input class="y2-input y2-file-upload-caption" id="root-caption" name="cover-caption">
-    <progress class="y2-progress y2-file-upload-progress" hidden aria-label="Upload progress"></progress>
+    <input class="y2-input" id="root-caption" name="cover-caption">
+    <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
     <p class="y2-file-upload-error" role="alert" hidden></p>
   </div>`
 
@@ -138,14 +138,6 @@ for (const engine of ENGINES) {
       const { context, page } = await openPage(browser, body)
       const err = await create(page)
       assert.equal(err.code, 'file-upload/missing-error')
-      await context.close()
-    })
-
-    test('validation: invalid-progress', async () => {
-      const body = canonical().replace('<progress class="y2-progress y2-file-upload-progress" hidden aria-label="Upload progress"></progress>', '<div class="y2-file-upload-progress" hidden></div>')
-      const { context, page } = await openPage(browser, body)
-      const err = await create(page)
-      assert.equal(err.code, 'file-upload/invalid-progress')
       await context.close()
     })
 
@@ -369,18 +361,18 @@ for (const engine of ENGINES) {
       assert.deepEqual(r, { category: 'invalid-argument', code: 'file-upload/not-a-number' })
       // 45 shows
       await page.evaluate(() => window.handles['#root'].setProgress(45))
-      assert.equal(await page.locator('#root .y2-file-upload-progress').isHidden(), false)
-      const v = await page.evaluate(() => document.querySelector('#root .y2-file-upload-progress').value)
+      assert.equal(await page.locator('#root progress').isHidden(), false)
+      const v = await page.evaluate(() => document.querySelector('#root progress').value)
       assert.equal(v, 45)
       // 100 hides
       await page.evaluate(() => window.handles['#root'].setProgress(100))
-      assert.equal(await page.locator('#root .y2-file-upload-progress').isHidden(), true)
+      assert.equal(await page.locator('#root progress').isHidden(), true)
       // 0 hides
       await page.evaluate(() => window.handles['#root'].setProgress(0))
-      assert.equal(await page.locator('#root .y2-file-upload-progress').isHidden(), true)
+      assert.equal(await page.locator('#root progress').isHidden(), true)
       // clamp
       await page.evaluate(() => window.handles['#root'].setProgress(150))
-      const v2 = await page.evaluate(() => document.querySelector('#root .y2-file-upload-progress').value)
+      const v2 = await page.evaluate(() => document.querySelector('#root progress').value)
       assert.equal(v2, 100)
       await context.close()
     })
@@ -406,7 +398,7 @@ for (const engine of ENGINES) {
       await create(page)
       await dispatchCapture(page)
       // type alt
-      await page.fill('#root .y2-file-upload-alt', 'my alt')
+      await page.fill('#root-alt', 'my alt')
       await makeFile(page)
       await page.evaluate(() => {
         const input = document.querySelector('#root .y2-file-upload-input')
@@ -421,8 +413,8 @@ for (const engine of ENGINES) {
       assert.equal(await page.locator('#root .y2-file-upload-preview').isHidden(), true)
       assert.equal(await page.locator('#root .y2-file-upload-remove').isHidden(), true)
       assert.equal(await page.locator('#root .y2-file-upload-error').isHidden(), true)
-      assert.equal(await page.locator('#root .y2-file-upload-progress').isHidden(), true)
-      assert.equal(await page.inputValue('#root .y2-file-upload-alt'), 'my alt')
+      assert.equal(await page.locator('#root progress').isHidden(), true)
+      assert.equal(await page.inputValue('#root-alt'), 'my alt')
       const fileCount = await page.evaluate(() => document.querySelector('#root .y2-file-upload-input').files.length)
       assert.equal(fileCount, 0)
       const after = await counts(page)

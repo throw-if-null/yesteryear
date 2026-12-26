@@ -25,11 +25,6 @@
       "file": "src/components/file-upload/test/file-upload.test.mjs",
       "name": "^validation: missing-error"
     },
-    "invalid-progress": {
-      "runner": "node",
-      "file": "src/components/file-upload/test/file-upload.test.mjs",
-      "name": "^validation: invalid-progress"
-    },
     "invalid-option": {
       "runner": "node",
       "file": "src/components/file-upload/test/file-upload.test.mjs",
@@ -141,14 +136,6 @@
       "find": "throw new YesteryearError('invalid-markup', 'file-upload/missing-error', 'needs an alert region.')",
       "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'needs an alert region.')",
       "test": "missing-error"
-    },
-    {
-      "id": "fu-invalid-progress",
-      "criterion": "invalid-progress",
-      "file": "src/components/file-upload/file-upload.ts",
-      "find": "throw new YesteryearError('invalid-markup', 'file-upload/invalid-progress', 'the progress part must be a <progress>.')",
-      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'the progress part must be a <progress>.')",
-      "test": "invalid-progress"
     },
     {
       "id": "fu-invalid-option-object",

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import * as playwright from 'playwright'
 import { installListeners } from './listeners.test-support.mjs'
-import { ENGINES, MOUNT, requestedUrls, startServer, stopServer } from './consumer-support.mjs'
+import { ENGINES, MOUNT, openPage, requestedUrls, startServer, stopServer } from './consumer-support.mjs'
 
 // The CSS-only page holds one root of every family that has no controller, so a family that
 // disappears from the page fails the test.
@@ -262,6 +262,56 @@ for (const engine of ENGINES) {
         await page.goto(`${harness.origin}${MOUNT}css-only.html`)
         const animationName = await page.evaluate(() => getComputedStyle(document.querySelector('.y2-spinner')).animationName)
         assert.equal(animationName, 'none', 'the spinner still spins under prefers-reduced-motion: reduce')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-auth-page: the sign-in recipe renders from the built package and its controllers work', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-auth.html`)
+        await page.waitForFunction(() => window.blogAuthReady === true, null, { timeout: 5000 })
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        // controllers work: password toggle flips
+        await page.click('#password-field .y2-password-input-toggle')
+        assert.equal(await page.getAttribute('#password', 'type'), 'text')
+        await page.click('#password-field .y2-password-input-toggle')
+        assert.equal(await page.getAttribute('#password', 'type'), 'password')
+
+        // native validation blocks an empty required field
+        const valid = await page.evaluate(() => document.getElementById('signin').checkValidity())
+        assert.equal(valid, false, 'empty required field passed validity')
+
+        // error alert visible when marked
+        assert.equal(await page.locator('#signin-error').isVisible(), true, 'error alert not visible')
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-auth-page: with scripts disabled, the forms remain natively usable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-auth.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        // native form still has required inputs and submit button
+        assert.equal(await page.locator('#plain').isVisible(), true)
+        assert.equal(await page.locator('#plain button[type="submit"]').isVisible(), true)
         await context.close()
       } finally {
         await stopServer(harness)

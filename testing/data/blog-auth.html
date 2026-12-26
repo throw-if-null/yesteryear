@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog auth</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Sign in</h1>
+
+  <form id="signin" method="post" action="/auth/signin" novalidate>
+    <div class="y2-field">
+      <label class="y2-label" for="email">Email</label>
+      <input class="y2-input" id="email" name="email" type="email" autocomplete="email" required>
+    </div>
+    <div class="y2-field">
+      <label class="y2-label" for="password">Password</label>
+      <div class="y2-input-group y2-password-input" id="password-field">
+        <input type="password" class="y2-input" name="password" id="password" autocomplete="current-password" required>
+        <button type="button" class="y2-password-input-toggle" aria-pressed="false" aria-label="Show password">
+          <svg class="y2-icon" data-y2-icon="show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 12C3.5 12 7 6.5 12 6.5C17 6.5 20.5 12 20.5 12C20.5 12 17 17.5 12 17.5C7 17.5 3.5 12 3.5 12ZM14.5 12A2.5 2.5 0 1 1 9.5 12A2.5 2.5 0 1 1 14.5 12"></path></svg>
+          <svg class="y2-icon" data-y2-icon="hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4L20 20M9.3 5.6C10.1 5.5 11 5.5 12 5.5C17 5.5 20.5 12 20.5 12C20.5 12 19 14.4 16.6 16.2M7.2 7.3C4.9 9 3.5 12 3.5 12C3.5 12 7 18.5 12 18.5C13.9 18.5 15.6 17.7 17 16.6M10.2 10.2A2.5 2.5 0 0 0 13.8 13.8"></path></svg>
+        </button>
+      </div>
+    </div>
+    <label class="y2-checkbox">
+      <input type="checkbox" class="y2-checkbox-input" name="remember">
+      <span>Remember me</span>
+    </label>
+    <button type="submit" class="y2-button" data-y2-variant="primary">Sign in</button>
+  </form>
+
+  <div class="y2-alert" data-y2-variant="danger" role="alert" id="signin-error">
+    <div>
+      <p class="y2-alert-title">Could not sign in</p>
+      <p class="y2-alert-description">Check your email and password and try again.</p>
+    </div>
+  </div>
+
+  <h2>OAuth</h2>
+  <button type="button" class="y2-button" data-y2-variant="secondary" id="oauth-github">Continue with GitHub</button>
+  <button type="button" class="y2-button" data-y2-variant="secondary" id="oauth-google">Continue with Google</button>
+
+  <h2>Plain form (no scripts)</h2>
+  <form id="plain" method="post" action="/auth/signin">
+    <label class="y2-label" for="plain-email">Email</label>
+    <input class="y2-input" id="plain-email" name="email" type="email" autocomplete="email" required>
+    <label class="y2-label" for="plain-password">Password</label>
+    <input class="y2-input" id="plain-password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit" class="y2-button" data-y2-variant="primary">Sign in</button>
+  </form>
+
+  <script type="module">
+    import { createPasswordInput } from './components/password-input/password-input.js'
+    window.blogAuthReady = false
+    createPasswordInput(document.getElementById('password-field'))
+    window.blogAuthReady = true
+  </script>
+</body>
+</html>

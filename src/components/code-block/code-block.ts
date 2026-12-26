@@ -98,7 +98,7 @@ export function createCodeBlock(root: Element): CodeBlockHandle {
       const clipboard = (realm.window as { navigator?: { clipboard?: { writeText?: (text: string) => unknown } } }).navigator?.clipboard
       const writeText = clipboard?.writeText
       if (typeof writeText !== 'function') {
-        status!.textContent = 'Copy failed'
+        status!.textContent = 'Failed'
         timer = realm.window.setTimeout(() => {
           if (destroyedFlag) return
           status!.textContent = originalStatusText
@@ -123,7 +123,7 @@ export function createCodeBlock(root: Element): CodeBlockHandle {
         })
         .catch(() => {
           if (destroyedFlag) return
-          status!.textContent = 'Copy failed'
+          status!.textContent = 'Failed'
           timer = realm.window.setTimeout(() => {
             if (destroyedFlag) return
             status!.textContent = originalStatusText

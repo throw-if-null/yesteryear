@@ -66,7 +66,7 @@ D-01 to D-10 decide the native migration planned in
 | D-46 | [Eight role palettes and three built-ins](docs/decisions/D-46-eight-role-palettes-and-three-built-ins.md) | 2026-12-23 |  |
 | D-47 | [v3.0 release contract and no planned breaking changes](docs/decisions/D-47-v3-release-contract-and-no-planned-breaking-changes.md) | 2026-12-24 |  |
 | D-48 | [Article typography contract](docs/decisions/D-48-article-typography-contract.md) | 2026-12-24 |  |
-| D-49 | [CodeBlock markup, highlight tokens and copy/wrap contract](docs/decisions/D-49-code-block-markup-highlight-tokens-and-copy-wrap-contract.md) | 2026-12-24 | D-53 |
+| D-49 | [CodeBlock markup, highlight tokens and copy/wrap contract](docs/decisions/D-49-code-block-markup-highlight-tokens-and-copy-wrap-contract.md) | 2026-12-24 | D-53, D-58 |
 | D-50 | [Per-family CSS subpath exports and budgets](docs/decisions/D-50-per-family-css-subpath-exports-and-budgets.md) | 2026-12-24 |  |
 | D-51 | [Built-in icon set API and licensing](docs/decisions/D-51-built-in-icon-set-api-and-licensing.md) | 2026-12-24 |  |
 | D-52 | [Auth UI boundary and recipe deliverables](docs/decisions/D-52-auth-ui-boundary-and-recipe-deliverables.md) | 2026-12-24 |  |
@@ -74,3 +74,4 @@ D-01 to D-10 decide the native migration planned in
 | D-54 | [Raise the combined controller ceiling for the v3 family set](docs/decisions/D-54-raise-the-combined-controller-ceiling-for-the-v3-family-set.md) | 2026-12-26 |  |
 | D-55 | [Author the palette roles in OKLCH](docs/decisions/D-55-author-palette-roles-in-oklch.md) | 2026-12-26 |  |
 | D-57 | [Register controller listeners through the lifecycle door](docs/decisions/D-57-listeners-through-the-lifecycle-door.md) | 2026-12-26 |  |
+| D-58 | [Shorten the copy failure feedback](docs/decisions/D-58-shorten-the-copy-failure-feedback.md) | 2026-12-27 |  |

@@ -234,9 +234,9 @@ export const CopyFailure: Story = {
     const status = canvas.getByRole('status')
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('denied') } }, configurable: true, writable: true })
     enhance(context.canvasElement, root)
-    await step('code-block-copy-failure: a rejected write writes Copy failed', async () => {
+    await step('code-block-copy-failure: a rejected write writes Failed', async () => {
       await userEvent.click(copy)
-      await expect(status).toHaveTextContent('Copy failed')
+      await expect(status).toHaveTextContent('Failed')
     })
   },
 }

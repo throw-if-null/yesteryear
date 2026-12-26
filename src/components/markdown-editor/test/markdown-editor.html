@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MarkdownEditor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="y2-markdown-editor" id="basic" data-y2-mode="write">
+    <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Formatting">
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold">B</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="italic" aria-label="Italic">I</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="link" aria-label="Link">L</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="heading" aria-label="Heading">H</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="quote" aria-label="Quote">Q</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code" aria-label="Inline code">C</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code-block" aria-label="Code block">CB</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="image" aria-label="Image">Img</button>
+    </div>
+    <div class="y2-toggle-group" role="group" aria-label="Editor mode">
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="split" value="split" aria-pressed="false">Split</button>
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="preview" value="preview" aria-pressed="false">Preview</button>
+    </div>
+    <label class="y2-label" for="body">Body</label>
+    <textarea class="y2-textarea" id="body" name="body"></textarea>
+    <div class="y2-markdown-editor-preview y2-article" hidden></div>
+  </div>
+
+  <script type="module">
+    import { createMarkdownEditor } from './components/markdown-editor/markdown-editor.js'
+    window.markdownEditorReady = false
+    const basic = document.getElementById('basic')
+    window.basicHandle = createMarkdownEditor(basic)
+    window.markdownEditorReady = true
+  </script>
+</body>
+</html>

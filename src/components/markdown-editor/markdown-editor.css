@@ -1,0 +1,57 @@
+.y2-markdown-editor {
+  display: grid;
+  gap: var(--y2-space-2);
+  min-inline-size: 0;
+}
+
+.y2-markdown-editor textarea,
+.y2-markdown-editor-preview {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Split mode lays the textarea and the preview side by side; the chrome above spans both columns. */
+.y2-markdown-editor[data-y2-mode="split"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--y2-space-2);
+}
+
+.y2-markdown-editor[data-y2-mode="split"] > .y2-toolbar,
+.y2-markdown-editor[data-y2-mode="split"] > [role="group"],
+.y2-markdown-editor[data-y2-mode="split"] > .y2-label,
+.y2-markdown-editor[data-y2-mode="split"] > label {
+  grid-column: 1 / -1;
+}
+
+/* Pane visibility by mode. */
+.y2-markdown-editor[data-y2-mode="write"] .y2-markdown-editor-preview {
+  display: none;
+}
+
+.y2-markdown-editor[data-y2-mode="preview"] textarea {
+  display: none;
+}
+
+.y2-markdown-editor[data-y2-mode="preview"] .y2-markdown-editor-preview {
+  display: block;
+}
+
+.y2-markdown-editor[data-y2-mode="split"] .y2-markdown-editor-preview {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .y2-markdown-editor[data-y2-mode="split"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.y2-markdown-editor-preview {
+  margin: 0;
+  overflow-wrap: break-word;
+  min-inline-size: 0;
+}
+
+.y2-markdown-editor .y2-toolbar {
+  flex-wrap: wrap;
+}

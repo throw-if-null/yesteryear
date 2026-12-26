@@ -1,0 +1,151 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as MarkdownEditorStories from './MarkdownEditor.stories'
+
+<Meta of={MarkdownEditorStories} />
+
+# MarkdownEditor
+
+A Markdown editing surface: a textarea, a formatting toolbar and write/preview/split panes. The controller edits the textarea; Markdown rendering and preview content stay app-owned.
+
+## Markup
+
+```html
+<div class="y2-markdown-editor" data-y2-mode="write">
+  <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Formatting">
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="italic" aria-label="Italic">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="link" aria-label="Link">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="heading" aria-label="Heading">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="quote" aria-label="Quote">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code" aria-label="Inline code">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code-block" aria-label="Code block">…</button>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="image" aria-label="Image">…</button>
+  </div>
+  <div class="y2-toggle-group" role="group" aria-label="Editor mode">
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="split" value="split" aria-pressed="false">Split</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="preview" value="preview" aria-pressed="false">Preview</button>
+  </div>
+  <label class="y2-label" for="body">Body</label>
+  <textarea class="y2-textarea" id="body" name="body"></textarea>
+  <div class="y2-markdown-editor-preview y2-article" hidden></div>
+</div>
+```
+
+Recommended arrangement: put the toolbar and the mode group in one row with a wrapper (`display: flex; align-items: center; gap: var(--y2-space-2)`) and `margin-inline-start: auto` on the mode group; the root's grid stacks the rest.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>y2-markdown-editor</code></td><td>wrapper</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-markdown-editor-preview</code></td><td>preview container</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>data-y2-mode</code></td><td>wrapper</td><td><code>write</code>, <code>preview</code>, <code>split</code></td><td><code>write</code></td><td>consumer / controller</td></tr>
+    <tr><td><code>data-y2-command</code></td><td>toolbar <code>&lt;button&gt;</code></td><td><code>bold</code>, <code>italic</code>, <code>link</code>, <code>heading</code>, <code>quote</code>, <code>code</code>, <code>code-block</code>, <code>image</code></td><td></td><td>consumer</td></tr>
+    <tr><td><code>data-y2-mode-button</code></td><td>mode <code>&lt;button&gt;</code></td><td><code>write</code>, <code>split</code>, <code>preview</code></td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+The textarea, toolbar, button, toggle-group and article classes come from their own families and are composed through markup only.
+
+## Accessible name and keyboard
+
+The textarea is the only editable control and carries its accessible name through an associated `<label>` or `aria-label`. Toolbar buttons get their names from `aria-label`. Mode buttons are native buttons with `aria-pressed`.
+
+<table>
+  <thead>
+    <tr><th>Key</th><th>Handler</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Ctrl/Cmd+B</td><td>controller (textarea focus)</td><td>Bold.</td></tr>
+    <tr><td>Ctrl/Cmd+I</td><td>controller (textarea focus)</td><td>Italic.</td></tr>
+    <tr><td>Ctrl/Cmd+K</td><td>controller (textarea focus)</td><td>Link.</td></tr>
+    <tr><td>Enter / Space on a toolbar or mode button</td><td>browser</td><td>Activates the button.</td></tr>
+    <tr><td>Arrow keys on the toolbar</td><td>toolbar controller (optional)</td><td>Roving focus when <code>createToolbar</code> is run on the toolbar root.</td></tr>
+    <tr><td>Arrow keys on the mode group</td><td>toggle-group controller (optional)</td><td>Roving focus when <code>createToggleGroup</code> is run on the mode group.</td></tr>
+  </tbody>
+</table>
+
+Shortcuts call `preventDefault` only on those exact combos and only while the textarea has focus; other key combinations pass through.
+
+## Forms
+
+The textarea submits its value under its own `name`. Formatting commands update the textarea's value and dispatch a native `input` event, so any form logic that listens to `input` follows. The controller does not add a hidden input or change form participation.
+
+## Without JavaScript
+
+The textarea remains a working form field and the preview pane stays hidden through its `hidden` attribute. The toolbar and mode buttons are inert; `data-y2-mode="write"` (set in the markup) shows only the textarea.
+
+## Controller
+
+Import: `import { createMarkdownEditor } from '@throw-if-null/yesteryear'`, or from the `./components/markdown-editor` subpath.
+
+`createMarkdownEditor(root, options)`:
+
+- `options`: none today (`{}` accepted). Anything non-object raises `markdown-editor/invalid-option`.
+
+Handle:
+
+- `mode`: the current mode string.
+- `setMode(mode)`: writes `data-y2-mode` and syncs the mode buttons' `aria-pressed`. Raises `markdown-editor/invalid-mode` for an unknown mode.
+- `command(name)`: runs a formatting command programmatically, changing the value and dispatching the native `input` event. Raises `markdown-editor/invalid-command` for an unknown command.
+- `insert(text)`: inserts text at the caret and dispatches `input`. Raises `markdown-editor/not-a-string` for a non-string.
+- `destroy()`: removes listeners and the mark; the textarea value and the mode attribute stay. Idempotent. Afterwards every member raises `markdown-editor/destroyed`.
+
+Formatting commands (click or programmatic), all editing with `setRangeText` and restoring a sensible selection, then dispatching a native `input` event (`bubbles: true`):
+
+<table>
+  <thead>
+    <tr><th><code>data-y2-command</code></th><th>Effect on the selection</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>bold</code></td><td>Wraps with <code>&#42;&#42;</code>; toggles off when already wrapped; empty selection inserts <code>&#42;&#42;&#42;&#42;</code> with the caret between the pairs.</td></tr>
+    <tr><td><code>italic</code></td><td>Wraps with <code>&#42;</code>; toggles; empty inserts <code>&#42;&#42;</code> with the caret between.</td></tr>
+    <tr><td><code>code</code></td><td>Wraps with a backtick; toggles; empty inserts two backticks with the caret between.</td></tr>
+    <tr><td><code>link</code></td><td><code>&#91;selection&#93;(url)</code>; empty selection uses <code>&#91;link text&#93;(url)</code>; the <code>url</code> part is selected afterwards.</td></tr>
+    <tr><td><code>heading</code></td><td>Prefixes each line in the selection with <code>## </code>; toggles off when every line already has it.</td></tr>
+    <tr><td><code>quote</code></td><td>Prefixes each selected line with <code>&gt; </code>; toggles off.</td></tr>
+    <tr><td><code>code-block</code></td><td>Wraps selected lines in a fenced block; empty selection inserts an empty fenced block with the caret on the inner line.</td></tr>
+    <tr><td><code>image</code></td><td>Inserts <code>!&#91;alt text&#93;(url)</code> (or wraps the selection as the alt); the alt text is selected.</td></tr>
+  </tbody>
+</table>
+
+Modes: a click on a `data-y2-mode-button` sets `data-y2-mode` on the root and syncs every mode button's `aria-pressed`. The controller also listens for `y2:toggle-group-change` on the mode buttons' group, so a consumer may run `createToggleGroup` on that group; when its event fires with a matching value the mode is applied. The controller does not double-handle the originating click: with a toggle group present it leaves `aria-pressed` to the group and reacts to the event. CSS shows and hides the textarea and the preview pane by `data-y2-mode`.
+
+Multi-controller composition: a consumer may run `createToolbar` on the toolbar root and `createToggleGroup` on the mode group beside `createMarkdownEditor`. The attributes are disjoint (`data-y2-command` vs. the toolbar's item handling, `data-y2-mode-button` vs. the group's `value`), so the controllers compose without importing each other.
+
+No custom `y2:` event is dispatched: the native `input` event carries every value change, including programmatic ones, so the app's preview listener follows. The otel events table stays at 7.
+
+Error codes:
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Cause</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>markdown-editor/not-a-markdown-editor</code></td><td>invalid-markup</td><td>root lacks <code>y2-markdown-editor</code>.</td></tr>
+    <tr><td><code>yesteryear/unsupported-realm</code></td><td>invalid-markup</td><td>unsupported realm.</td></tr>
+    <tr><td><code>markdown-editor/missing-textarea</code></td><td>invalid-markup</td><td>root holds no <code>&lt;textarea&gt;</code>.</td></tr>
+    <tr><td><code>markdown-editor/not-a-button</code></td><td>invalid-markup</td><td>a command or mode control is not a <code>&lt;button type="button"&gt;</code>.</td></tr>
+    <tr><td><code>markdown-editor/invalid-command</code></td><td>invalid-markup / invalid-argument</td><td>unknown command (markup or <code>command()</code>).</td></tr>
+    <tr><td><code>markdown-editor/invalid-mode-button</code></td><td>invalid-markup</td><td>unknown mode button.</td></tr>
+    <tr><td><code>markdown-editor/invalid-option</code></td><td>invalid-argument</td><td>bad options.</td></tr>
+    <tr><td><code>markdown-editor/already-enhanced</code></td><td>invalid-state</td><td>already enhanced.</td></tr>
+    <tr><td><code>markdown-editor/invalid-mode</code></td><td>invalid-argument</td><td>unknown mode in <code>setMode()</code>.</td></tr>
+    <tr><td><code>markdown-editor/not-a-string</code></td><td>invalid-argument</td><td>non-string in <code>insert()</code>.</td></tr>
+    <tr><td><code>markdown-editor/destroyed</code></td><td>invalid-state</td><td>use after destroy.</td></tr>
+  </tbody>
+</table>
+
+## Browser caveats
+
+Formatting commands use `setRangeText`; native undo (Ctrl/Cmd+Z) reverts the edit in some engines and not in others. Where it does not, the value stays as the command left it and the app should offer its own undo if needed. Programmatic edits are not guaranteed to be in the native undo stack.
+
+In split mode the panes sit side by side above a 640px viewport and stack below it (a viewport media query).
+
+## Migrating from 0.7
+
+New in v3. The React editor's controlled `value` becomes the textarea's value; the preview is rendered by the app into `.y2-markdown-editor-preview` carrying `y2-article` in response to the native `input` event. Mode persistence is app-owned.

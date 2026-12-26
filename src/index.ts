@@ -16,6 +16,9 @@ export type { DropdownMenuChangeDetail, DropdownMenuHandle, DropdownMenuOptions,
 export { createFileUpload } from './components/file-upload/file-upload.js'
 export type { FileUploadChangeDetail, FileUploadHandle, FileUploadOptions } from './components/file-upload/file-upload.js'
 
+export { createMarkdownEditor } from './components/markdown-editor/markdown-editor.js'
+export type { MarkdownEditorHandle, MarkdownEditorOptions } from './components/markdown-editor/markdown-editor.js'
+
 export { createPasswordInput } from './components/password-input/password-input.js'
 export type { PasswordInputHandle } from './components/password-input/password-input.js'
 

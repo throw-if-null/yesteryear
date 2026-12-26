@@ -120,7 +120,12 @@
     "./package.json": "./package.json",
     "./styles.css": "./dist/styles.css",
     "./styles/foundations.css": "./dist/styles/foundations.css",
-    "./styles/window-chrome.css": "./dist/styles/window-chrome.css"
+    "./styles/window-chrome.css": "./dist/styles/window-chrome.css",
+    "./components/markdown-editor": {
+      "types": "./dist/components/markdown-editor/markdown-editor.d.ts",
+      "import": "./dist/components/markdown-editor/markdown-editor.js"
+    },
+    "./components/markdown-editor/style.css": "./dist/components/markdown-editor/style.css"
   },
   "sideEffects": [
     "*.css"

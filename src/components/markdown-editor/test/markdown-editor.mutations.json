@@ -1,0 +1,238 @@
+{
+  "tests": {
+    "create-validates": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^create validates"
+    },
+    "bold-wraps": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^bold wraps"
+    },
+    "bold-empty": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^bold empty"
+    },
+    "link-selects": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^link selects"
+    },
+    "heading-prefixes": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^heading prefixes"
+    },
+    "quote-prefixes": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^quote prefixes"
+    },
+    "code-block-fences": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^code-block fences"
+    },
+    "image-inserts": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^image inserts"
+    },
+    "shortcuts-focused": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^shortcuts work"
+    },
+    "modes": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^modes$"
+    },
+    "toggle-group": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^toggle-group composition"
+    },
+    "validation": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^validation raises"
+    },
+    "destroy": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^destroy idempotent"
+    },
+    "command-method": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^command method"
+    },
+    "disabled": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^disabled textarea"
+    },
+    "programmatic-validation": {
+      "runner": "node",
+      "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
+      "name": "^setMode/insert/command"
+    }
+  },
+  "mutations": [
+    {
+      "id": "md-editor-root-class",
+      "criterion": "validation",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "if (!root || typeof root.getAttribute !== 'function' || !String(root.getAttribute('class') ?? '').split(/\\s+/).includes('y2-markdown-editor')) {",
+      "replace": "if (false) {",
+      "test": "validation"
+    },
+    {
+      "id": "md-editor-missing-textarea",
+      "criterion": "validation",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "    throw new YesteryearError('invalid-markup', 'markdown-editor/missing-textarea', 'needs a <textarea>.')",
+      "replace": "    throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "md-editor-invalid-option",
+      "criterion": "validation",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      throw new YesteryearError('invalid-argument', 'markdown-editor/invalid-option', 'options must be an object.')",
+      "replace": "      throw new Error('x')",
+      "test": "validation"
+    },
+    {
+      "id": "md-editor-bold-wrap",
+      "criterion": "bold-wraps",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "        const replacement = marker + selected + marker",
+      "replace": "        const replacement = selected",
+      "test": "bold-wraps"
+    },
+    {
+      "id": "md-editor-bold-empty-pair",
+      "criterion": "bold-empty",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "        const replacement = marker + marker",
+      "replace": "        const replacement = ''",
+      "test": "bold-empty"
+    },
+    {
+      "id": "md-editor-link-url-selection",
+      "criterion": "link-selects",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      textarea.selectionStart = start + urlStart",
+      "replace": "      textarea.selectionStart = start",
+      "test": "link-selects"
+    },
+    {
+      "id": "md-editor-heading-prefix",
+      "criterion": "heading-prefixes",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      const prefix = '## '",
+      "replace": "      const prefix = ''",
+      "test": "heading-prefixes"
+    },
+    {
+      "id": "md-editor-quote-prefix",
+      "criterion": "quote-prefixes",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      const prefix = '> '",
+      "replace": "      const prefix = ''",
+      "test": "quote-prefixes"
+    },
+    {
+      "id": "md-editor-codeblock-fence",
+      "criterion": "code-block-fences",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "        const replacement = '```\\n' + block + '\\n```'",
+      "replace": "        const replacement = block",
+      "test": "code-block-fences"
+    },
+    {
+      "id": "md-editor-image-alt-selection",
+      "criterion": "image-inserts",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      textarea.selectionStart = start + altStart",
+      "replace": "      textarea.selectionStart = start",
+      "test": "image-inserts"
+    },
+    {
+      "id": "md-editor-shortcut-b",
+      "criterion": "shortcuts-focused",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "    if (key === 'b') command = 'bold'",
+      "replace": "    if (false) command = 'bold'",
+      "test": "shortcuts-focused"
+    },
+    {
+      "id": "md-editor-modes-attribute",
+      "criterion": "modes",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "  const applyMode = (mode: string) => {\n    root.setAttribute('data-y2-mode', mode)\n    syncModeButtons(mode)\n  }",
+      "replace": "  const applyMode = (mode: string) => {\n    syncModeButtons(mode)\n  }",
+      "test": "modes"
+    },
+    {
+      "id": "md-editor-disabled-guard",
+      "criterion": "disabled",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "    if (textarea.disabled) return",
+      "replace": "    /* if (textarea.disabled) return */",
+      "test": "disabled"
+    },
+    {
+      "id": "md-editor-destroy",
+      "criterion": "destroy",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "    destroy: lifecycle.destroy,",
+      "replace": "    destroy: () => {},",
+      "test": "destroy"
+    },
+    {
+      "id": "md-editor-input-dispatch",
+      "criterion": "command-method",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "    textarea.dispatchEvent(new Event('input', { bubbles: true }))",
+      "replace": "    /* textarea.dispatchEvent(new Event('input', { bubbles: true })) */",
+      "test": "command-method"
+    },
+    {
+      "id": "md-editor-setmode-invalid",
+      "criterion": "programmatic-validation",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      if (typeof mode !== 'string' || !knownModes.has(mode)) {",
+      "replace": "      if (false) {",
+      "test": "programmatic-validation"
+    },
+    {
+      "id": "md-editor-command-invalid",
+      "criterion": "programmatic-validation",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      if (typeof name !== 'string' || !KNOWN_COMMANDS.has(name)) {",
+      "replace": "      if (false) {",
+      "test": "programmatic-validation"
+    },
+    {
+      "id": "md-editor-insert-invalid",
+      "criterion": "programmatic-validation",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "      if (typeof text !== 'string') {",
+      "replace": "      if (false) {",
+      "test": "programmatic-validation"
+    },
+    {
+      "id": "md-editor-destroyed-guard",
+      "criterion": "destroy",
+      "file": "src/components/markdown-editor/markdown-editor.ts",
+      "find": "    get mode() {\n      lifecycle.assertLive()",
+      "replace": "    get mode() {\n      /* lifecycle.assertLive() */",
+      "test": "destroy"
+    }
+  ]
+}

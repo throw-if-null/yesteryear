@@ -109,6 +109,7 @@ export const TIERS = {
   'sheet': 'simple',
   'slider': 'simple',
   'tag-input': 'composite',
+  'markdown-editor': 'composite',
   'toast': 'composite',
   'toggle': 'simple',
   'toggle-group': 'composite',

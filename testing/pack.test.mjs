@@ -57,6 +57,7 @@ const COMPONENTS = {
     values: ['createFileUpload'],
     types: ['FileUploadChangeDetail', 'FileUploadHandle', 'FileUploadOptions'],
   },
+  'markdown-editor': { values: ['createMarkdownEditor'], types: ['MarkdownEditorHandle', 'MarkdownEditorOptions'] },
   'password-input': { values: ['createPasswordInput'], types: ['PasswordInputHandle'] },
   'select': { values: ['createSelect'], types: ['SelectChangeDetail', 'SelectHandle', 'SelectOptions', 'SelectPlacement'] },
   'sheet': { values: ['createSheet'], types: ['SheetHandle', 'SheetOptions'] },

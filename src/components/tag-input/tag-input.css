@@ -70,4 +70,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* flex item: allow shrinking below the chips' total width so they wrap inside the list instead of exiling the entry input */
+  min-inline-size: 0;
 }

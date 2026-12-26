@@ -63,6 +63,24 @@ export const AddAndRemove: Story = {
     handle.addTag('retro')
     await expect(container.querySelectorAll('.y2-tag-input-tag').length).toBe(1)
 
+    await step('constrained wrap keeps entry on chip row', async () => {
+      const wrap = document.createElement('div')
+      wrap.innerHTML = `<div class="y2-tag-input" style="width:320px">
+        <ul class="y2-tag-input-list"></ul>
+        <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
+        <input type="hidden" name="tags" value="retro,design-system,components">
+      </div>`
+      context.canvasElement.appendChild(wrap)
+      const c = wrap.querySelector('.y2-tag-input') as HTMLElement
+      enhance(context.canvasElement, c)
+      const list = c.querySelector('.y2-tag-input-list') as HTMLElement
+      const input = c.querySelector('.y2-tag-input-entry') as HTMLElement
+      const listBox = list.getBoundingClientRect()
+      const inputBox = input.getBoundingClientRect()
+      await expect(inputBox.top < listBox.bottom && inputBox.bottom > listBox.top).toBe(true)
+      wrap.remove()
+    })
+
     await step('add', async () => {
       const entry = container.querySelector('.y2-tag-input-entry') as HTMLInputElement
       await userEvent.type(entry, 'publishing')

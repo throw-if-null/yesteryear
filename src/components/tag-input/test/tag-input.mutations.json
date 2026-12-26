@@ -1,5 +1,10 @@
 {
   "tests": {
+    "constrained-wrap": {
+      "runner": "story-native",
+      "file": "src/components/tag-input/storybook/TagInput.stories.ts",
+      "name": "Add And Remove"
+    },
     "initial-chips": {
       "runner": "node",
       "file": "src/components/tag-input/test/tag-input.test.mjs",
@@ -311,6 +316,14 @@
       "find": ".y2-tag-input {\n  box-sizing: border-box;\n  display: flex;\n  flex-wrap: wrap;",
       "replace": ".y2-tag-input {\n  box-sizing: border-box;\n  display: flex;\n  flex-wrap: nowrap;",
       "test": "css-contract"
+    },
+    {
+      "id": "tag-input-list-min-inline-size",
+      "criterion": "constrained-wrap",
+      "file": "src/components/tag-input/tag-input.css",
+      "find": "  min-inline-size: 0;",
+      "replace": "  /* min-inline-size: 0; */",
+      "test": "constrained-wrap"
     }
   ]
 }

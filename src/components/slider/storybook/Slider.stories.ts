@@ -102,7 +102,7 @@ export const FormValue: Story = {
   render: () => `
     <form>
       <input class="y2-slider" type="range" min="0" max="100" value="60" name="opacity" aria-label="Opacity" style="width: 240px">
-      <button>Submit</button>
+      <button class="y2-button">Submit</button>
     </form>`,
   play: async ({ canvas, step }) => {
     const slider = canvas.getByRole('slider', { name: 'Opacity' })

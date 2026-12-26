@@ -260,6 +260,60 @@ export function cssProblems(root) {
   return problems
 }
 
+/**
+ * The color-notation problems of the authored token pipeline: src/tokens/tokens.css and
+ * src/themes/retro.css must use only oklch(...) (including the oklch(from ...) relative form),
+ * color-mix(in oklab, ...), var(...) references and the transparent/currentColor/none/inherit
+ * keywords. Any other color function or notation is reported per declaration (D-55). The exported
+ * palette API data stays hex by D-55's boundary, but that is TypeScript, not CSS, so this check
+ * scopes to the stylesheet layer and never scans .ts files.
+ */
+export function notationProblems(root) {
+  const targets = ['src/tokens/tokens.css', 'src/themes/retro.css']
+  const problems = []
+  for (const relativePath of targets) {
+    const path = join(root, relativePath)
+    if (!existsSync(path)) continue
+    const stylesheet = postcss.parse(readFileSync(path, 'utf8'), { from: path })
+    stylesheet.walkDecls(declaration => {
+      const value = declaration.value
+      // Non-color declarations (numbers, lengths, fonts, ...) are outside this rule's scope.
+      if (!/(#|\b(rgb|rgba|hsl|hsla|lab|lch|oklch|color-mix|transparent|currentColor)\b)/i.test(value)) return
+      const line = declaration.source.start.line
+      let message = null
+      if (/#/.test(value)) {
+        message = `uses a #-hex color (${value}); D-55 requires oklch-authored roles (see GitHub issue #358 for the deferred OKLCH-mixing evaluation)`
+      } else if (/\brgba?\s*\(/i.test(value)) {
+        message = `uses rgb()/rgba() (${value}); D-55 requires oklch-authored roles (see GitHub issue #358 for the deferred OKLCH-mixing evaluation)`
+      } else if (/\bhsla?\s*\(/i.test(value)) {
+        message = `uses hsl()/hsla() (${value}); D-55 requires oklch-authored roles (see GitHub issue #358 for the deferred OKLCH-mixing evaluation)`
+      } else if (/\blab\s*\(/i.test(value)) {
+        message = `uses lab() (${value}); D-55 requires oklch-authored roles (see GitHub issue #358 for the deferred OKLCH-mixing evaluation)`
+      } else if (/\blch\s*\(/i.test(value)) {
+        message = `uses lch() (${value}); D-55 requires oklch-authored roles (see GitHub issue #358 for the deferred OKLCH-mixing evaluation)`
+      } else {
+        for (const match of value.matchAll(/color-mix\s*\(\s*in\s+(\w+)/gi)) {
+          if (match[1].toLowerCase() !== 'oklab') {
+            message = `uses color-mix(in ${match[1]}, ...) (${value}); D-55 keeps the OKLab derivation space (see GitHub issue #358)`
+            break
+          }
+        }
+      }
+      if (!message) {
+        const allowed = /^(oklch|color-mix|var)\s*\(/i.test(value.trim())
+          || /^(transparent|currentColor|none|inherit)$/i.test(value.trim())
+        if (!allowed) {
+          message = `uses an unsupported color notation (${value}); D-55 allows only oklch(...), color-mix(in oklab, ...), var(...), or transparent/currentColor/none/inherit (see GitHub issue #358)`
+        }
+      }
+      if (message) {
+        problems.push(problem('css-notation', root, path, line, message))
+      }
+    })
+  }
+  return problems
+}
+
 /** Every architecture problem under `root`, with the counts the summary prints. */
 export function checkArchitecture(root) {
   const files = sourceFiles(root)
@@ -269,6 +323,7 @@ export function checkArchitecture(root) {
     ...cycleProblems(root, modules),
     ...indexProblems(root, modules),
     ...cssProblems(root),
+    ...notationProblems(root),
   ]
   return {
     modules: modules.size,

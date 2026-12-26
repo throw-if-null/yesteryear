@@ -69,10 +69,10 @@
   --y2-color-focus: var(--y2-palette-primary);
   --y2-color-highlight: var(--y2-palette-primary-light);
   --y2-color-highlight-text: var(--y2-palette-neutral-800);
-  --y2-color-overlay: rgb(47 52 55 / 0.25);
+  --y2-color-overlay: oklch(0.321377 0.008739 233.9474 / 0.25);
   --y2-color-titlebar: var(--y2-palette-primary);
   --y2-color-titlebar-text: var(--y2-palette-on-primary);
-  --y2-color-titlebar-hover: rgb(0 0 0 / 0.15);
+  --y2-color-titlebar-hover: oklch(0 0 0 / 0.15);
   --y2-color-titlebar-focus: var(--y2-palette-on-primary);
   --y2-color-tooltip: var(--y2-palette-neutral-800);
   --y2-color-tooltip-text: var(--y2-palette-neutral-50);

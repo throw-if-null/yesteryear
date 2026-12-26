@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { checkArchitecture } from './architecture-check.mjs'
+import { checkArchitecture, notationProblems } from './architecture-check.mjs'
 import { applyEdit, classify, defaultConcurrency, entryFingerprint, entryKey, listFolder, loadManifest, nextManifest, parseList, partitionCached, runPool, saveManifest } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciJobCommands, JOBS, SETUP, STEPS } from './verify.mjs'
 import { BUDGETS, controllerSubpaths, cssFamilySubpaths, formatKib, gzipSize, measure, moduleGraph, overBudget, regressionWarnings } from './measure.mjs'
@@ -298,7 +298,7 @@ test('docs-tokens: a semantic token must be named exactly or through a documente
 // rule: a test that provides its own index or tokens overrides them.
 function architectureFixture(files) {
   const root = mkdtempSync(join(tmpdir(), 'y2-arch-'))
-  const tree = { 'src/index.ts': '', 'src/tokens/tokens.css': ':root { --y2-color-bg: red; }\n', ...files }
+  const tree = { 'src/index.ts': '', 'src/tokens/tokens.css': ':root { --y2-color-bg: oklch(0.5 0 0); }\n', ...files }
   for (const [path, text] of Object.entries(tree)) {
     mkdirSync(join(root, dirname(path)), { recursive: true })
     writeFileSync(join(root, path), text)
@@ -372,6 +372,45 @@ test('arch-css-tokens: a palette read and an undeclared token are reported; decl
   ])
   assert.match(problems[0].message, /palette token --y2-palette-primary/)
   assert.match(problems[1].message, /--y2-color-missing/)
+})
+
+test('arch-notation: oklch roles, oklab mixes, var refs and keywords pass; hex, rgb, hsl, lab and non-oklab mixes fail', () => {
+  const passingRoot = architectureFixture({
+    'src/tokens/tokens.css': [
+      ':root {',
+      '  --y2-palette-bg: oklch(0.973528 0.026053 90.0953);',
+      '  --y2-palette-neutral-50: color-mix(in oklab, var(--y2-palette-bg), var(--y2-palette-surface));',
+      '  --y2-palette-on-primary: var(--y2-palette-text);',
+      '  --y2-color-overlay: transparent;',
+      '  --y2-color-titlebar-hover: currentColor;',
+      '  --y2-border-width: none;',
+      '  --y2-z-overlay: inherit;',
+      '}',
+    ].join('\n'),
+    'src/themes/retro.css': ':root { --y2-palette-bg: oklch(0.5 0 0); }\n',
+  })
+  assert.deepEqual(notationProblems(passingRoot), [])
+  rmSync(passingRoot, { recursive: true, force: true })
+
+  const failingRoot = architectureFixture({
+    'src/tokens/tokens.css': [
+      ':root {',
+      '  --a: #fdf6e3;',
+      '  --b: rgb(1 2 3);',
+      '  --c: rgba(1 2 3 / 0.5);',
+      '  --d: hsl(10 20% 30%);',
+      '  --e: hsla(10 20% 30% / 0.5);',
+      '  --f: lab(50 0 0);',
+      '  --g: lch(50 0 0);',
+      '  --h: color-mix(in srgb, red, blue);',
+      '}',
+    ].join('\n'),
+    'src/themes/retro.css': ':root { --y2-palette-bg: oklch(0.5 0 0); }\n',
+  })
+  const failing = notationProblems(failingRoot)
+  assert.equal(failing.length, 8)
+  for (const p of failing) assert.match(p.message, /D-55/)
+  rmSync(failingRoot, { recursive: true, force: true })
 })
 
 test('arch-pass: a conforming tree has no problems', () => {

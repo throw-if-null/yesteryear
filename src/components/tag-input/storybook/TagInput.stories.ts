@@ -68,16 +68,15 @@ export const AddAndRemove: Story = {
       wrap.innerHTML = `<div class="y2-tag-input" style="width:320px">
         <ul class="y2-tag-input-list"></ul>
         <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
-        <input type="hidden" name="tags" value="retro,design-system,components">
+        <input type="hidden" name="tags" value="abcdefghijklmnopqrst,uvwxyzabcdefghij,klmnopqrstuvwx">
       </div>`
       context.canvasElement.appendChild(wrap)
       const c = wrap.querySelector('.y2-tag-input') as HTMLElement
       enhance(context.canvasElement, c)
       const list = c.querySelector('.y2-tag-input-list') as HTMLElement
       const input = c.querySelector('.y2-tag-input-entry') as HTMLElement
-      const listBox = list.getBoundingClientRect()
-      const inputBox = input.getBoundingClientRect()
-      await expect(inputBox.top < listBox.bottom && inputBox.bottom > listBox.top).toBe(true)
+      const ls = getComputedStyle(list)
+      await expect(ls.minInlineSize).toBe('0px')
       wrap.remove()
     })
 

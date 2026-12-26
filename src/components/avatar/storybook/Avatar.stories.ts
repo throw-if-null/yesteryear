@@ -33,7 +33,7 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
 }
 
 // Inline SVG data URI for an avatar image (no network).
-const imageSrc = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23e63980%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2242%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EMM%3C%2Ftext%3E%3C%2Fsvg%3E"
+const imageSrc = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23e63980%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2242%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EZA%3C%2Ftext%3E%3C%2Fsvg%3E"
 
 const meta = {
   title: 'Components/Avatar',
@@ -45,7 +45,7 @@ type Story = StoryObj
 export const Image: Story = {
   render: () => `
     <span class="y2-avatar" data-y2-size="md">
-      <img class="y2-avatar-image" src="${imageSrc}" alt="Mirza Merdovic">
+      <img class="y2-avatar-image" src="${imageSrc}" alt="Zorica Alisic">
     </span>`,
   play: async ({ canvasElement }) => {
     const avatar = canvasElement.querySelector('.y2-avatar') as HTMLElement
@@ -65,7 +65,7 @@ export const ImageDecorative: Story = {
       <span class="y2-avatar" data-y2-size="sm">
         <img class="y2-avatar-image" src="${imageSrc}" alt="">
       </span>
-      <span>Mirza Merdovic, Designer</span>
+      <span>Zorica Alisic, Designer</span>
     </p>`,
   play: async ({ canvasElement }) => {
     const img = canvasElement.querySelector('.y2-avatar-image') as HTMLImageElement
@@ -79,9 +79,9 @@ export const Initials: Story = {
   render: () => `
     <p class="y2-text" style="display: inline-flex; align-items: center; gap: 8px">
       <span class="y2-avatar" data-y2-size="md">
-        <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+        <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
       </span>
-      <span>Mirza Merdovic</span>
+      <span>Zorica Alisic</span>
     </p>`,
   play: async ({ canvasElement }) => {
     const fb = canvasElement.querySelector('.y2-avatar-fallback') as HTMLElement
@@ -93,20 +93,20 @@ export const Initials: Story = {
 
 export const InitialsOnly: Story = {
   render: () => `
-    <span class="y2-avatar" data-y2-size="md" role="img" aria-label="Mirza Merdovic">
-      <span class="y2-avatar-fallback">MM</span>
+    <span class="y2-avatar" data-y2-size="md" role="img" aria-label="Zorica Alisic">
+      <span class="y2-avatar-fallback">ZA</span>
     </span>`,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('img', { name: 'Mirza Merdovic' })).not.toBeNull()
+    await expect(canvas.getByRole('img', { name: 'Zorica Alisic' })).not.toBeNull()
   },
 }
 
 export const Sizes: Story = {
   render: () => `
     <div style="display: flex; gap: 16px; align-items: center">
-      <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
-      <span class="y2-avatar" data-y2-size="md"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
-      <span class="y2-avatar" data-y2-size="lg"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
+      <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">ZA</span></span>
+      <span class="y2-avatar" data-y2-size="md"><span class="y2-avatar-fallback" aria-hidden="true">ZA</span></span>
+      <span class="y2-avatar" data-y2-size="lg"><span class="y2-avatar-fallback" aria-hidden="true">ZA</span></span>
     </div>`,
   play: async ({ canvasElement }) => {
     const avatars = Array.from(canvasElement.querySelectorAll('.y2-avatar')) as HTMLElement[]
@@ -127,7 +127,7 @@ export const LongInitials: Story = {
   render: () => `
     <div style="width: 320px">
       <span class="y2-avatar" data-y2-size="md">
-        <span class="y2-avatar-fallback" aria-hidden="true">MMMM</span>
+        <span class="y2-avatar-fallback" aria-hidden="true">ZAZA</span>
       </span>
     </div>`,
   play: async ({ canvasElement }) => {
@@ -142,9 +142,9 @@ export const Byline: Story = {
   render: () => `
     <div style="width: 320px">
       <span class="y2-avatar" data-y2-size="md">
-        <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+        <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
       </span>
-      <span style="font-weight: 700">Mirza Merdovic</span>
+      <span style="font-weight: 700">Zorica Alisic</span>
       <span class="y2-text" data-y2-tone="muted" data-y2-size="sm">Designer</span>
     </div>`,
   play: async ({ canvasElement }) => {
@@ -157,7 +157,7 @@ export const Byline: Story = {
 export const EachPalette: Story = {
   render: () => `
     <span class="y2-avatar" data-y2-size="md">
-      <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+      <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
     </span>`,
   play: async ({ canvasElement }) => {
     const avatar = canvasElement.querySelector('.y2-avatar') as HTMLElement

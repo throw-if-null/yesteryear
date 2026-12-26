@@ -65,6 +65,11 @@
       "file": "src/components/file-upload/test/file-upload.test.mjs",
       "name": "^removal"
     },
+    "selected-look": {
+      "runner": "story-native",
+      "file": "src/components/file-upload/storybook/FileUpload.stories.ts",
+      "name": "Selected"
+    },
     "accept-fail": {
       "runner": "node",
       "file": "src/components/file-upload/test/file-upload.test.mjs",
@@ -344,6 +349,22 @@
       "find": "const dt = new DataTransfer()\n      input.files = dt.files",
       "replace": "",
       "test": "reset"
+    },
+    {
+      "id": "remove-button-hidden-restore",
+      "criterion": "removal: the button hides through the hidden attribute despite the composed button display",
+      "file": "src/components/file-upload/file-upload.css",
+      "find": ".y2-file-upload-remove[hidden] {\n  display: none;\n}",
+      "replace": "",
+      "test": "removal"
+    },
+    {
+      "id": "remove-button-unstyled",
+      "criterion": "removal: the remove button renders with the composed button look",
+      "file": "src/components/file-upload/storybook/FileUpload.stories.ts",
+      "find": "class=\"y2-button y2-file-upload-remove\" hidden>Remove</button>\n    <label class=\"y2-label\" for=\"cover-alt\">Alt text</label>",
+      "replace": "class=\"y2-file-upload-remove\"",
+      "test": "selected-look"
     }
   ]
 }

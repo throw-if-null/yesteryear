@@ -38,7 +38,7 @@ function field() {
       <span>Drop an image here, or click to browse</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
-    <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+    <button type="button" class="y2-button y2-file-upload-remove" hidden>Remove</button>
     <label class="y2-label" for="cover-alt">Alt text</label>
     <input class="y2-input" id="cover-alt" name="cover-alt" required>
     <label class="y2-label" for="cover-caption">Caption</label>
@@ -79,7 +79,10 @@ export const Selected: Story = {
     input.files = dt.files
     input.dispatchEvent(new Event('change', { bubbles: true }))
     await expect(container.querySelector('.y2-file-upload-preview')!.hasAttribute('hidden')).toBe(false)
-    await expect(container.querySelector('.y2-file-upload-remove')!.hasAttribute('hidden')).toBe(false)
+    const remove = container.querySelector('.y2-file-upload-remove')!
+    await expect(remove.hasAttribute('hidden')).toBe(false)
+    // The composed button look, not a bare native control: the button family's height.
+    await expect(getComputedStyle(remove).height).toBe('32px')
     await expect(events.details()[0]).toMatchObject({ file: expect.any(File) })
     await expect(events.details()[0].file!.name).toBe('cover.png')
   },
@@ -144,7 +147,7 @@ export const ValidationSize: Story = {
       <span>Drop</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
-    <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+    <button type="button" class="y2-button y2-file-upload-remove" hidden>Remove</button>
     <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
     <p class="y2-file-upload-error" role="alert" hidden></p>
   </div>`,
@@ -217,7 +220,7 @@ export const InField: Story = {
         <span>Drop</span>
       </label>
       <img class="y2-file-upload-preview" alt="" hidden>
-      <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+      <button type="button" class="y2-button y2-file-upload-remove" hidden>Remove</button>
       <label class="y2-label" for="ialt">Alt text</label>
       <input class="y2-input" id="ialt" name="cover-alt" required>
       <p class="y2-file-upload-error" role="alert" hidden></p>

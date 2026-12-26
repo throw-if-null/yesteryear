@@ -20,46 +20,82 @@
       "types": "./dist/components/alert-dialog/alert-dialog.d.ts",
       "import": "./dist/components/alert-dialog/alert-dialog.js"
     },
+    "./components/alert-dialog/style.css": "./dist/components/alert-dialog/style.css",
+    "./components/alert/style.css": "./dist/components/alert/style.css",
+    "./components/article/style.css": "./dist/components/article/style.css",
+    "./components/avatar/style.css": "./dist/components/avatar/style.css",
+    "./components/badge/style.css": "./dist/components/badge/style.css",
+    "./components/button/style.css": "./dist/components/button/style.css",
+    "./components/checkbox/style.css": "./dist/components/checkbox/style.css",
     "./components/code-block": {
       "types": "./dist/components/code-block/code-block.d.ts",
       "import": "./dist/components/code-block/code-block.js"
     },
+    "./components/code-block/style.css": "./dist/components/code-block/style.css",
+    "./components/cover-image/style.css": "./dist/components/cover-image/style.css",
     "./components/dialog": {
       "types": "./dist/components/dialog/dialog.d.ts",
       "import": "./dist/components/dialog/dialog.js"
     },
+    "./components/dialog/style.css": "./dist/components/dialog/style.css",
     "./components/docked-panel": {
       "types": "./dist/components/docked-panel/docked-panel.d.ts",
       "import": "./dist/components/docked-panel/docked-panel.js"
     },
+    "./components/docked-panel/style.css": "./dist/components/docked-panel/style.css",
     "./components/dropdown-menu": {
       "types": "./dist/components/dropdown-menu/dropdown-menu.d.ts",
       "import": "./dist/components/dropdown-menu/dropdown-menu.js"
     },
+    "./components/dropdown-menu/style.css": "./dist/components/dropdown-menu/style.css",
+    "./components/figure/style.css": "./dist/components/figure/style.css",
+    "./components/file-upload": {
+      "types": "./dist/components/file-upload/file-upload.d.ts",
+      "import": "./dist/components/file-upload/file-upload.js"
+    },
+    "./components/file-upload/style.css": "./dist/components/file-upload/style.css",
+    "./components/form-field/style.css": "./dist/components/form-field/style.css",
+    "./components/icon/style.css": "./dist/components/icon/style.css",
+    "./components/input/style.css": "./dist/components/input/style.css",
+    "./components/label/style.css": "./dist/components/label/style.css",
+    "./components/overline/style.css": "./dist/components/overline/style.css",
     "./components/password-input": {
       "types": "./dist/components/password-input/password-input.d.ts",
       "import": "./dist/components/password-input/password-input.js"
     },
+    "./components/password-input/style.css": "./dist/components/password-input/style.css",
+    "./components/progress/style.css": "./dist/components/progress/style.css",
+    "./components/radio-group/style.css": "./dist/components/radio-group/style.css",
+    "./components/scroll-area/style.css": "./dist/components/scroll-area/style.css",
     "./components/select": {
       "types": "./dist/components/select/select.d.ts",
       "import": "./dist/components/select/select.js"
     },
+    "./components/select/style.css": "./dist/components/select/style.css",
+    "./components/separator/style.css": "./dist/components/separator/style.css",
     "./components/sheet": {
       "types": "./dist/components/sheet/sheet.d.ts",
       "import": "./dist/components/sheet/sheet.js"
     },
+    "./components/sheet/style.css": "./dist/components/sheet/style.css",
     "./components/slider": {
       "types": "./dist/components/slider/slider.d.ts",
       "import": "./dist/components/slider/slider.js"
     },
+    "./components/slider/style.css": "./dist/components/slider/style.css",
+    "./components/spinner/style.css": "./dist/components/spinner/style.css",
     "./components/tag-input": {
       "types": "./dist/components/tag-input/tag-input.d.ts",
       "import": "./dist/components/tag-input/tag-input.js"
     },
+    "./components/tag-input/style.css": "./dist/components/tag-input/style.css",
+    "./components/text/style.css": "./dist/components/text/style.css",
+    "./components/textarea/style.css": "./dist/components/textarea/style.css",
     "./components/toast": {
       "types": "./dist/components/toast/toast.d.ts",
       "import": "./dist/components/toast/toast.js"
     },
+    "./components/toast/style.css": "./dist/components/toast/style.css",
     "./components/toggle": {
       "types": "./dist/components/toggle/toggle.d.ts",
       "import": "./dist/components/toggle/toggle.js"
@@ -68,54 +104,23 @@
       "types": "./dist/components/toggle-group/toggle-group.d.ts",
       "import": "./dist/components/toggle-group/toggle-group.js"
     },
+    "./components/toggle-group/style.css": "./dist/components/toggle-group/style.css",
+    "./components/toggle/style.css": "./dist/components/toggle/style.css",
     "./components/toolbar": {
       "types": "./dist/components/toolbar/toolbar.d.ts",
       "import": "./dist/components/toolbar/toolbar.js"
     },
+    "./components/toolbar/style.css": "./dist/components/toolbar/style.css",
     "./components/tooltip": {
       "types": "./dist/components/tooltip/tooltip.d.ts",
       "import": "./dist/components/tooltip/tooltip.js"
     },
-    "./styles.css": "./dist/styles.css",
-    "./styles/foundations.css": "./dist/styles/foundations.css",
-    "./styles/window-chrome.css": "./dist/styles/window-chrome.css",
-    "./components/alert/style.css": "./dist/components/alert/style.css",
-    "./components/alert-dialog/style.css": "./dist/components/alert-dialog/style.css",
-    "./components/article/style.css": "./dist/components/article/style.css",
-    "./components/avatar/style.css": "./dist/components/avatar/style.css",
-    "./components/badge/style.css": "./dist/components/badge/style.css",
-    "./components/button/style.css": "./dist/components/button/style.css",
-    "./components/checkbox/style.css": "./dist/components/checkbox/style.css",
-    "./components/code-block/style.css": "./dist/components/code-block/style.css",
-    "./components/cover-image/style.css": "./dist/components/cover-image/style.css",
-    "./components/dialog/style.css": "./dist/components/dialog/style.css",
-    "./components/docked-panel/style.css": "./dist/components/docked-panel/style.css",
-    "./components/dropdown-menu/style.css": "./dist/components/dropdown-menu/style.css",
-    "./components/figure/style.css": "./dist/components/figure/style.css",
-    "./components/form-field/style.css": "./dist/components/form-field/style.css",
-    "./components/icon/style.css": "./dist/components/icon/style.css",
-    "./components/input/style.css": "./dist/components/input/style.css",
-    "./components/label/style.css": "./dist/components/label/style.css",
-    "./components/overline/style.css": "./dist/components/overline/style.css",
-    "./components/password-input/style.css": "./dist/components/password-input/style.css",
-    "./components/progress/style.css": "./dist/components/progress/style.css",
-    "./components/radio-group/style.css": "./dist/components/radio-group/style.css",
-    "./components/scroll-area/style.css": "./dist/components/scroll-area/style.css",
-    "./components/select/style.css": "./dist/components/select/style.css",
-    "./components/separator/style.css": "./dist/components/separator/style.css",
-    "./components/sheet/style.css": "./dist/components/sheet/style.css",
-    "./components/slider/style.css": "./dist/components/slider/style.css",
-    "./components/spinner/style.css": "./dist/components/spinner/style.css",
-    "./components/tag-input/style.css": "./dist/components/tag-input/style.css",
-    "./components/text/style.css": "./dist/components/text/style.css",
-    "./components/textarea/style.css": "./dist/components/textarea/style.css",
-    "./components/toast/style.css": "./dist/components/toast/style.css",
-    "./components/toggle/style.css": "./dist/components/toggle/style.css",
-    "./components/toggle-group/style.css": "./dist/components/toggle-group/style.css",
-    "./components/toolbar/style.css": "./dist/components/toolbar/style.css",
     "./components/tooltip/style.css": "./dist/components/tooltip/style.css",
     "./components/window/style.css": "./dist/components/window/style.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./styles.css": "./dist/styles.css",
+    "./styles/foundations.css": "./dist/styles/foundations.css",
+    "./styles/window-chrome.css": "./dist/styles/window-chrome.css"
   },
   "sideEffects": [
     "*.css"

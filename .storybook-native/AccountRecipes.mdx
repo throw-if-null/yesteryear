@@ -1,0 +1,177 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as AccountRecipesStories from './AccountRecipes.stories'
+
+<Meta of={AccountRecipesStories} />
+
+# Account recipes
+
+Account chrome is UI-only: Yesteryear ships primitives and copyable markup, not a session
+controller, storage, endpoints, redirects or a UserMenu composite (D-52). The consuming app
+owns sessions, endpoints, storage, redirects and every security decision. These recipes compose
+only published families: `avatar`, `alert`, `spinner`, `icon`, plus the existing `Button`,
+`DropdownMenu`, `AlertDialog`, `Text`, `Overline`, `Separator`, `Label` and `Badge`. No account
+composite is exported and no runtime dependency is added.
+
+Each section below is copyable HTML. Links point at the component pages the recipe composes:
+[Avatar](../src/components/avatar/storybook/Avatar.mdx),
+[Alert](../src/components/alert/storybook/Alert.mdx),
+[Spinner](../src/components/spinner/storybook/Spinner.mdx),
+[Icon](../src/components/icon/storybook/Icon.mdx),
+[Button](../src/components/button/storybook/Button.mdx),
+[DropdownMenu](../src/components/dropdown-menu/storybook/DropdownMenu.mdx),
+[AlertDialog](../src/components/alert-dialog/storybook/AlertDialog.mdx),
+[Text](../src/components/text/storybook/Text.mdx),
+[Overline](../src/components/overline/storybook/Overline.mdx),
+[Separator](../src/components/separator/storybook/Separator.mdx),
+[Label](../src/components/label/storybook/Label.mdx),
+[Badge](../src/components/badge/storybook/Badge.mdx).
+
+## User/account menu
+
+A trigger Button carries the Avatar and the signed-in name (or an icon-only trigger with an
+accessible name), and a DropdownMenu holds the account links: account settings, author profile and
+sign out. The signed-in identity is shown beside the trigger, and a signed-out fallback replaces
+the whole block. Keyboard, focus, roving and Escape come through the existing DropdownMenu
+controller; the stories create it as demo glue, which is app-owned.
+
+```html
+<!-- Signed in. -->
+<div style="display: flex; align-items: center; gap: 12px">
+  <span class="y2-avatar" data-y2-size="sm">
+    <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+  </span>
+  <div>
+    <p class="y2-text" data-y2-size="sm">Mirza Merdovic</p>
+    <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">mirza@example.com</p>
+  </div>
+</div>
+
+<button type="button" class="y2-button" data-y2-variant="ghost"
+        popovertarget="account-menu" aria-haspopup="menu" aria-label="Account menu">
+  <span class="y2-avatar" data-y2-size="sm">
+    <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+  </span>
+  <span>Mirza</span>
+</button>
+
+<div popover class="y2-chrome y2-menu" id="account-menu" role="menu" tabindex="-1" aria-label="Account">
+  <button type="button" class="y2-menu-item" role="menuitem">Account settings</button>
+  <button type="button" class="y2-menu-item" role="menuitem">Author profile</button>
+  <div class="y2-menu-separator" role="separator"></div>
+  <button type="button" class="y2-menu-item" role="menuitem" commandfor="signout-dialog" command="show-modal">Sign out</button>
+</div>
+
+<!-- Icon-only trigger variant. -->
+<button type="button" class="y2-button" data-y2-variant="ghost"
+        popovertarget="account-menu" aria-haspopup="menu" aria-label="Account menu MM">
+  <span class="y2-avatar" data-y2-size="sm" aria-hidden="true">
+    <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+  </span>
+</button>
+
+<!-- Signed out fallback. -->
+<div style="display: flex; align-items: center; gap: 8px">
+  <span class="y2-avatar" data-y2-size="sm">
+    <span class="y2-avatar-fallback" aria-hidden="true">?</span>
+  </span>
+  <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Not signed in</span>
+</div>
+<a class="y2-button" data-y2-variant="primary" href="/auth/signin">Sign in</a>
+```
+
+App owns: session detection, the links' destinations, and creating the controller
+(`createDropdownMenu(trigger)`). The menu item's `commandfor`/`command` open the sign-out
+confirmation in the next recipe; without JavaScript the links still navigate because they are
+real anchors/buttons.
+
+## Sign-out with confirmation
+
+The sign-out entry opens an AlertDialog ("Sign out?") with Cancel and Sign out, destructive
+emphasis on confirm, `method="dialog"` form semantics and focus returning to the trigger on close.
+Loading and error guidance is documented here and implemented by the app; there is no auto
+sign-out and no storage or request code in the package.
+
+```html
+<button type="button" class="y2-button" data-y2-variant="danger"
+        commandfor="signout-dialog" command="show-modal">Sign out</button>
+
+<dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="signout-dialog"
+        aria-labelledby="signout-title" aria-describedby="signout-description">
+  <div class="y2-chrome-titlebar y2-alert-dialog-header">
+    <h2 class="y2-chrome-title" id="signout-title">Sign out?</h2>
+  </div>
+  <p class="y2-alert-dialog-description" id="signout-description">You will need to sign in again to continue.</p>
+  <form method="dialog">
+    <div class="y2-alert-dialog-footer">
+      <button class="y2-button" data-y2-variant="secondary" value="cancel">Cancel</button>
+      <button class="y2-button" data-y2-variant="danger" value="confirm">Sign out</button>
+    </div>
+  </form>
+</dialog>
+```
+
+```js
+createAlertDialog(document.getElementById('signout-dialog'))
+// Act only on confirm; the library never performs the operation.
+const dialog = document.getElementById('signout-dialog')
+dialog.addEventListener('close', () => {
+  if (dialog.returnValue === 'confirm') performSignOut()
+})
+```
+
+App owns: the sign-out request, clearing session data, redirects and any loading/error state.
+While the request runs, disable the confirm button and show a Spinner inside it; on failure show
+an Alert with a retry action. The dialog itself never performs the operation and never closes
+from the backdrop.
+
+## Session loading/error states
+
+The header area in three presentational states: loading (Spinner + an accessible status),
+session-expired/offline (Alert + retry action) and signed-out. These are DOM states toggled by
+the app via classes, `hidden` and the documented Alert/Spinner markup; no controller, timer or
+state machine ships in the package.
+
+```html
+<!-- Loading. -->
+<div style="display: flex; align-items: center; gap: 8px" role="status" aria-live="polite">
+  <span class="y2-avatar" data-y2-size="sm">
+    <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+  </span>
+  <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Loading session…</span>
+  <span class="y2-spinner" aria-hidden="true"></span>
+</div>
+
+<!-- Expired / offline. -->
+<div class="y2-alert" data-y2-variant="danger" role="alert">
+  <div>
+    <p class="y2-alert-title">Session expired</p>
+    <p class="y2-alert-description">Sign in again to continue.</p>
+  </div>
+</div>
+<button type="button" class="y2-button" data-y2-variant="secondary">Retry</button>
+
+<!-- Signed out. -->
+<div style="display: flex; align-items: center; gap: 8px">
+  <span class="y2-avatar" data-y2-size="sm">
+    <span class="y2-avatar-fallback" aria-hidden="true">?</span>
+  </span>
+  <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Not signed in</span>
+</div>
+<button type="button" class="y2-button" data-y2-variant="primary">Sign in</button>
+```
+
+App owns: session detection, refresh, expiry handling and retry. The role must exist in the
+markup before the content changes, so the loading region keeps `role="status"` at all times.
+
+## App-owned boundary (D-52)
+
+- No session controller, token/credential storage, redirect helper or provider SDK is shipped. No
+  `localStorage`, `sessionStorage`, cookies or IndexedDB access; no fetch/XHR; no global
+  listeners or timers.
+- The user menu uses the existing `createDropdownMenu`; the sign-out confirmation uses
+  `AlertDialog`/`Dialog` native form semantics and returns focus. No `UserMenu` composite is
+  exported.
+- Forms and links use native HTML semantics. The app may submit natively, with HTMX or with
+  fetch.
+- Password values are never logged or persisted by package code. Use HTTPS. Clear fields on
+  failed flows. No secrets in markup.

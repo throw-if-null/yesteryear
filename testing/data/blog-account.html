@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog account</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Account</h1>
+
+  <section id="signed-in">
+    <h2>Signed in</h2>
+    <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="account-menu" aria-haspopup="menu" id="account-trigger">
+      <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
+      <span>Mirza</span>
+    </button>
+
+    <div popover class="y2-chrome y2-menu" id="account-menu" role="menu" tabindex="-1" aria-label="Account">
+      <button type="button" class="y2-menu-item" role="menuitem" id="menu-settings">Account settings</button>
+      <button type="button" class="y2-menu-item" role="menuitem" id="menu-profile">Author profile</button>
+      <div class="y2-menu-separator" role="separator"></div>
+      <button type="button" class="y2-menu-item" role="menuitem" commandfor="signout-dialog" command="show-modal" id="menu-signout">Sign out</button>
+    </div>
+  </section>
+
+  <section id="signout">
+    <h2>Sign out</h2>
+    <button type="button" class="y2-button" data-y2-variant="danger" commandfor="signout-dialog" command="show-modal" id="signout-trigger">Sign out</button>
+    <dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="signout-dialog" aria-labelledby="signout-title" aria-describedby="signout-description">
+      <div class="y2-chrome-titlebar y2-alert-dialog-header">
+        <h2 class="y2-chrome-title" id="signout-title">Sign out?</h2>
+      </div>
+      <p class="y2-alert-dialog-description" id="signout-description">You will need to sign in again to continue.</p>
+      <form method="dialog">
+        <div class="y2-alert-dialog-footer">
+          <button class="y2-button" data-y2-variant="secondary" value="cancel" id="signout-cancel">Cancel</button>
+          <button class="y2-button" data-y2-variant="danger" value="confirm" id="signout-confirm">Sign out</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+
+  <section id="session-states">
+    <h2>Session states</h2>
+    <div id="session-loading" style="display: flex; align-items: center; gap: 8px" role="status" aria-live="polite">
+      <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
+      <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Loading session…</span>
+      <span class="y2-spinner" aria-hidden="true"></span>
+    </div>
+
+    <div class="y2-alert" data-y2-variant="danger" role="alert" id="session-expired">
+      <div>
+        <p class="y2-alert-title">Session expired</p>
+        <p class="y2-alert-description">Sign in again to continue.</p>
+      </div>
+    </div>
+    <button type="button" class="y2-button" data-y2-variant="secondary" id="session-retry">Retry</button>
+
+    <div id="session-signedout" style="display: flex; align-items: center; gap: 8px">
+      <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">?</span></span>
+      <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Not signed in</span>
+    </div>
+    <a class="y2-button" data-y2-variant="primary" href="/auth/signin" id="session-signin">Sign in</a>
+  </section>
+
+  <section id="plain-account">
+    <h2>Plain links (no scripts)</h2>
+    <ul id="account-links">
+      <li><a href="/account/settings">Account settings</a></li>
+      <li><a href="/account/profile">Author profile</a></li>
+      <li><a href="/auth/signout">Sign out</a></li>
+    </ul>
+  </section>
+
+  <script type="module">
+    import { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
+    import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
+    window.blogAccountReady = false
+    createDropdownMenu(document.getElementById('account-trigger'))
+    createAlertDialog(document.getElementById('signout-dialog'))
+    window.blogAccountReady = true
+  </script>
+</body>
+</html>

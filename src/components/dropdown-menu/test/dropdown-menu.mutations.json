@@ -202,8 +202,8 @@
       "id": "action-item-not-a-button",
       "criterion": "action-once-and-close",
       "file": "src/components/dropdown-menu/storybook/DropdownMenu.stories.ts",
-      "find": "<button type=\"button\" class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</button>",
-      "replace": "<div class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</div>",
+      "find": "<button type=\"button\" class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country\u2026</button>",
+      "replace": "<div class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country\u2026</div>",
       "test": "action"
     },
     {
@@ -314,8 +314,8 @@
       "id": "dismiss-outside-not-closed",
       "criterion": "dismiss-returns-focus",
       "file": "src/components/dropdown-menu/dropdown-menu.ts",
-      "find": "      event.preventDefault()\n      close(true)\n    }, { capture: true, signal: scope.signal })",
-      "replace": "      close(true)\n    }, { capture: true, signal: scope.signal })",
+      "find": "    event.preventDefault()\n    close(true)\n  }",
+      "replace": "    close(true)\n  }",
       "test": "node-dismiss"
     },
     {
@@ -344,8 +344,8 @@
           "replace": "      positioning ??= positionPopup(trigger, menu, { placement, sideOffset })"
         },
         {
-          "find": "      trigger.setAttribute('aria-expanded', 'false')\n      openListeners?.abort()",
-          "replace": "      openListeners?.abort()"
+          "find": "      trigger.setAttribute('aria-expanded', 'false')\n      unlistenWhileOpen()",
+          "replace": "      unlistenWhileOpen()"
         }
       ],
       "test": "node-trigger-state"

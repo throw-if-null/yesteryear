@@ -77,16 +77,16 @@ export function createToolbar(root: Element, options: ToolbarOptions = {}): Tool
   // guard: the browser fires no click and no key activation on it.
   for (const item of items) {
     if (!isAriaDisabled(item) || isNativeDisabled(item)) continue
-    item.addEventListener('click', event => {
+    lifecycle.listen(item, 'click', ((event: MouseEvent) => {
       event.preventDefault()
       event.stopPropagation()
-    }, { capture: true, signal: lifecycle.signal })
-    item.addEventListener('keydown', event => {
+    }) as EventListener, { capture: true })
+    lifecycle.listen(item, 'keydown', ((event: KeyboardEvent) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
         event.stopPropagation()
       }
-    }, { capture: true, signal: lifecycle.signal })
+    }) as EventListener, { capture: true })
   }
 
   // The roving focus never lands on a native disabled item: the arrows step over it, around the
@@ -117,8 +117,8 @@ export function createToolbar(root: Element, options: ToolbarOptions = {}): Tool
   }
 
   for (const item of items) {
-    item.addEventListener('focus', () => setTabStop(item), { signal: lifecycle.signal })
-    item.addEventListener('keydown', onKeydown(item) as EventListener, { signal: lifecycle.signal })
+    lifecycle.listen(item, 'focus', () => setTabStop(item))
+    lifecycle.listen(item, 'keydown', onKeydown(item) as EventListener)
   }
 
   return {

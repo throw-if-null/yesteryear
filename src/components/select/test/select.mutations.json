@@ -438,8 +438,8 @@
       "id": "outside-not-closed",
       "criterion": "keyboard",
       "file": "src/components/select/select.ts",
-      "find": "      event.preventDefault()\n      close()\n    }, { capture: true, signal: scope.signal })",
-      "replace": "      close()\n    }, { capture: true, signal: scope.signal })",
+      "find": "    event.preventDefault()\n    close()\n  }",
+      "replace": "    close()\n  }",
       "test": "node-dismiss-outside"
     },
     {
@@ -468,8 +468,8 @@
           "replace": "      positioning ??= positionPopup(trigger, popup, { placement, sideOffset })"
         },
         {
-          "find": "      trigger.setAttribute('aria-expanded', 'false')\n      openListeners?.abort()",
-          "replace": "      openListeners?.abort()"
+          "find": "      trigger.setAttribute('aria-expanded', 'false')\n      unlistenWhileOpen()",
+          "replace": "      unlistenWhileOpen()"
         }
       ],
       "test": "node-trigger-state"
@@ -486,7 +486,7 @@
       "id": "hover-focus-removed",
       "criterion": "hover",
       "file": "src/components/select/select.ts",
-      "find": "    popup.addEventListener('mouseover', event => {\n      const option = isElement(window, event.target) ? event.target.closest<HTMLElement>('[role=\"option\"]') : null\n      if (option !== null) option.focus()\n    }, { signal: scope.signal })\n",
+      "find": "    lifecycle.listen(popup, 'mouseover', onMouseOver as EventListener)\n",
       "replace": "",
       "test": "node-hover"
     },

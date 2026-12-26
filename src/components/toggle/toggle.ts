@@ -64,11 +64,11 @@ export function createToggle(root: Element): ToggleHandle {
   const isPressed = () => root.getAttribute('aria-pressed') === 'true'
   const write = (pressed: boolean) => root.setAttribute('aria-pressed', String(pressed))
 
-  root.addEventListener('click', () => {
+  lifecycle.listen(root, 'click', () => {
     const pressed = !isPressed()
     write(pressed)
     root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))
-  }, { signal: lifecycle.signal })
+  })
 
   return {
     get pressed() {

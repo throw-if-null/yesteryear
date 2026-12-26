@@ -311,8 +311,89 @@ export function notationProblems(root) {
       }
     })
   }
+
+  // Component stylesheets may carry no literal color values: they read semantic tokens through
+  // var(...) (D-55 token discipline, AGENTS.md). A literal #hex/rgb()/rgba()/hsl()/hsla()/lab()/lch()
+  // that is not inside a var() is reported.
+  const stripVarBalanced = value => {
+    let out = ''
+    let i = 0
+    while (i < value.length) {
+      if (value.startsWith('var', i) && value[i + 3] === '(') {
+        let depth = 0
+        let j = i
+        while (j < value.length) {
+          if (value[j] === '(') depth++
+          else if (value[j] === ')') { depth--; if (depth === 0) { j++; break } }
+          j++
+        }
+        i = j
+      } else {
+        out += value[i]
+        i++
+      }
+    }
+    return out
+  }
+  const componentCss = cssFiles(root).filter(p => {
+    const parts = relative(join(root, 'src'), p).split(sep)
+    return parts[0] === 'components'
+  })
+  for (const path of componentCss) {
+    const stylesheet = postcss.parse(readFileSync(path, 'utf8'), { from: path })
+    stylesheet.walkDecls(declaration => {
+      const value = declaration.value
+      const stripped = stripVarBalanced(value)
+      const line = declaration.source.start.line
+      let message = null
+      if (/#/.test(stripped)) {
+        message = `uses a literal color (${value}); components read only semantic tokens (AGENTS.md, D-55)`
+      } else if (/\brgba?\s*\(/i.test(stripped)) {
+        message = `uses a literal color (${value}); components read only semantic tokens (AGENTS.md, D-55)`
+      } else if (/\bhsla?\s*\(/i.test(stripped)) {
+        message = `uses a literal color (${value}); components read only semantic tokens (AGENTS.md, D-55)`
+      } else if (/\blab\s*\(/i.test(stripped)) {
+        message = `uses a literal color (${value}); components read only semantic tokens (AGENTS.md, D-55)`
+      } else if (/\blch\s*\(/i.test(stripped)) {
+        message = `uses a literal color (${value}); components read only semantic tokens (AGENTS.md, D-55)`
+      }
+      if (message) {
+        problems.push(problem('css-notation', root, path, line, message))
+      }
+    })
+  }
   return problems
 }
+
+/**
+ * The problems of component family controllers that register listeners through a raw
+ * `addEventListener`: D-57 requires `lifecycle.listen`, which binds the lifecycle's signal by
+ * construction. Stories are exempt (they add demo listeners) and the crosscut is out of scope.
+ */
+export function listenerProblems(root) {
+  const problems = []
+  const files = sourceFiles(root).filter(path => {
+    const parts = relative(join(root, 'src'), path).split(sep)
+    return parts[0] === 'components' && !path.endsWith('.stories.ts')
+  })
+  for (const path of files) {
+    const text = readFileSync(path, 'utf8')
+    const sourceFile = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+    const visit = node => {
+      if (ts.isCallExpression(node)
+        && ts.isPropertyAccessExpression(node.expression)
+        && node.expression.name.text === 'addEventListener') {
+        const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1
+        problems.push(problem('no-addEventListener', root, path, line,
+          `registers a listener with a raw addEventListener; use lifecycle.listen so destroy() removes it (D-57)`))
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(sourceFile)
+  }
+  return problems
+}
+
 
 /** Every architecture problem under `root`, with the counts the summary prints. */
 export function checkArchitecture(root) {
@@ -324,6 +405,7 @@ export function checkArchitecture(root) {
     ...indexProblems(root, modules),
     ...cssProblems(root),
     ...notationProblems(root),
+    ...listenerProblems(root),
   ]
   return {
     modules: modules.size,

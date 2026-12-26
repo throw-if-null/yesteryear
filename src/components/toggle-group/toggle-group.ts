@@ -155,9 +155,9 @@ export function createToggleGroup(root: Element, options: ToggleGroupOptions = {
   }
 
   for (const toggle of toggles) {
-    toggle.addEventListener('click', () => onPress(toggle), { signal: lifecycle.signal })
-    toggle.addEventListener('focus', () => setTabStop(toggle), { signal: lifecycle.signal })
-    toggle.addEventListener('keydown', onKeydown(toggle), { signal: lifecycle.signal })
+    lifecycle.listen(toggle, 'click', () => onPress(toggle))
+    lifecycle.listen(toggle, 'focus', () => setTabStop(toggle))
+    lifecycle.listen(toggle, 'keydown', onKeydown(toggle) as EventListener)
   }
 
   return {

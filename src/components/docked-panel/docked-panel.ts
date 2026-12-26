@@ -56,7 +56,6 @@ export function createDockedPanel(panel: Element, options: DockedPanelOptions = 
     throw new YesteryearError('invalid-argument', 'docked-panel/invalid-option', 'The options of createDockedPanel must be an object.')
   }
   const lifecycle = createControllerLifecycle(panel, 'docked-panel')
-  const { signal } = lifecycle
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return
@@ -70,7 +69,7 @@ export function createDockedPanel(panel: Element, options: DockedPanelOptions = 
       detail: { reason: 'escape' },
     }))
   }
-  panel.addEventListener('keydown', onKeyDown as EventListener, { signal })
+  lifecycle.listen(panel, 'keydown', onKeyDown as EventListener)
 
   return {
     destroy: lifecycle.destroy,

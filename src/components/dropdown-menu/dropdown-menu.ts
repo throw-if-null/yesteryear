@@ -140,7 +140,6 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   }
 
   // The listeners a controller holds only while its menu is open (D-08).
-  let openListeners: AbortController | null = null
   let positioning: { destroy(): void } | null = null
   // Whether the close returns focus to the trigger: an outside press and Escape do, Tab and a
   // trigger press do not.
@@ -180,28 +179,37 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('y2:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))
   }
 
+  const onPointerDown = (event: Event) => {
+    if (!isOpen()) return
+    const target = event.target
+    if (!isNode(window, target) || menu.contains(target) || trigger.contains(target)) return
+    event.preventDefault()
+    close(true)
+  }
+  const onMouseOver = (event: Event) => {
+    const item = isElement(window, event.target) ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
+    if (item !== null) item.focus()
+  }
+  let openListenersActive = false
   const listenWhileOpen = () => {
-    const scope = new AbortController()
+    if (openListenersActive) return
     // An outside press closes the menu through this listener rather than the browser's light
     // dismissal alone: the controller closes first, and cancelling the press keeps its focus and
     // selection from moving off the trigger, which the legacy menu returns to. The press's click
     // still reaches the element outside. A press on the trigger is left to the native popover
     // relationship, which toggles the menu on the click.
-    document.addEventListener('pointerdown', event => {
-      if (!isOpen()) return
-      const target = event.target
-      if (!isNode(window, target) || menu.contains(target) || trigger.contains(target)) return
-      event.preventDefault()
-      close(true)
-    }, { capture: true, signal: scope.signal })
+    lifecycle.listen(document, 'pointerdown', onPointerDown as EventListener, { capture: true })
     // Hovering an item focuses it, so that the highlight the CSS styles with `:focus` follows the
     // pointer as it does in the legacy menu. A disabled item receives no item-targeted mouseover,
     // so the focus stays where it is.
-    menu.addEventListener('mouseover', event => {
-      const item = isElement(window, event.target) ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
-      if (item !== null) item.focus()
-    }, { signal: scope.signal })
-    return scope
+    lifecycle.listen(menu, 'mouseover', onMouseOver as EventListener)
+    openListenersActive = true
+  }
+  const unlistenWhileOpen = () => {
+    if (!openListenersActive) return
+    document.removeEventListener('pointerdown', onPointerDown as EventListener, { capture: true })
+    menu.removeEventListener('mouseover', onMouseOver as EventListener)
+    openListenersActive = false
   }
 
   const open = (focus: 'first' | 'last') => {
@@ -211,7 +219,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     menu.showPopover()
     trigger.setAttribute('aria-expanded', 'true')
     positioning ??= positionPopup(trigger, menu, { placement, sideOffset })
-    openListeners ??= listenWhileOpen()
+    listenWhileOpen()
     const enabled = enabledItems()
     const item = focus === 'last' ? enabled[enabled.length - 1] : enabled[0]
     if (item) item.focus()
@@ -221,8 +229,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   const close = (returnFocus: boolean) => {
     if (!isOpen()) return
     trigger.setAttribute('aria-expanded', 'false')
-    openListeners?.abort()
-    openListeners = null
+    unlistenWhileOpen()
     positioning?.destroy()
     positioning = null
     focusReturnOnClose = returnFocus
@@ -249,16 +256,16 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   // (UI-062 evaluated it; the acceptance tests observe it). The relationship stays for the no-JS
   // path; the controller no longer needs a press-swallowing workaround, because a trigger press
   // is no longer closed by the outside-press listener.
-  trigger.addEventListener('click', event => {
+  lifecycle.listen(trigger, 'click', event => {
     event.preventDefault()
     if (isOpen()) close(true)
     else open('first')
-  }, { signal: lifecycle.signal })
+  })
 
   // The trigger's arrow keys are script-handled, so that they work the same for trusted and emulated
   // input. Enter and Space need no handler: the button's native activation fires its click, which
   // opens the menu, in every browser at the support floor.
-  trigger.addEventListener('keydown', (event: KeyboardEvent) => {
+  lifecycle.listen(trigger, 'keydown', ((event: KeyboardEvent) => {
     if (isOpen() || event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -267,16 +274,16 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
       event.preventDefault()
       open('last')
     }
-  }, { signal: lifecycle.signal })
+  }) as EventListener)
 
-  menu.addEventListener('click', event => {
+  lifecycle.listen(menu, 'click', event => {
     const item = isElement(window, event.target) ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
     if (item === null) return
     if (item.getAttribute('role') === 'menuitemradio') select(item)
     if (closeOnClick) close(true)
-  }, { signal: lifecycle.signal })
+  })
 
-  menu.addEventListener('keydown', (event: KeyboardEvent) => {
+  lifecycle.listen(menu, 'keydown', ((event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const key = event.key
     if (key === 'Escape') {
@@ -317,21 +324,20 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
       event.preventDefault()
       next.focus()
     }
-  }, { signal: lifecycle.signal })
+  }) as EventListener)
 
   // Everything runs through this listener, whoever opens or closes the menu: the controller's own
   // paths close synchronously before it, and it repeats their work idempotently. It is the only
   // path of a close the controller does not initiate, such as a close request while focus is
   // outside the menu.
-  menu.addEventListener('toggle', event => {
-    if (event.newState === 'open') {
+  lifecycle.listen(menu, 'toggle', ((event: Event) => {
+    if ((event as { newState?: string }).newState === 'open') {
       trigger.setAttribute('aria-expanded', 'true')
       positioning ??= positionPopup(trigger, menu, { placement, sideOffset })
-      openListeners ??= listenWhileOpen()
+      listenWhileOpen()
     } else {
       trigger.setAttribute('aria-expanded', 'false')
-      openListeners?.abort()
-      openListeners = null
+      unlistenWhileOpen()
       positioning?.destroy()
       positioning = null
       if (focusReturnOnClose) {
@@ -339,7 +345,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
         if (trigger.isConnected && !trigger.matches(':focus')) trigger.focus()
       }
     }
-  }, { signal: lifecycle.signal })
+  }) as EventListener)
 
   trigger.setAttribute('aria-expanded', 'false')
 

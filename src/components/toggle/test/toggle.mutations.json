@@ -110,7 +110,7 @@
       "id": "keyboard-pointerdown-only",
       "criterion": "toggle-keyboard",
       "file": "src/components/toggle/toggle.ts",
-      "find": "  root.addEventListener('click', () => {",
+      "find": "  lifecycle.listen(root, 'click', () => {",
       "replace": "  root.addEventListener('pointerdown', () => {",
       "test": "ghost"
     },
@@ -118,7 +118,7 @@
       "id": "keyboard-space-missing",
       "criterion": "toggle-keyboard",
       "file": "src/components/toggle/toggle.ts",
-      "find": "  root.addEventListener('click', () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n  }, { signal: lifecycle.signal })\n",
+      "find": "  lifecycle.listen(root, 'click', () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n  })\n",
       "replace": "  const onPress = () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n  }\n  root.addEventListener('pointerdown', onPress, { signal: lifecycle.signal })\n  root.addEventListener('keydown', event => { if (event.key === 'Enter') onPress() }, { signal: lifecycle.signal })\n",
       "test": "ghost"
     },
@@ -158,7 +158,7 @@
       "id": "disabled-pointerdown",
       "criterion": "toggle-disabled",
       "file": "src/components/toggle/toggle.ts",
-      "find": "  root.addEventListener('click', () => {",
+      "find": "  lifecycle.listen(root, 'click', () => {",
       "replace": "  root.addEventListener('pointerdown', () => {",
       "test": "disabled"
     },

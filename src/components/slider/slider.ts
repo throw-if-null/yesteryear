@@ -66,7 +66,7 @@ export function createSlider(root: Element): SliderHandle {
     input.style.setProperty('--y2-slider-sync', fillPercentage(input))
   }
 
-  input.addEventListener('input', sync, { signal: lifecycle.signal })
+  lifecycle.listen(input, 'input', sync)
   sync()
 
   return {

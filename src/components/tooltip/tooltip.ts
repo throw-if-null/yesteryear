@@ -191,25 +191,32 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
   const token = {}
 
   // The listeners a controller holds only while its tooltip is open (D-08).
-  let openListeners: AbortController | null = null
   let positioning: PopupPosition | null = null
   let showTimer: number | undefined
   let hideTimer: number | undefined
 
   const isOpen = () => tooltipElement.matches(':popover-open')
 
+  const onKeyDown = (event: Event) => {
+    const ke = event as KeyboardEvent
+    if (ke.key === 'Escape' && isOpen()) {
+      event.preventDefault()
+      closeNow()
+    }
+  }
+  let openListenersActive = false
   const listenWhileOpen = () => {
-    const scope = new AbortController()
+    if (openListenersActive) return
     // Escape dismisses the tooltip wherever the focus rests. Cancelling the keydown, as the menu
     // does, keeps the rest of the page — a dialog behind the tooltip, for example — from reacting
     // to the same press.
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && isOpen()) {
-        event.preventDefault()
-        closeNow()
-      }
-    }, { capture: true, signal: scope.signal })
-    return scope
+    lifecycle.listen(document, 'keydown', onKeyDown as EventListener, { capture: true })
+    openListenersActive = true
+  }
+  const unlistenWhileOpen = () => {
+    if (!openListenersActive) return
+    document.removeEventListener('keydown', onKeyDown as EventListener, { capture: true })
+    openListenersActive = false
   }
 
   const openNow = () => {
@@ -217,7 +224,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
     showTimer = undefined
     if (isOpen()) return
     tooltipElement.showPopover()
-    openListeners ??= listenWhileOpen()
+    listenWhileOpen()
     positioning ??= anchorPositioning(trigger, tooltipElement, { placement, sideOffset })
     if (groupRecord !== null) groupRecord[GROUP_CURRENT] = token
   }
@@ -227,8 +234,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
     hideTimer = undefined
     if (!isOpen()) return
     tooltipElement.hidePopover()
-    openListeners?.abort()
-    openListeners = null
+    unlistenWhileOpen()
     positioning?.destroy()
     positioning = null
     if (groupRecord !== null && groupRecord[GROUP_CURRENT] === token) groupRecord[GROUP_CURRENT] = null
@@ -274,54 +280,52 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
     // removeProperty leaves an empty style attribute, which the browser serializes as style="".
     if (tooltipElement.getAttribute('style') === '') tooltipElement.removeAttribute('style')
   })
-  const { signal } = lifecycle
 
   // Everything runs through this listener, whoever opens or closes the tooltip: the controller's
   // own paths change the state synchronously before it, and it repeats their work idempotently. It
   // is also the path of a show or close the consumer performs on the manual popover itself.
-  tooltipElement.addEventListener('toggle', event => {
-    if (event.newState === 'open') {
-      openListeners ??= listenWhileOpen()
+  lifecycle.listen(tooltipElement, 'toggle', ((event: Event) => {
+    if ((event as { newState?: string }).newState === 'open') {
+      listenWhileOpen()
       positioning ??= anchorPositioning(trigger, tooltipElement, { placement, sideOffset })
       if (groupRecord !== null) groupRecord[GROUP_CURRENT] = token
     } else {
-      openListeners?.abort()
-      openListeners = null
+      unlistenWhileOpen()
       positioning?.destroy()
       positioning = null
       if (groupRecord !== null && groupRecord[GROUP_CURRENT] === token) groupRecord[GROUP_CURRENT] = null
     }
-  }, { signal })
+  }) as EventListener)
 
   // Hover. Touch taps the trigger instead of hovering it, so a touch pointer schedules nothing.
-  trigger.addEventListener('pointerenter', event => {
+  lifecycle.listen(trigger, 'pointerenter', ((event: PointerEvent) => {
     if (event.pointerType !== 'touch') show('hover')
-  }, { signal })
-  trigger.addEventListener('pointerleave', event => {
+  }) as EventListener)
+  lifecycle.listen(trigger, 'pointerleave', ((event: PointerEvent) => {
     if (event.pointerType === 'touch') return
     // The tooltip's own pointerenter cancels this close while the pointer moves onto it, which is
     // what keeps it open (WCAG 1.4.13).
     scheduleHide()
-  }, { signal })
-  tooltipElement.addEventListener('pointerenter', event => {
+  }) as EventListener)
+  lifecycle.listen(tooltipElement, 'pointerenter', ((event: PointerEvent) => {
     if (event.pointerType !== 'touch') {
       window.clearTimeout(hideTimer)
       hideTimer = undefined
     }
-  }, { signal })
-  tooltipElement.addEventListener('pointerleave', event => {
+  }) as EventListener)
+  lifecycle.listen(tooltipElement, 'pointerleave', ((event: PointerEvent) => {
     if (event.pointerType === 'touch') return
     // Moving back to the trigger reaches its pointerenter, which cancels this close.
     scheduleHide()
-  }, { signal })
+  }) as EventListener)
 
   // Focus. A tooltip opens without the delay on keyboard focus, and stays while the pointer rests
   // on it or the trigger.
-  trigger.addEventListener('focusin', () => show('focus'), { signal })
-  trigger.addEventListener('focusout', () => {
+  lifecycle.listen(trigger, 'focusin', () => show('focus'))
+  lifecycle.listen(trigger, 'focusout', () => {
     if (trigger.matches(':hover') || tooltipElement.matches(':hover')) return
     scheduleHide()
-  }, { signal })
+  })
 
   return {
     destroy: lifecycle.destroy,

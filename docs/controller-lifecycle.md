@@ -64,3 +64,10 @@ supported.
 A controller adds a listener to the element's `document` or `window` only while its popup is open, and removes
 it when the popup closes or the controller is destroyed. No controller keeps a listener for the life of the
 page, and no controller installs a global error handler or writes to the console.
+
+## Listeners
+
+A controller registers every event listener through `lifecycle.listen(target, type, handler, options?)`. The
+call forwards `capture`, `passive` and `once`, and always binds the lifecycle's own signal, so `destroy()`
+removes every listener the controller added. architecture-check forbids a raw `addEventListener` in a family
+controller (D-57), so the forgotten `signal:` is unwritable. `destroy()` still aborts everything at once.

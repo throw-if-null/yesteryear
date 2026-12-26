@@ -97,6 +97,12 @@ the linked `node_modules` without it). The second PR to merge gets the integrati
   `data-y2-*` written by controllers), scope custom paints in `(forced-colors: none)` with a
   `FALLBACK(forced-colors)` marker when the native control must return, and stop every animation
   under `prefers-reduced-motion` with a visible static cue.
+- Controller listeners go through `lifecycle.listen` — architecture-check forbids raw
+  `addEventListener` in family controllers (D-57); the wrapper makes the forgotten `signal:`
+  unwritable.
+- The token pipeline's OKLCH/OKLab notation and the components' no-literal-colors rule are
+  statically enforced (D-55) — an unsanctioned color fails architecture-check with the decision
+  cited.
 
 ## 8. The review gate — whoever presents a PR as ready
 

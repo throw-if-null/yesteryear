@@ -186,7 +186,6 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   }
 
   // The listeners a controller holds only while its listbox is open (D-08).
-  let openListeners: AbortController | null = null
   let positioning: PopupPosition | null = null
   // A hidden input the controller creates for form participation, if it created one.
   let createdInput: HTMLInputElement | null = null
@@ -201,27 +200,36 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   // An option's label is its text, which is also its accessible name.
   const labelOf = (option: HTMLElement) => (option.textContent ?? '').trim()
 
+  const onPointerDown = (event: Event) => {
+    if (!isOpen()) return
+    const target = event.target
+    if (!isNode(window, target) || popup.contains(target) || trigger.contains(target)) return
+    event.preventDefault()
+    close()
+  }
+  const onMouseOver = (event: Event) => {
+    const option = isElement(window, event.target) ? event.target.closest<HTMLElement>('[role="option"]') : null
+    if (option !== null) option.focus()
+  }
+  let openListenersActive = false
   const listenWhileOpen = () => {
-    const scope = new AbortController()
+    if (openListenersActive) return
     // An outside press closes the listbox through this listener rather than the browser's light
     // dismissal alone: the controller closes first, and cancelling the press keeps its focus and
     // selection from moving off the trigger, which the legacy select returns to. The press's click
     // still reaches the element outside. A press on the trigger is left to the native popover
     // relationship, which toggles the listbox on the click.
-    document.addEventListener('pointerdown', event => {
-      if (!isOpen()) return
-      const target = event.target
-      if (!isNode(window, target) || popup.contains(target) || trigger.contains(target)) return
-      event.preventDefault()
-      close()
-    }, { capture: true, signal: scope.signal })
+    lifecycle.listen(document, 'pointerdown', onPointerDown as EventListener, { capture: true })
     // Hovering an option focuses it, so that the highlight the CSS styles with `:focus` follows
     // the pointer as it does in the legacy select.
-    popup.addEventListener('mouseover', event => {
-      const option = isElement(window, event.target) ? event.target.closest<HTMLElement>('[role="option"]') : null
-      if (option !== null) option.focus()
-    }, { signal: scope.signal })
-    return scope
+    lifecycle.listen(popup, 'mouseover', onMouseOver as EventListener)
+    openListenersActive = true
+  }
+  const unlistenWhileOpen = () => {
+    if (!openListenersActive) return
+    document.removeEventListener('pointerdown', onPointerDown as EventListener, { capture: true })
+    popup.removeEventListener('mouseover', onMouseOver as EventListener)
+    openListenersActive = false
   }
 
   const open = () => {
@@ -232,7 +240,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     popup.showPopover()
     trigger.setAttribute('aria-expanded', 'true')
     positioning ??= positionPopup(trigger, popup, { placement, sideOffset })
-    openListeners ??= listenWhileOpen()
+    listenWhileOpen()
     const option = selectedOption()
     if (option) option.focus()
     else popup.focus()
@@ -245,8 +253,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   const close = () => {
     if (!isOpen()) return
     trigger.setAttribute('aria-expanded', 'false')
-    openListeners?.abort()
-    openListeners = null
+    unlistenWhileOpen()
     positioning?.destroy()
     positioning = null
     popup.hidePopover()
@@ -308,7 +315,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
 
     const form = formInput.form ?? trigger.closest('form')
     if (form) {
-      form.addEventListener('reset', () => {
+      lifecycle.listen(form, 'reset', () => {
         for (const option of options_) {
           option.setAttribute('aria-selected', option === initialSelectedOption ? 'true' : 'false')
           option.setAttribute('tabindex', option === initialSelectedOption ? '0' : '-1')
@@ -316,7 +323,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
         const valueSpan = trigger.querySelector<HTMLElement>('.y2-select-value')
         if (valueSpan && initialSelectedOption) valueSpan.textContent = initialLabel
         formInput!.value = initialValue
-      }, { signal: lifecycle.signal })
+      })
     }
   }
 
@@ -343,31 +350,31 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   // (UI-062 evaluated it; the acceptance tests observe it). The relationship stays for the no-JS
   // path; the controller no longer needs a press-swallowing workaround, because a trigger press
   // is no longer closed by the outside-press listener. An aria-disabled trigger must not toggle.
-  trigger.addEventListener('click', event => {
+  lifecycle.listen(trigger, 'click', event => {
     event.preventDefault()
     if (isTriggerDisabled()) return
     if (isOpen()) close()
     else open()
-  }, { signal: lifecycle.signal })
+  })
 
   // The trigger's arrow keys are script-handled, so that they work the same for trusted and emulated
   // input. Enter and Space need no handler: the button's native activation fires its click, which
   // opens the listbox, in every browser at the support floor.
-  trigger.addEventListener('keydown', (event: KeyboardEvent) => {
+  lifecycle.listen(trigger, 'keydown', ((event: KeyboardEvent) => {
     if (isTriggerDisabled()) return
     if (isOpen() || event.ctrlKey || event.metaKey) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       open()
     }
-  }, { signal: lifecycle.signal })
+  }) as EventListener)
 
-  popup.addEventListener('click', event => {
+  lifecycle.listen(popup, 'click', event => {
     const option = isElement(window, event.target) ? event.target.closest<HTMLElement>('[role="option"]') : null
     if (option !== null) choose(option)
-  }, { signal: lifecycle.signal })
+  })
 
-  popup.addEventListener('keydown', (event: KeyboardEvent) => {
+  lifecycle.listen(popup, 'keydown', ((event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey) return
     const key = event.key
     if (key === 'Escape') {
@@ -416,12 +423,12 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
       event.preventDefault()
       next.focus()
     }
-  }, { signal: lifecycle.signal })
+  }) as EventListener)
 
   // Everything runs through this listener, whoever opens or closes the listbox: the controller's
   // own paths close synchronously before it, and it repeats their work idempotently. It is the
   // only path of a close the controller does not initiate, such as a consumer's hidePopover.
-  popup.addEventListener('toggle', (event: Event) => {
+  lifecycle.listen(popup, 'toggle', ((event: Event) => {
     if ((event as ToggleEvent).newState === 'open') {
       trigger.setAttribute('aria-expanded', 'true')
       positioning ??= positionPopup(trigger, popup, { placement, sideOffset })
@@ -429,15 +436,14 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
       // first write measures the popup before the min-width applies. A second write measures the
       // grown popup, which is what keeps an end-aligned listbox at the trigger's end.
       positioning.update()
-      openListeners ??= listenWhileOpen()
+      listenWhileOpen()
     } else {
       trigger.setAttribute('aria-expanded', 'false')
-      openListeners?.abort()
-      openListeners = null
+      unlistenWhileOpen()
       positioning?.destroy()
       positioning = null
     }
-  }, { signal: lifecycle.signal })
+  }) as EventListener)
 
   // The roving tab stop of the options: the selected option is it, and while nothing is selected
   // every option stays script-focusable only, as the legacy markup renders it.

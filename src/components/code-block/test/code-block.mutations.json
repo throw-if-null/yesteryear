@@ -106,7 +106,7 @@
       "id": "copy-join-removed",
       "criterion": "copy-source",
       "file": "src/components/code-block/code-block.ts",
-      "find": "lines.map((line) => line.textContent ?? '').join('\\n')",
+      "find": "lines.map(line => line.textContent ?? '').join('\\n')",
       "replace": "lines.map((line) => line.textContent ?? '').join('')",
       "test": "copy-source"
     },
@@ -114,7 +114,7 @@
       "id": "copy-minimal-raw",
       "criterion": "copy-minimal",
       "file": "src/components/code-block/code-block.ts",
-      "find": "lines.length > 0\n        ? lines.map((line) => line.textContent ?? '').join('\\n')\n        : (code.textContent ?? '')",
+      "find": "lines.length > 0\n        ? lines.map(line => line.textContent ?? '').join('\\n')\n        : (code.textContent ?? '')",
       "replace": "lines.length > 0\n        ? lines.map((line) => line.textContent ?? '').join('\\n')\n        : ''",
       "test": "copy-minimal"
     },
@@ -139,8 +139,14 @@
       "criterion": "invalid-markup",
       "file": "src/components/code-block/code-block.ts",
       "edits": [
-        { "find": "if (!code) {", "replace": "if (false) {" },
-        { "find": "(code.textContent ?? '')", "replace": "(code!.textContent ?? '')" }
+        {
+          "find": "if (!code) {",
+          "replace": "if (false) {"
+        },
+        {
+          "find": "(code.textContent ?? '')",
+          "replace": "(code!.textContent ?? '')"
+        }
       ],
       "test": "invalid-markup"
     },
@@ -212,7 +218,7 @@
       "id": "post-destroy-write-guard-removed",
       "criterion": "post-destroy-write",
       "file": "src/components/code-block/code-block.ts",
-      "find": "          if (destroyedFlag) return\n          if (status) status.textContent = 'Copied'",
+      "find": "          if (destroyedFlag) return\n          status!.textContent = 'Copied'",
       "replace": "          if (status) status.textContent = 'Copied'",
       "test": "post-destroy-write"
     },

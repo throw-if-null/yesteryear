@@ -156,11 +156,11 @@ export function createTagInput(root: Element, options?: TagInputOptions): TagInp
       button.append(svg)
 
       const tagValue = tag
-      button.addEventListener('click', () => {
+      lifecycle.listen(button, 'click', () => {
         const index = tags.indexOf(tagValue)
         if (index === -1) return
         removeAtIndex(index, true)
-      }, { signal: lifecycle.signal })
+      })
 
       li.append(button)
       list.append(li)
@@ -214,7 +214,7 @@ export function createTagInput(root: Element, options?: TagInputOptions): TagInp
   writeHidden()
 
   // listeners
-  entry.addEventListener('keydown', (event) => {
+  lifecycle.listen(entry, 'keydown', (event) => {
     const ke = event as KeyboardEvent
     if (ke.key === 'Enter') {
       ke.preventDefault()
@@ -227,13 +227,13 @@ export function createTagInput(root: Element, options?: TagInputOptions): TagInp
         removeAtIndex(tags.length - 1, true)
       }
     }
-  }, { signal: lifecycle.signal })
+  })
 
-  entry.addEventListener('input', () => {
+  lifecycle.listen(entry, 'input', () => {
     if ((entry as HTMLInputElement).value.includes(',')) {
       commit()
     }
-  }, { signal: lifecycle.signal })
+  })
 
   const handle: TagInputHandle = {
     get tags() {

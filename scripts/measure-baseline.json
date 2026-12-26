@@ -43,7 +43,7 @@
     "css:tooltip": 393,
     "css:window": 137,
     "alert-dialog": 1545,
-    "code-block": 2051,
+    "code-block": 2045,
     "dialog": 1755,
     "docked-panel": 1772,
     "dropdown-menu": 4219,
@@ -59,6 +59,6 @@
     "toggle-group": 2285,
     "toolbar": 2011,
     "tooltip": 4898,
-    "combined": 26580
+    "combined": 26574
   }
 }

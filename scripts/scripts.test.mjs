@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { checkArchitecture, notationProblems, addEventListenerProblems, listenerProblems } from './architecture-check.mjs'
+import { checkArchitecture, notationProblems, listenerProblems } from './architecture-check.mjs'
 import { applyEdit, classify, defaultConcurrency, entryFingerprint, entryKey, listFolder, loadManifest, nextManifest, parseList, partitionCached, runPool, saveManifest } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciJobCommands, JOBS, SETUP, STEPS } from './verify.mjs'
 import { BUDGETS, controllerSubpaths, cssFamilySubpaths, formatKib, gzipSize, measure, moduleGraph, overBudget, regressionWarnings } from './measure.mjs'
@@ -433,7 +433,7 @@ test('arch-listeners: a raw addEventListener in a family controller fails; lifec
   const failingRoot = architectureFixture({
     'src/components/toggle/toggle.ts': "export const createToggle = () => { document.addEventListener('click', () => {}) }\n",
   })
-  const failing = addEventListenerProblems(failingRoot)
+  const failing = listenerProblems(failingRoot)
   assert.equal(failing.length, 1)
   assert.match(failing[0].message, /D-57/)
   assert.match(failing[0].message, /lifecycle\.listen/)
@@ -442,21 +442,21 @@ test('arch-listeners: a raw addEventListener in a family controller fails; lifec
   const passingRoot = architectureFixture({
     'src/components/toggle/toggle.ts': "export const createToggle = () => { lifecycle.listen(document, 'click', () => {}) }\n",
   })
-  assert.deepEqual(addEventListenerProblems(passingRoot), [])
+  assert.deepEqual(listenerProblems(passingRoot), [])
   rmSync(passingRoot, { recursive: true, force: true })
 
   // A .stories.ts with a raw call is exempt.
   const storyRoot = architectureFixture({
     'src/components/toggle/toggle.stories.ts': "document.addEventListener('click', () => {})\n",
   })
-  assert.deepEqual(addEventListenerProblems(storyRoot), [])
+  assert.deepEqual(listenerProblems(storyRoot), [])
   rmSync(storyRoot, { recursive: true, force: true })
 
   // The crosscut is out of scope.
   const crosscutRoot = architectureFixture({
     'src/controller-lifecycle/controller-lifecycle.ts': "export const x = () => { document.addEventListener('click', () => {}) }\n",
   })
-  assert.deepEqual(addEventListenerProblems(crosscutRoot), [])
+  assert.deepEqual(listenerProblems(crosscutRoot), [])
   rmSync(crosscutRoot, { recursive: true, force: true })
 })
 

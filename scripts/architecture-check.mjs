@@ -370,7 +370,7 @@ export function notationProblems(root) {
  * `addEventListener`: D-57 requires `lifecycle.listen`, which binds the lifecycle's signal by
  * construction. Stories are exempt (they add demo listeners) and the crosscut is out of scope.
  */
-export function addEventListenerProblems(root) {
+export function listenerProblems(root) {
   const problems = []
   const files = sourceFiles(root).filter(path => {
     const parts = relative(join(root, 'src'), path).split(sep)
@@ -394,10 +394,6 @@ export function addEventListenerProblems(root) {
   return problems
 }
 
-// Aliases for callers that name the rule differently (D-57).
-export const listenerProblems = addEventListenerProblems
-export const rawListenerProblems = addEventListenerProblems
-export const listenerDoorProblems = addEventListenerProblems
 
 /** Every architecture problem under `root`, with the counts the summary prints. */
 export function checkArchitecture(root) {
@@ -409,7 +405,7 @@ export function checkArchitecture(root) {
     ...indexProblems(root, modules),
     ...cssProblems(root),
     ...notationProblems(root),
-    ...addEventListenerProblems(root),
+    ...listenerProblems(root),
   ]
   return {
     modules: modules.size,

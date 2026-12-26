@@ -90,43 +90,43 @@ export function createCodeBlock(root: Element): CodeBlockHandle {
         realm.window.clearTimeout(timer)
         timer = null
       }
-      const lines = Array.from(root.querySelectorAll('.y2-code-block-line'))
+      const lines = [...root.querySelectorAll('.y2-code-block-line')]
       const source = lines.length > 0
-        ? lines.map((line) => line.textContent ?? '').join('\n')
+        ? lines.map(line => line.textContent ?? '').join('\n')
         : (code.textContent ?? '')
 
-      const clipboard = (realm.window as unknown as { navigator?: { clipboard?: { writeText?: (text: string) => unknown } } }).navigator?.clipboard
+      const clipboard = (realm.window as { navigator?: { clipboard?: { writeText?: (text: string) => unknown } } }).navigator?.clipboard
       const writeText = clipboard?.writeText
       if (typeof writeText !== 'function') {
-        if (status) status.textContent = 'Copy failed'
+        status!.textContent = 'Copy failed'
         timer = realm.window.setTimeout(() => {
           if (destroyedFlag) return
-          if (status) status.textContent = originalStatusText
+          status!.textContent = originalStatusText
         }, 2000)
         return
       }
 
-      let result: unknown
+      let r: unknown
       try {
-        result = writeText.call(clipboard, source)
+        r = writeText.call(clipboard, source)
       } catch {
-        result = Promise.reject()
+        r = Promise.reject()
       }
-      Promise.resolve(result)
+      Promise.resolve(r)
         .then(() => {
           if (destroyedFlag) return
-          if (status) status.textContent = 'Copied'
+          status!.textContent = 'Copied'
           timer = realm.window.setTimeout(() => {
             if (destroyedFlag) return
-            if (status) status.textContent = originalStatusText
+            status!.textContent = originalStatusText
           }, 2000)
         })
         .catch(() => {
           if (destroyedFlag) return
-          if (status) status.textContent = 'Copy failed'
+          status!.textContent = 'Copy failed'
           timer = realm.window.setTimeout(() => {
             if (destroyedFlag) return
-            if (status) status.textContent = originalStatusText
+            status!.textContent = originalStatusText
           }, 2000)
         })
     })

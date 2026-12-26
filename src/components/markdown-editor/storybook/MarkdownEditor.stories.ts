@@ -27,14 +27,14 @@ function baseMarkup(): string {
             <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code-block" aria-label="Code block"></button>
             <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="image" aria-label="Image"></button>
           </div>
-          <div class="y2-toggle-group y2-markdown-editor-modes" role="group" aria-label="Editor mode" style="margin-inline-start: auto">
+          <div class="y2-toggle-group" role="group" aria-label="Editor mode" style="margin-inline-start: auto">
             <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
             <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="split" value="split" aria-pressed="false">Split</button>
             <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="preview" value="preview" aria-pressed="false">Preview</button>
           </div>
         </div>
         <label class="y2-label" for="body">Body</label>
-        <textarea class="y2-textarea y2-markdown-editor-input" id="body" name="body">Hello important world</textarea>
+        <textarea class="y2-textarea" id="body" name="body">Hello important world</textarea>
         <div class="y2-markdown-editor-preview y2-article" hidden></div>
       </div>
     </div>`

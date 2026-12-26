@@ -53,7 +53,7 @@ D-01 to D-10 decide the native migration planned in
 | D-33 | [Visual comparison tolerates antialiasing jitter, capped at 64 pixels](docs/decisions/D-33-visual-comparison-tolerates-antialiasing-jitter.md) | 2026-12-12 |  |
 | D-34 | [Popup tier at 4.5 KB, and Toolbar is a composite controller](docs/decisions/D-34-popup-tier-at-4-5-kb-and-toolbar-composite.md) | 2026-12-13 | D-36, D-43 |
 | D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 | D-50 |
-| D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 |  |
+| D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 | D-54 |
 | D-37 | [Required checks on main, and the scoped admin bypass](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md) | 2026-12-18 |  |
 | D-38 | [Public classes and the `<prefix>__` private marker](docs/decisions/D-38-public-classes-and-the-private-marker.md) | 2026-12-18 |  |
 | D-39 | [Retro is the only theme](docs/decisions/D-39-retro-is-the-only-theme.md) | 2026-12-17 |  |
@@ -71,3 +71,4 @@ D-01 to D-10 decide the native migration planned in
 | D-51 | [Built-in icon set API and licensing](docs/decisions/D-51-built-in-icon-set-api-and-licensing.md) | 2026-12-24 |  |
 | D-52 | [Auth UI boundary and recipe deliverables](docs/decisions/D-52-auth-ui-boundary-and-recipe-deliverables.md) | 2026-12-24 |  |
 | D-53 | [Adjust code highlight string and function recipes for contrast](docs/decisions/D-53-adjust-code-highlight-string-and-function-recipes-for-contrast.md) | 2026-12-24 |  |
+| D-54 | [Raise the combined controller ceiling for the v3 family set](docs/decisions/D-54-raise-the-combined-controller-ceiling-for-the-v3-family-set.md) | 2026-12-26 |  |

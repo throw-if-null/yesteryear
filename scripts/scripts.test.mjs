@@ -708,7 +708,7 @@ test('measure-css-budgets: the D-50 CSS budgets and the controller budgets are i
   assert.equal(BUDGETS.familyCss, 2 * 1024)
   assert.equal(BUDGETS.simple, 2 * 1024)
   assert.equal(BUDGETS.composite, 5 * 1024)
-  assert.equal(BUDGETS.combined, 21 * 1024)
+  assert.equal(BUDGETS.combined, 30 * 1024)
 })
 
 test('measure-tier-required: a discovered controller without a declared tier fails loudly', () => {

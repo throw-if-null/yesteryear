@@ -69,7 +69,7 @@ export const BUDGETS = {
   familyCss: 2 * 1024,
   simple: 2 * 1024,
   composite: 5 * 1024,
-  combined: 21 * 1024,
+  combined: 30 * 1024,
 }
 
 const CONTROLLER_SUBPATH = /^\.\/components\/([^/]+)$/

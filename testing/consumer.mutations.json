@@ -66,6 +66,18 @@
       "runner": "node",
       "file": "testing/consumer.test.mjs",
       "name": "^reduced-motion: animations stop when the user asks"
+    },
+    "blog-auth-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-auth-page: the sign-in recipe renders",
+      "matches": 1
+    },
+    "blog-auth-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-auth-page: with scripts disabled",
+      "matches": 1
     }
   },
   "mutations": [
@@ -313,7 +325,7 @@
       "id": "css-only-spinner",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading…</span>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading\u2026</span>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -329,7 +341,7 @@
       "id": "css-only-progress",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading…</p>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading\u2026</p>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -340,6 +352,58 @@
       "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-progress:indeterminate {\n    animation: none;\n  }\n}",
       "replace": "",
       "test": "reduced-motion"
+    },
+    {
+      "id": "blog-auth-password-wiring",
+      "criterion": "blog-auth-page",
+      "file": "testing/data/blog-auth.html",
+      "edits": [
+        {
+          "find": "    import { createPasswordInput } from './components/password-input/password-input.js'\n    window.blogAuthReady = false\n    createPasswordInput(document.getElementById('password-field'))\n    window.blogAuthReady = true\n",
+          "replace": "    window.blogAuthReady = true\n"
+        }
+      ],
+      "test": "blog-auth-page"
+    },
+    {
+      "id": "blog-auth-native-validation",
+      "criterion": "blog-auth-page",
+      "file": "testing/data/blog-auth.html",
+      "edits": [
+        {
+          "find": "<input class=\"y2-input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>",
+          "replace": "<input class=\"y2-input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\">"
+        },
+        {
+          "find": "<input type=\"password\" class=\"y2-input\" name=\"password\" id=\"password\" autocomplete=\"current-password\" required>",
+          "replace": "<input type=\"password\" class=\"y2-input\" name=\"password\" id=\"password\" autocomplete=\"current-password\">"
+        }
+      ],
+      "test": "blog-auth-page"
+    },
+    {
+      "id": "blog-auth-error-alert",
+      "criterion": "blog-auth-page",
+      "file": "testing/data/blog-auth.html",
+      "edits": [
+        {
+          "find": "<div class=\"y2-alert\" data-y2-variant=\"danger\" role=\"alert\" id=\"signin-error\">",
+          "replace": "<div class=\"y2-alert\" data-y2-variant=\"danger\" role=\"alert\">"
+        }
+      ],
+      "test": "blog-auth-page"
+    },
+    {
+      "id": "blog-auth-plain-form",
+      "criterion": "blog-auth-page-no-js",
+      "file": "testing/data/blog-auth.html",
+      "edits": [
+        {
+          "find": "  <h2>Plain form (no scripts)</h2>\n  <form id=\"plain\" method=\"post\" action=\"/auth/signin\">",
+          "replace": "  <h2>Plain form (no scripts)</h2>\n  <!-- removed -->"
+        }
+      ],
+      "test": "blog-auth-page-no-js"
     }
   ]
 }

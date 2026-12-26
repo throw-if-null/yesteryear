@@ -1,0 +1,263 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as EditorRecipesStories from './EditorRecipes.stories'
+
+<Meta of={EditorRecipesStories} />
+
+# Editor recipes
+
+Editor workflows are UI-only: Yesteryear ships primitives and copyable markup, not an editor
+shell, post form, autosave, publish logic, navigation guard or Markdown renderer (D-52). The
+consuming app owns publishing state, API calls, autosave/network, router navigation, storage and
+Markdown rendering. These recipes compose only published families: `markdown-editor`,
+`file-upload`, `tag-input`, `form-field`, `cover-image`, `alert`, `spinner`, `progress`, `badge`,
+plus the existing `Button`, `Input`, `Textarea`, `Select`, `Dialog`, `AlertDialog`, `Toast`,
+`Badge`, `Text`, `Overline`, `Separator` and `Label`. No editor composite is exported and no
+runtime dependency is added.
+
+Each section below is copyable HTML. Links point at the component pages the recipe composes:
+[MarkdownEditor](../src/components/markdown-editor/storybook/MarkdownEditor.mdx),
+[FileUpload](../src/components/file-upload/storybook/FileUpload.mdx),
+[TagInput](../src/components/tag-input/storybook/TagInput.mdx),
+[FormField](../src/components/form-field/storybook/FormField.mdx),
+[CoverImage](../src/components/cover-image/storybook/CoverImage.mdx),
+[Alert](../src/components/alert/storybook/Alert.mdx),
+[Spinner](../src/components/spinner/storybook/Spinner.mdx),
+[Badge](../src/components/badge/storybook/Badge.mdx),
+[Dialog](../src/components/dialog/storybook/Dialog.mdx),
+[AlertDialog](../src/components/alert-dialog/storybook/AlertDialog.mdx),
+[Button](../src/components/button/storybook/Button.mdx),
+[Input](../src/components/input/storybook/Input.mdx),
+[Textarea](../src/components/textarea/storybook/Textarea.mdx),
+[Text](../src/components/text/storybook/Text.mdx).
+
+## Post metadata form
+
+Title, slug (with a hint and validation association), excerpt, publish date (a native date
+input), tags (`tag-input`) and cover image (`file-upload` with alt/caption/credit fields and
+preview). Required/invalid states through the native wiring; native form semantics.
+
+```html
+<form method="post" action="/posts/42/metadata" novalidate style="display: grid; gap: 12px; max-width: 560px">
+  <div class="y2-field">
+    <label class="y2-label" for="post-title">Title</label>
+    <input class="y2-input" id="post-title" name="title" type="text" required
+           aria-describedby="post-title-error" aria-invalid="true">
+    <p class="y2-field-error" id="post-title-error">Title is required.</p>
+  </div>
+  <div class="y2-field">
+    <label class="y2-label" for="post-slug">Slug</label>
+    <p class="y2-field-hint" id="post-slug-hint">Lowercase letters, numbers and hyphens.</p>
+    <input class="y2-input" id="post-slug" name="slug" type="text" required pattern="[a-z0-9-]+"
+           aria-describedby="post-slug-hint post-slug-error" aria-invalid="true">
+    <p class="y2-field-error" id="post-slug-error">Use only lowercase letters, numbers and hyphens.</p>
+  </div>
+  <div class="y2-field">
+    <label class="y2-label" for="post-excerpt">Excerpt</label>
+    <textarea class="y2-textarea" id="post-excerpt" name="excerpt" rows="3"></textarea>
+  </div>
+  <div class="y2-field">
+    <label class="y2-label" for="post-date">Publish date</label>
+    <input class="y2-input" id="post-date" name="publishDate" type="date">
+  </div>
+  <div class="y2-field">
+    <label class="y2-label" for="post-tags-entry">Tags</label>
+    <div class="y2-tag-input">
+      <ul class="y2-tag-input-list"></ul>
+      <input class="y2-input y2-tag-input-entry" id="post-tags-entry" name="tags-entry" aria-label="Add a tag">
+      <input type="hidden" name="tags" value="draft,editor">
+    </div>
+  </div>
+  <div class="y2-file-upload">
+    <label class="y2-file-upload-zone" for="post-cover">
+      <input type="file" class="y2-file-upload-input" id="post-cover" name="cover" accept="image/*">
+      <span>Drop a cover image here, or click to browse</span>
+    </label>
+    <img class="y2-file-upload-preview" alt="" hidden>
+    <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+    <label class="y2-label" for="post-cover-alt">Alt text</label>
+    <input class="y2-input" id="post-cover-alt" name="coverAlt" required>
+    <label class="y2-label" for="post-cover-caption">Caption</label>
+    <input class="y2-input" id="post-cover-caption" name="coverCaption">
+    <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
+    <p class="y2-file-upload-error" role="alert" hidden></p>
+  </div>
+  <button type="submit" class="y2-button" data-y2-variant="primary">Save metadata</button>
+</form>
+```
+
+App owns: validation delivery, slug generation, upload endpoint, alt-text policy. Native form semantics (`<form>`, `action`, `method`, `name`, `required`, `pattern`) stay consumer-owned; the package ships no validation controller.
+
+## Save/autosave status
+
+Accessible `role="status"` saved/saving/unsaved/error states from Spinner/Badge/Text. No timers baked into the package; the app owns the autosave cadence.
+
+```html
+<div style="display: grid; gap: 8px; max-width: 360px">
+  <div role="status" aria-live="polite" style="display: flex; align-items: center; gap: 8px">
+    <span class="y2-badge" data-y2-variant="accent">Saved</span>
+    <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">All changes saved.</span>
+  </div>
+  <div role="status" aria-live="polite" style="display: flex; align-items: center; gap: 8px">
+    <span class="y2-spinner" aria-hidden="true"></span>
+    <span class="y2-text" data-y2-size="sm">Saving…</span>
+  </div>
+  <div role="status" aria-live="polite" style="display: flex; align-items: center; gap: 8px">
+    <span class="y2-badge">Unsaved</span>
+    <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">You have unsaved changes.</span>
+  </div>
+  <div role="status" aria-live="polite" style="display: flex; align-items: center; gap: 8px">
+    <span class="y2-badge" data-y2-variant="danger">Error</span>
+    <span class="y2-text" data-y2-size="sm">Could not save. Retrying…</span>
+  </div>
+</div>
+
+<!-- App-owned autosave control (no timers in the package). -->
+<div style="display: grid; gap: 8px; max-width: 360px; margin-top: 12px">
+  <div id="autosave-status" role="status" aria-live="polite" class="y2-text" data-y2-size="sm">Unsaved</div>
+  <button type="button" class="y2-button" data-y2-variant="secondary" id="save-now">Save now</button>
+</div>
+```
+
+App owns: autosave cadence, network calls, retry/backoff and the status transitions. The package provides only the presentational markup and `role="status"`.
+
+## Publish/unpublish
+
+Draft/published status display and confirmation using Button + AlertDialog (destructive
+unpublish confirmation, `method="dialog"` form semantics, focus return). State and wiring are
+app-owned.
+
+```html
+<div style="display: grid; gap: 12px; max-width: 420px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span class="y2-badge">Draft</span>
+    <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Last saved 2 minutes ago</span>
+  </div>
+  <div style="display: flex; gap: 8px">
+    <button type="button" class="y2-button" data-y2-variant="primary">Publish</button>
+    <button type="button" class="y2-button" data-y2-variant="danger"
+            commandfor="unpublish-confirm" command="show-modal" id="unpublish-trigger">Unpublish</button>
+  </div>
+
+  <dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="unpublish-confirm"
+          aria-labelledby="unpublish-title" aria-describedby="unpublish-description">
+    <div class="y2-chrome-titlebar y2-alert-dialog-header">
+      <h2 class="y2-chrome-title" id="unpublish-title">Unpublish this post?</h2>
+    </div>
+    <p class="y2-alert-dialog-description" id="unpublish-description">
+      It will no longer be visible to readers.
+    </p>
+    <form method="dialog">
+      <div class="y2-alert-dialog-footer">
+        <button class="y2-button" data-y2-variant="secondary" value="cancel" autofocus>Cancel</button>
+        <button class="y2-button" data-y2-variant="danger" value="confirm">Unpublish</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+```
+
+```js
+createAlertDialog(document.getElementById('unpublish-confirm'))
+```
+
+App owns: publish/unpublish endpoints, state transitions and any redirect. The package provides
+the dialog semantics and focus return.
+
+## Unsaved-changes guard
+
+AlertDialog/Dialog recipe for in-app navigation plus the documented `beforeunload` caveat. No
+global package listener.
+
+```html
+<div style="display: grid; gap: 12px; max-width: 420px">
+  <button type="button" class="y2-button" commandfor="leave-confirm" command="show-modal" id="leave-trigger">
+    Leave editor
+  </button>
+
+  <dialog class="y2-chrome y2-dialog" id="leave-confirm"
+          aria-labelledby="leave-title" aria-describedby="leave-description">
+    <div class="y2-chrome-titlebar y2-dialog-header">
+      <h2 class="y2-chrome-title" id="leave-title">Leave without saving?</h2>
+    </div>
+    <p class="y2-dialog-description" id="leave-description">
+      Your unsaved changes will be lost.
+    </p>
+    <form method="dialog">
+      <div class="y2-dialog-footer">
+        <button class="y2-button" data-y2-variant="secondary" value="cancel" autofocus>Stay</button>
+        <button class="y2-button" data-y2-variant="primary" value="confirm">Leave</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">
+    beforeunload caveat: browsers only allow a generic, non-customizable prompt; the package
+    ships no global listener. Wire <code>window.addEventListener('beforeunload', …)</code> in
+    the app and gate it on a dirty flag.
+  </p>
+</div>
+```
+
+```js
+createDialog(document.getElementById('leave-confirm'))
+```
+
+App owns: the dirty flag, the navigation guard and the `beforeunload` handler. The package ships
+no global listener and no router integration.
+
+## Preview mode
+
+`markdown-editor` in its split/preview modes with an app-owned Markdown renderer updating the
+preview pane (the renderer below is a minimal local demo and is not package code), styled with
+`y2-article`.
+
+```html
+<div style="padding: 16px; max-width: 720px">
+  <div class="y2-markdown-editor" data-y2-mode="write">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px">
+      <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Formatting">
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="italic" aria-label="Italic"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="link" aria-label="Link"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="heading" aria-label="Heading"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="quote" aria-label="Quote"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code" aria-label="Inline code"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code-block" aria-label="Code block"></button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="image" aria-label="Image"></button>
+      </div>
+      <div class="y2-toggle-group" role="group" aria-label="Editor mode" style="margin-inline-start: auto">
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="split" value="split" aria-pressed="false">Split</button>
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="preview" value="preview" aria-pressed="false">Preview</button>
+      </div>
+    </div>
+    <label class="y2-label" for="post-body">Body</label>
+    <textarea class="y2-textarea" id="post-body" name="body">Hello **important** world</textarea>
+    <div class="y2-markdown-editor-preview y2-article" hidden></div>
+  </div>
+</div>
+```
+
+```js
+const root = document.querySelector('.y2-markdown-editor')
+const handle = createMarkdownEditor(root)
+const group = root.querySelector('[role="group"]')
+createToggleGroup(group)
+const textarea = root.querySelector('textarea')
+const preview = root.querySelector('.y2-markdown-editor-preview')
+// App-owned renderer (demo only): not package code.
+textarea.addEventListener('input', () => {
+  preview.innerHTML = textarea.value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+})
+```
+
+App owns: Markdown rendering, sanitization, mode persistence. The controller edits the textarea and dispatches the native `input` event; it never parses Markdown or writes the preview.
+
+## App-owned boundary (D-52)
+
+- No editor shell, post form, autosave, publish logic, navigation guard or Markdown renderer is shipped. No `localStorage`, `sessionStorage`, cookies or IndexedDB access; no fetch/XHR; no global listeners or timers.
+- Forms use native HTML semantics (`<form>`, `action`, `method`, `name`, `type="submit"`, `required`, `pattern`, native validation). The app may submit natively, with HTMX or with fetch.
+- `markdown-editor` edits the textarea and dispatches the native `input` event; preview rendering and mode persistence are app-owned.
+- `file-upload` performs no upload; the app drives progress and errors.
+- `tag-input` keeps a hidden input in sync; the app owns validation policy.
+- Autosave cadence, retry/backoff and the `beforeunload` handler are app-owned. The package ships no timers and no global listeners.

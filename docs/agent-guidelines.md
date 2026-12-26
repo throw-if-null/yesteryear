@@ -97,3 +97,23 @@ the linked `node_modules` without it). The second PR to merge gets the integrati
   `data-y2-*` written by controllers), scope custom paints in `(forced-colors: none)` with a
   `FALLBACK(forced-colors)` marker when the native control must return, and stop every animation
   under `prefers-reduced-motion` with a visible static cue.
+
+## 8. The review gate — whoever presents a PR as ready
+
+A builder's report is a claim, not evidence. Coral's rules bind the code; nothing binds the
+orchestrator who reviews the report — except this gate. Before presenting any PR as merge-ready:
+
+- **Scope purity first**: the diff touches only its own family plus the shared registration
+  files. Any other family's files in the diff is a stop, whatever the stated reason.
+- **Walk the anti-pattern catalog**: marker classes in a table, a budget or ceiling bumped, a
+  source-text assertion, a mutation whose replacement is a no-op, a cross-family "fix" that makes
+  a check pass, behavioral language on a structural claim.
+- **The guards ran and are named**: `node --test src/index.test.mjs`, arch-check, fallbacks —
+  with results in the report, not implied by silence.
+- **The arithmetic holds**: catalog and controller counts match the combined tree, measure
+  numbers are stated against their tier, and any value-identity claim carries its byte-probe or
+  pixel evidence.
+- **The guarantees section survives scrutiny**: every plain-language line maps to an assertion a
+  test actually makes. *Born from: every anti-pattern above was caught at this gate during the
+  v3 build — the gate's job is that none of them ever reaches a maintainer's merge button.*
+

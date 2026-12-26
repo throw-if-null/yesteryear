@@ -53,6 +53,10 @@ const COMPONENTS = {
     values: ['createDropdownMenu'],
     types: ['DropdownMenuChangeDetail', 'DropdownMenuHandle', 'DropdownMenuOptions', 'DropdownMenuPlacement'],
   },
+  'file-upload': {
+    values: ['createFileUpload'],
+    types: ['FileUploadChangeDetail', 'FileUploadHandle', 'FileUploadOptions'],
+  },
   'password-input': { values: ['createPasswordInput'], types: ['PasswordInputHandle'] },
   'select': { values: ['createSelect'], types: ['SelectChangeDetail', 'SelectHandle', 'SelectOptions', 'SelectPlacement'] },
   'sheet': { values: ['createSheet'], types: ['SheetHandle', 'SheetOptions'] },

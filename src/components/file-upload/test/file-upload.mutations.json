@@ -1,0 +1,362 @@
+{
+  "tests": {
+    "not-a-file-upload": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: not-a-file-upload"
+    },
+    "missing-input": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: missing-input"
+    },
+    "missing-zone": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: missing-zone"
+    },
+    "not-a-button": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: not-a-button"
+    },
+    "missing-error": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: missing-error"
+    },
+    "invalid-progress": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: invalid-progress"
+    },
+    "invalid-option": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: invalid-option"
+    },
+    "already-enhanced": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: already-enhanced"
+    },
+    "unsupported-realm": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^validation: unsupported-realm"
+    },
+    "pick": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^pick selection"
+    },
+    "drop": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^drop selection"
+    },
+    "drop-prevent": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^drop preventDefault"
+    },
+    "replace": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^replacement"
+    },
+    "removal": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^removal"
+    },
+    "accept-fail": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^accept failure"
+    },
+    "size-fail": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^maxSize failure"
+    },
+    "setProgress": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^setProgress"
+    },
+    "setError": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^setError"
+    },
+    "reset": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^reset clears"
+    },
+    "destroy": {
+      "runner": "node",
+      "file": "src/components/file-upload/test/file-upload.test.mjs",
+      "name": "^destroy idempotent"
+    }
+  },
+  "mutations": [
+    {
+      "id": "fu-root-class",
+      "criterion": "not-a-file-upload",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-markup', 'file-upload/not-a-file-upload', 'needs y2-file-upload.')",
+      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'needs y2-file-upload.')",
+      "test": "not-a-file-upload"
+    },
+    {
+      "id": "fu-missing-input",
+      "criterion": "missing-input",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'needs a file input.')",
+      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-zone', 'needs a file input.')",
+      "test": "missing-input"
+    },
+    {
+      "id": "fu-missing-zone-label",
+      "criterion": "missing-zone",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-markup', 'file-upload/missing-zone', 'needs a label zone.')",
+      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'needs a label zone.')",
+      "test": "missing-zone"
+    },
+    {
+      "id": "fu-not-a-button",
+      "criterion": "not-a-button",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-markup', 'file-upload/not-a-button', 'the remove control must be a <button type=\"button\">.')",
+      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'the remove control must be a <button type=\"button\">.')",
+      "test": "not-a-button"
+    },
+    {
+      "id": "fu-missing-error",
+      "criterion": "missing-error",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-markup', 'file-upload/missing-error', 'needs an alert region.')",
+      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'needs an alert region.')",
+      "test": "missing-error"
+    },
+    {
+      "id": "fu-invalid-progress",
+      "criterion": "invalid-progress",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-markup', 'file-upload/invalid-progress', 'the progress part must be a <progress>.')",
+      "replace": "throw new YesteryearError('invalid-markup', 'file-upload/missing-input', 'the progress part must be a <progress>.')",
+      "test": "invalid-progress"
+    },
+    {
+      "id": "fu-invalid-option-object",
+      "criterion": "invalid-option",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-argument', 'file-upload/invalid-option', 'options must be an object.')",
+      "replace": "throw new YesteryearError('invalid-argument', 'file-upload/not-a-number', 'options must be an object.')",
+      "test": "invalid-option"
+    },
+    {
+      "id": "fu-invalid-option-accept",
+      "criterion": "invalid-option",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-argument', 'file-upload/invalid-option', 'accept must be a string.')",
+      "replace": "throw new YesteryearError('invalid-argument', 'file-upload/not-a-number', 'accept must be a string.')",
+      "test": "invalid-option"
+    },
+    {
+      "id": "fu-invalid-option-maxsize",
+      "criterion": "invalid-option",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "throw new YesteryearError('invalid-argument', 'file-upload/invalid-option', 'maxSize must be a positive number.')",
+      "replace": "throw new YesteryearError('invalid-argument', 'file-upload/not-a-number', 'maxSize must be a positive number.')",
+      "test": "invalid-option"
+    },
+    {
+      "id": "fu-already-enhanced",
+      "criterion": "already-enhanced",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "const lifecycle = createControllerLifecycle(root, 'file-upload', cleanup)",
+      "replace": "const lifecycle = createControllerLifecycle(root, 'file-upload-x', cleanup)",
+      "test": "already-enhanced"
+    },
+    {
+      "id": "fu-unsupported-realm",
+      "criterion": "unsupported-realm",
+      "file": "src/components/file-upload/file-upload.ts",
+      "test": "unsupported-realm",
+      "edits": [
+        {
+          "find": "import { controllerRealm } from '../../realm/realm.js'\n",
+          "replace": ""
+        },
+        {
+          "find": "  controllerRealm(root)\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "fu-accept-match",
+      "criterion": "accept-fail",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "if (!typeOk || !sizeOk) {",
+      "replace": "if (!sizeOk) {",
+      "test": "accept-fail"
+    },
+    {
+      "id": "fu-size-check",
+      "criterion": "size-fail",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "if (!typeOk || !sizeOk) {",
+      "replace": "if (!typeOk || (sizeOk && false)) {",
+      "test": "size-fail"
+    },
+    {
+      "id": "fu-error-text",
+      "criterion": "accept-fail",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "      errorRegion.textContent = reason\n      errorRegion.hidden = false",
+      "replace": "      errorRegion.textContent = reason\n      errorRegion.hidden = true",
+      "test": "accept-fail"
+    },
+    {
+      "id": "fu-aria-invalid",
+      "criterion": "accept-fail",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "input.setAttribute('aria-invalid', 'true')",
+      "replace": "",
+      "test": "accept-fail"
+    },
+    {
+      "id": "fu-focus-input",
+      "criterion": "accept-fail",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "try { input.focus() } catch { /* ignore */ }",
+      "replace": "",
+      "test": "accept-fail"
+    },
+    {
+      "id": "fu-dispatch-change",
+      "criterion": "pick",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "dispatchChange(file)",
+      "replace": "",
+      "test": "pick"
+    },
+    {
+      "id": "fu-dispatch-null",
+      "criterion": "removal",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "dispatchChange(null)",
+      "replace": "",
+      "test": "removal"
+    },
+    {
+      "id": "fu-revoke-on-replace",
+      "criterion": "replace",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "    if (objectUrl) {\n      URL.revokeObjectURL(objectUrl)\n      objectUrl = null\n    }\n    if (file.type.startsWith('image/')) {",
+      "replace": "    if (objectUrl) {\n      // no revoke\n    }\n    if (file.type.startsWith('image/')) {",
+      "test": "replace"
+    },
+    {
+      "id": "fu-create-url",
+      "criterion": "pick",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "        preview.src = objectUrl\n        preview.hidden = false",
+      "replace": "        preview.src = objectUrl\n        preview.hidden = true",
+      "test": "pick"
+    },
+    {
+      "id": "fu-remove-hidden",
+      "criterion": "removal",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "if (removeBtn) removeBtn.hidden = true",
+      "replace": "",
+      "test": "removal"
+    },
+    {
+      "id": "fu-preview-hidden",
+      "criterion": "removal",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "    if (preview) {\n      preview.hidden = true\n      try { preview.removeAttribute('src') } catch { /* ignore */ }\n      preview.src = ''\n    }",
+      "replace": "    if (preview) {\n      // no hide\n    }",
+      "test": "removal"
+    },
+    {
+      "id": "fu-dragover-set",
+      "criterion": "drop",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "dragCounter += 1\n    root.setAttribute('data-y2-dragover', '')",
+      "replace": "dragCounter += 1",
+      "test": "drop"
+    },
+    {
+      "id": "fu-dragover-remove-drop",
+      "criterion": "drop",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "dragCounter = 0\n    root.removeAttribute('data-y2-dragover')",
+      "replace": "dragCounter = 0",
+      "test": "drop"
+    },
+    {
+      "id": "fu-drop-preventdefault",
+      "criterion": "drop-prevent",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "event.preventDefault()\n    dragCounter = 0",
+      "replace": "",
+      "test": "drop-prevent"
+    },
+    {
+      "id": "fu-setprogress-number-check",
+      "criterion": "setProgress",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "if (typeof percent !== 'number') {",
+      "replace": "if (false) {",
+      "test": "setProgress"
+    },
+    {
+      "id": "fu-setprogress-visibility",
+      "criterion": "setProgress",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "progressEl.hidden = !(clamped > 0 && clamped < 100)",
+      "replace": "progressEl.hidden = false",
+      "test": "setProgress"
+    },
+    {
+      "id": "fu-seterror-string-check",
+      "criterion": "setError",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "if (typeof message !== 'string') {",
+      "replace": "if (false) {",
+      "test": "setError"
+    },
+    {
+      "id": "fu-reset-clear",
+      "criterion": "reset",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "lifecycle.assertLive()\n      clearDom()",
+      "replace": "lifecycle.assertLive()",
+      "test": "reset"
+    },
+    {
+      "id": "fu-destroy-cleanup",
+      "criterion": "destroy",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "destroy: lifecycle.destroy,",
+      "replace": "destroy: () => {},",
+      "test": "destroy"
+    },
+    {
+      "id": "fu-input-files-reset",
+      "criterion": "reset",
+      "file": "src/components/file-upload/file-upload.ts",
+      "find": "const dt = new DataTransfer()\n      input.files = dt.files",
+      "replace": "",
+      "test": "reset"
+    }
+  ]
+}

@@ -1,5 +1,43 @@
 # @throw-if-null/ui
 
+## 3.1.0
+
+### Minor Changes
+
+- f0d6638: Add the CSS-only `y2-alert` family: info/success/warning/danger banners with an optional icon slot, title, description and actions, plus live-region guidance and its `./components/alert/style.css` export.
+- cace742: Add the CSS-only `y2-article` article typography family per D-48, its `./components/article/style.css` export, and the composition exclusion for `y2-code-block`/`y2-figure`/`y2-callout`.
+- 5b87ef2: Add the CSS-only `y2-avatar` family: image and initials avatars with `sm`/`md`/`lg` sizes, the accessible-naming rules, and its `./components/avatar/style.css` export.
+- 8aa7118: Add the CSS-only `y2-checkbox` family: a styled native checkbox with checked/indeterminate rim and dash, disabled, invalid and focus states, the forced-colors native fallback, and its `./components/checkbox/style.css` export.
+- 4bb4bb0: Add the `code-block` family per D-49: the styled code block with build-time highlight tokens, line
+  numbers, highlighted lines, wrap toggle and copy controller with status feedback; the new
+  `createCodeBlock` export and the `./components/code-block` JS subpath; the
+  `./components/code-block/style.css` export.
+- e044cb4: Add the CSS-only `y2-cover-image` family: hero and thumbnail cover crops with `--y2-cover-image-focal-point` and `--y2-cover-image-ratio`, optional caption and credit, plus its `./components/cover-image/style.css` export.
+- c9dfb4a: Add the CSS-only `y2-figure` family: responsive `<picture>`/`<img>`, caption and credit, the `--y2-figure-focal-point` focal point and the `frame` variant, plus its `./components/figure/style.css` export.
+- 842fc04: Add the CSS-only `y2-field` family: label/hint/error layout with ARIA wiring, the required marker, the invalid accent and the fieldset/legend group recipe; its `./components/form-field/style.css` export; and new danger-contrast coverage in the palette story.
+- e355778: Add the semantic syntax-highlight tokens `--y2-color-code-keyword`, `--y2-color-code-string`,
+  `--y2-color-code-number`, `--y2-color-code-comment`, `--y2-color-code-function`,
+  `--y2-color-code-type` and `--y2-color-code-punctuation`. They derive from the eight palette roles
+  in every built-in and custom palette and meet WCAG AA text contrast on the code surface (D-49,
+  D-53).
+- 850a7a7: Add the built-in icon set (D-51): the CSS-only `y2-icon` family and its `./components/icon/style.css`
+  export, plus 29 originally-authored inline SVG icons documented as copyable markup on the Icon page.
+  ---
+- 234359c: Add the password-input family: a password field with a show/hide toggle controller.
+- 01174da: The CSS-only `y2-progress` family: a styled native progress bar with a determinate fill, an animated indeterminate stripe with a reduced-motion static fallback, a forced-colors native fallback, and its `./components/progress/style.css` export.
+- d8dee24: Add the CSS-only `y2-radio-group` family: styled native radios grouped by `<fieldset>`/`<legend>`, with vertical/horizontal orientation, checked/disabled/invalid/focus states, the forced-colors native fallback, and its `./components/radio-group/style.css` export.
+- eb25f15: The package now publishes selective CSS exports beside the complete `./styles.css`: a shared
+  `./styles/foundations.css` with the tokens, palettes and font faces, a shared
+  `./styles/window-chrome.css`, and `./components/<family>/style.css` for every component family
+  (D-50). Each selective file is standalone, minified and wrapped in the cascade layer `y2`, and
+  foundations references the packaged fonts relatively as `../fonts/<file>` so the files work from
+  any non-root mount. Load foundations first, window chrome when the markup uses the shared chrome
+  classes, then only the families the page uses. The complete stylesheet remains the one-import
+  path; its gzip budget is raised to 16 KB, with 3 KB for foundations, 1.5 KB for window chrome and
+  2 KB per family stylesheet.
+- a8cce07: Add the CSS-only `y2-spinner` family: a currentColor half-ring arc spinner sized by `--y2-icon-size`, with a `prefers-reduced-motion` static fallback, accessible-naming rules, and a `./components/spinner/style.css` export.
+- 723045c: Add the tag input family (UI-119).
+
 ## 3.0.0
 
 ### Major Changes

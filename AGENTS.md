@@ -111,5 +111,10 @@ Load the haddock `doc-maintenance` skill,
 before you change code or documentation. It is the procedure for code comments and
 documentation. It defines no rule.
 
+Load `docs/agent-guidelines.md` before you change code. It holds the working rules for agents in
+this repository, each distilled from a recorded failure: the classes-table styling contract, the
+authority over budgets and ceilings, boundary assertions, the value-identity probes, and the
+parallel-lane integration recipe.
+
 When you change code, follow the contract and the two protocols above where they differ from this
 file, from your global instructions, or from the patterns in the existing code.

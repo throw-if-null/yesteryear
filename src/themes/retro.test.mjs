@@ -19,34 +19,34 @@ const ROLES = ['bg', 'surface', 'border', 'muted', 'text', 'primary', 'accent', 
 
 const PALETTE_ROLES = {
   pastel: {
-    bg: 'rgb(253, 246, 227)',
-    surface: 'rgb(255, 255, 255)',
-    border: 'rgb(42, 157, 143)',
-    muted: 'rgb(138, 127, 114)',
-    text: 'rgb(43, 33, 24)',
-    primary: 'rgb(230, 57, 128)',
-    accent: 'rgb(244, 162, 89)',
-    danger: 'rgb(193, 68, 46)',
+    bg: 'oklch(0.973528 0.026053 90.0953)',
+    surface: 'oklch(1.000000 0.000000 89.8756)',
+    border: 'oklch(0.630415 0.101306 183.0314)',
+    muted: 'oklch(0.602553 0.023449 71.9743)',
+    text: 'oklch(0.256656 0.022256 63.5675)',
+    primary: 'oklch(0.625314 0.213852 1.0163)',
+    accent: 'oklch(0.779558 0.131888 60.5797)',
+    danger: 'oklch(0.557781 0.164437 32.2757)',
   },
   zine: {
-    bg: 'rgb(247, 246, 243)',
-    surface: 'rgb(255, 255, 255)',
-    border: 'rgb(87, 143, 148)',
-    muted: 'rgb(110, 97, 83)',
-    text: 'rgb(38, 28, 23)',
-    primary: 'rgb(132, 31, 48)',
-    accent: 'rgb(113, 90, 20)',
-    danger: 'rgb(140, 51, 33)',
+    bg: 'oklch(0.973077 0.004119 91.4462)',
+    surface: 'oklch(1.000000 0.000000 89.8756)',
+    border: 'oklch(0.613298 0.059456 203.0070)',
+    muted: 'oklch(0.500910 0.027252 69.2179)',
+    text: 'oklch(0.236897 0.018412 47.9240)',
+    primary: 'oklch(0.410622 0.135197 16.3204)',
+    accent: 'oklch(0.478068 0.089115 89.3843)',
+    danger: 'oklch(0.445858 0.125227 33.2637)',
   },
   vaporwave: {
-    bg: 'rgb(14, 15, 27)',
-    surface: 'rgb(26, 29, 46)',
-    border: 'rgb(80, 170, 162)',
-    muted: 'rgb(167, 162, 195)',
-    text: 'rgb(244, 238, 246)',
-    primary: 'rgb(234, 134, 200)',
-    accent: 'rgb(154, 244, 236)',
-    danger: 'rgb(229, 108, 128)',
+    bg: 'oklch(0.173880 0.024895 279.8033)',
+    surface: 'oklch(0.236290 0.033039 275.8945)',
+    border: 'oklch(0.680802 0.087041 187.5779)',
+    muted: 'oklch(0.727458 0.047607 292.1206)',
+    text: 'oklch(0.956050 0.012357 317.7420)',
+    primary: 'oklch(0.747523 0.145373 341.2222)',
+    accent: 'oklch(0.908353 0.087273 188.5678)',
+    danger: 'oklch(0.680447 0.150931 11.6712)',
   },
 }
 
@@ -246,6 +246,29 @@ const onPrimaryOf = (page, selector = 'html') => page.evaluate(selector => {
   return result
 }, selector)
 
+// Probe-normalize an authored color spelling to the browser's computed serialization, so oklch-authored
+// roles can be compared computed-against-computed without trailing-zero normalization mismatches.
+const probeColor = (page, value) => page.evaluate(value => {
+  const probe = document.createElement('span')
+  document.body.append(probe)
+  probe.style.color = value
+  const resolved = getComputedStyle(probe).color
+  probe.remove()
+  return resolved
+}, value)
+
+const expectedRolesOf = (page, authored) => page.evaluate(authored => {
+  const probe = document.createElement('span')
+  document.body.append(probe)
+  const read = value => {
+    probe.style.color = value
+    return getComputedStyle(probe).color
+  }
+  const out = Object.fromEntries(Object.entries(authored).map(([key, value]) => [key, read(value)]))
+  probe.remove()
+  return out
+}, authored)
+
 for (const engine of ENGINES) {
   describe(engine, () => {
     let browser
@@ -278,21 +301,21 @@ for (const engine of ENGINES) {
 
     test('palettes-remain: each data-palette value applies exactly as the retro theme documents', async () => {
       const titlebars = {
-        pastel: 'rgb(230, 57, 128)',
-        zine: 'rgb(132, 31, 48)',
-        vaporwave: 'rgb(234, 134, 200)',
+        pastel: 'oklch(0.625314 0.213852 1.0163)',
+        zine: 'oklch(0.410622 0.135197 16.3204)',
+        vaporwave: 'oklch(0.747523 0.145373 341.2222)',
       }
       for (const [palette, titlebar] of Object.entries(titlebars)) {
         const page = await openPage(browser, ` data-palette="${palette}"`)
-        assert.equal((await tokensOf(page)).titlebar, titlebar, `${palette} titlebar`)
-        assert.deepEqual(await rolesOf(page), PALETTE_ROLES[palette], `${palette} roles`)
+        assert.equal((await tokensOf(page)).titlebar, await probeColor(page, titlebar), `${palette} titlebar`)
+        assert.deepEqual(await rolesOf(page), await expectedRolesOf(page, PALETTE_ROLES[palette]), `${palette} roles`)
         await page.context().close()
       }
     })
 
     test('palette-default: the root roles are the 80s pastel palette', async () => {
       const page = await openPage(browser, '')
-      assert.deepEqual(await rolesOf(page), PALETTE_ROLES.pastel)
+      assert.deepEqual(await rolesOf(page), await expectedRolesOf(page, PALETTE_ROLES.pastel))
       await page.context().close()
     })
 
@@ -302,7 +325,7 @@ for (const engine of ENGINES) {
         assert.equal(actual, expected, `${token} differs from its recipe on the root`)
       }
       const rootOnPrimary = await onPrimaryOf(root)
-      assert.equal(rootOnPrimary.onPrimary, 'rgb(0, 0, 0)', 'the default pastel root on-primary is black')
+      assert.equal(rootOnPrimary.onPrimary, await probeColor(root, 'oklch(0.000000 0.000000 0.0000)'), 'the default pastel root on-primary is black')
       await root.context().close()
 
       for (const palette of native.retroPalettes) {
@@ -311,7 +334,7 @@ for (const engine of ENGINES) {
           assert.equal(actual, expected, `${token} differs from its recipe in ${palette}`)
         }
         const onPrimary = await onPrimaryOf(page)
-        const expected = palette === 'pastel' ? 'rgb(0, 0, 0)' : onPrimary.bg
+        const expected = palette === 'pastel' ? await probeColor(page, 'oklch(0.000000 0.000000 0.0000)') : onPrimary.bg
         assert.equal(onPrimary.onPrimary, expected, `${palette} on-primary`)
         await page.context().close()
       }
@@ -324,7 +347,7 @@ for (const engine of ENGINES) {
         scope.dataset.palette = 'vaporwave'
         document.body.append(scope)
       })
-      assert.deepEqual(await rolesOf(nested, '#nested'), PALETTE_ROLES.vaporwave)
+      assert.deepEqual(await rolesOf(nested, '#nested'), await expectedRolesOf(nested, PALETTE_ROLES.vaporwave))
       for (const [token, { actual, expected }] of Object.entries(await derivedOf(nested, '#nested'))) {
         assert.equal(actual, expected, `${token} differs from its recipe in a nested vaporwave scope`)
       }

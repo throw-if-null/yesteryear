@@ -13,6 +13,8 @@ export { createDockedPanel } from './components/docked-panel/docked-panel.js'
 export type { DockedPanelCloseRequestDetail, DockedPanelHandle, DockedPanelOptions } from './components/docked-panel/docked-panel.js'
 export { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
 export type { DropdownMenuChangeDetail, DropdownMenuHandle, DropdownMenuOptions, DropdownMenuPlacement } from './components/dropdown-menu/dropdown-menu.js'
+export { createFileUpload } from './components/file-upload/file-upload.js'
+export type { FileUploadChangeDetail, FileUploadHandle, FileUploadOptions } from './components/file-upload/file-upload.js'
 
 export { createMarkdownEditor } from './components/markdown-editor/markdown-editor.js'
 export type { MarkdownEditorHandle, MarkdownEditorOptions } from './components/markdown-editor/markdown-editor.js'

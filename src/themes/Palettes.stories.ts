@@ -58,6 +58,43 @@ const meta = {
 export default meta
 type Story = StoryObj
 
+// Inverse of the sRGB -> OKLab -> OKLCH conversion used to author the palette roles (D-55):
+// OKLCH -> OKLab -> linear sRGB -> sRGB, so an oklch(...) computed value resolves to RGB bytes
+// without relying on canvas color parsing.
+function oklchToSrgb(L: number, C: number, H: number): number[] {
+  const hr = (H * Math.PI) / 180
+  const a = C * Math.cos(hr)
+  const b = C * Math.sin(hr)
+  const lp = L + 0.3963377774 * a + 0.2158037573 * b
+  const mp = L - 0.1055613458 * a - 0.0638541728 * b
+  const sp = L - 0.0894841775 * a - 1.291485548 * b
+  const l = lp ** 3
+  const m = mp ** 3
+  const s = sp ** 3
+  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
+  const mg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
+  const bl = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  const toSrgb = (x: number) => {
+    const v = x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055
+    return Math.round(Math.min(1, Math.max(0, v)) * 255)
+  }
+  return [toSrgb(lr), toSrgb(mg), toSrgb(bl)]
+}
+
+function parseColorToRgb(value: string): number[] | null {
+  const v = value.trim()
+  const oklch = v.match(/^oklch\(\s*([^\s)]+)\s+([^\s)]+)\s+([^\s)]+)(?:\s*\/\s*[^)]+)?\s*\)$/i)
+  if (oklch) {
+    const L = oklch[1].endsWith('%') ? parseFloat(oklch[1]) / 100 : parseFloat(oklch[1])
+    const C = oklch[2].endsWith('%') ? parseFloat(oklch[2]) / 100 : parseFloat(oklch[2])
+    const H = parseFloat(oklch[3])
+    return oklchToSrgb(L, C, H)
+  }
+  const rgb = v.match(/^rgba?\(\s*(\d+)\s*,?\s*(\d+)\s*,?\s*(\d+)/i)
+  if (rgb) return [parseInt(rgb[1], 10), parseInt(rgb[2], 10), parseInt(rgb[3], 10)]
+  return null
+}
+
 // Resolves a color token to rgb through a probe element and a canvas pixel, so any CSS color
 // syntax works: color-mix(in oklab, ...) computes to oklab() in Chromium and Firefox.
 function resolve(scope: HTMLElement, token: string): number[] {
@@ -66,6 +103,8 @@ function resolve(scope: HTMLElement, token: string): number[] {
   scope.append(probe)
   const computed = getComputedStyle(probe).color
   probe.remove()
+  const parsed = parseColorToRgb(computed)
+  if (parsed) return parsed
   const canvas = document.createElement('canvas')
   canvas.width = 1
   canvas.height = 1
@@ -185,6 +224,8 @@ function probeValue(scope: HTMLElement, value: string): number[] {
   scope.append(probe)
   const computed = getComputedStyle(probe).color
   probe.remove()
+  const parsed = parseColorToRgb(computed)
+  if (parsed) return parsed
   const canvas = document.createElement('canvas')
   canvas.width = 1
   canvas.height = 1

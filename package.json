@@ -36,6 +36,10 @@
       "types": "./dist/components/dropdown-menu/dropdown-menu.d.ts",
       "import": "./dist/components/dropdown-menu/dropdown-menu.js"
     },
+    "./components/markdown-editor": {
+      "types": "./dist/components/markdown-editor/markdown-editor.d.ts",
+      "import": "./dist/components/markdown-editor/markdown-editor.js"
+    },
     "./components/password-input": {
       "types": "./dist/components/password-input/password-input.d.ts",
       "import": "./dist/components/password-input/password-input.js"
@@ -95,6 +99,7 @@
     "./components/form-field/style.css": "./dist/components/form-field/style.css",
     "./components/icon/style.css": "./dist/components/icon/style.css",
     "./components/input/style.css": "./dist/components/input/style.css",
+    "./components/markdown-editor/style.css": "./dist/components/markdown-editor/style.css",
     "./components/label/style.css": "./dist/components/label/style.css",
     "./components/overline/style.css": "./dist/components/overline/style.css",
     "./components/password-input/style.css": "./dist/components/password-input/style.css",

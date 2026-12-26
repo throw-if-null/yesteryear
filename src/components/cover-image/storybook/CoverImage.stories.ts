@@ -27,9 +27,9 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
   }
 }
 
-const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
-const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
-const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#ccc"/></svg>')
+const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L30%2026%20L53%2047%20L70%2031%20L100%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L96%2026%20L168%2047%20L224%2031%20L320%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#e5e7e9"/><circle cx="79" cy="17" r="6" fill="#9aa0a6"/><path d="M0 60 L30 26 L53 47 L70 31 L100 60 Z" fill="#9aa0a6"/></svg>')
 
 const meta = {
   title: 'Components/CoverImage',
@@ -41,10 +41,10 @@ type Story = StoryObj
 export const Hero: Story = {
   render: () => `
     <figure class="y2-cover-image">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
     </figure>
     <figure class="y2-cover-image" data-y2-variant="hero">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
     </figure>`,
   play: async ({ canvasElement, step }) => {
     const figures = Array.from(canvasElement.querySelectorAll('.y2-cover-image')) as HTMLElement[]
@@ -92,7 +92,7 @@ export const Hero: Story = {
 export const HeroWithCaptionAndCredit: Story = {
   render: () => `
     <figure class="y2-cover-image">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       <figcaption class="y2-cover-image-caption">
         Optional caption
         <span class="y2-cover-image-credit">Photo: roach</span>
@@ -121,7 +121,7 @@ export const Thumbnail: Story = {
   render: () => `
     <div style="width: 320px" id="wrap">
       <figure class="y2-cover-image" data-y2-variant="thumbnail">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
     </div>`,
   play: async ({ canvasElement, step }) => {
@@ -142,7 +142,7 @@ export const PictureAndSrcset: Story = {
     <figure class="y2-cover-image">
       <picture>
         <source srcset="${SVG_B64} 1x, ${SVG_B64} 2x" sizes="100vw">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </picture>
     </figure>`,
   play: async ({ canvasElement, step }) => {
@@ -171,13 +171,13 @@ export const FocalPoint: Story = {
   render: () => `
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
       <figure class="y2-cover-image" style="aspect-ratio: 1; --y2-cover-image-focal-point: 25% 75%">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
       <figure class="y2-cover-image" style="aspect-ratio: 1; --y2-cover-image-focal-point: 75% 25%">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
       <figure class="y2-cover-image" style="aspect-ratio: 1">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
     </div>`,
   play: async ({ canvasElement, step }) => {
@@ -198,10 +198,10 @@ export const FocalPoint: Story = {
 export const CustomRatio: Story = {
   render: () => `
     <figure class="y2-cover-image" style="--y2-cover-image-ratio: 3 / 1">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
     </figure>
     <figure class="y2-cover-image" data-y2-variant="thumbnail" style="--y2-cover-image-ratio: 9 / 16">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
     </figure>`,
   play: async ({ canvasElement, step }) => {
     const figures = Array.from(canvasElement.querySelectorAll('.y2-cover-image')) as HTMLElement[]
@@ -216,15 +216,17 @@ export const CustomRatio: Story = {
 
 export const NarrowAndWide: Story = {
   render: () => `
-    <div style="width: 320px" id="narrow">
-      <figure class="y2-cover-image">
-        <img src="${WIDE}" alt="A wide grey rectangle">
-      </figure>
-    </div>
-    <div style="width: 960px" id="wide">
-      <figure class="y2-cover-image">
-        <img src="${WIDE}" alt="A wide grey rectangle">
-      </figure>
+    <div style="display: grid; gap: 16px">
+      <div style="width: 320px" id="narrow">
+        <figure class="y2-cover-image">
+          <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
+        </figure>
+      </div>
+      <div style="width: 960px" id="wide">
+        <figure class="y2-cover-image">
+          <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
+        </figure>
+      </div>
     </div>`,
   play: async ({ canvasElement, step }) => {
     const narrow = canvasElement.querySelector('#narrow') as HTMLElement
@@ -251,7 +253,7 @@ export const NarrowAndWide: Story = {
 export const EachPalette: Story = {
   render: () => `
     <figure class="y2-cover-image">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       <figcaption class="y2-cover-image-caption">
         Optional caption
         <span class="y2-cover-image-credit">Photo: roach</span>

@@ -104,6 +104,7 @@ export const TIERS = {
   'dialog': 'simple',
   'docked-panel': 'simple',
   'dropdown-menu': 'composite',
+  'file-upload': 'composite',
   'select': 'composite',
   'sheet': 'simple',
   'slider': 'simple',

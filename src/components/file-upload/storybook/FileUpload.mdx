@@ -1,0 +1,123 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as FileUploadStories from './FileUpload.stories'
+
+<Meta of={FileUploadStories} />
+
+# FileUpload
+
+An image upload control with pick/drop, preview, alt and caption fields, progress and error states. The app performs the upload and drives progress/errors.
+
+## Markup
+
+```html
+<div class="y2-file-upload">
+  <label class="y2-file-upload-zone" for="cover-file">
+    <input type="file" class="y2-file-upload-input" id="cover-file" name="cover" accept="image/*">
+    <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 15.5V5M8 8.5L12 4.5 16 8.5M4.5 16V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V16"></path></svg>
+<span>Drop an image here, or click to browse</span>
+  </label>
+  <img class="y2-file-upload-preview" alt="" hidden>
+  <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+  <label class="y2-label" for="cover-alt">Alt text</label>
+  <input class="y2-input" id="cover-alt" name="cover-alt" required>
+  <label class="y2-label" for="cover-caption">Caption</label>
+  <input class="y2-input" id="cover-caption" name="cover-caption">
+  <progress class="y2-progress" hidden aria-label="Upload progress"></progress>
+  <p class="y2-file-upload-error" role="alert" hidden></p>
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>y2-file-upload</code></td><td>wrapper</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-file-upload-zone</code></td><td><code>&lt;label&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-file-upload-input</code></td><td>file <code>&lt;input&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-file-upload-preview</code></td><td><code>&lt;img&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-file-upload-remove</code></td><td><code>&lt;button&gt;</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-file-upload-error</code></td><td><code>&lt;p&gt;</code>/<code>&lt;span&gt;</code> <code>role="alert"</code></td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>data-y2-dragover</code></td><td>wrapper</td><td>present while dragging</td><td></td><td>controller</td></tr>
+    <tr><td><code>aria-invalid</code></td><td>file input</td><td><code>true</code> on validation failure</td><td></td><td>controller</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The zone is a `<label>` wrapping the native file input, so clicking the zone opens the picker and Tab/Enter/Space reach the input; the input is visually hidden but focusable (never `display: none`). Drop is an enhancement, never the only way in.
+
+<table>
+  <thead>
+    <tr><th>Key</th><th>Handler</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Tab</td><td>browser</td><td>Moves focus to the file input (and the alt/caption fields).</td></tr>
+    <tr><td>Enter / Space</td><td>browser</td><td>Opens the file picker.</td></tr>
+    <tr><td>Drag and drop</td><td>controller</td><td>Selects the dropped file.</td></tr>
+  </tbody>
+</table>
+
+On validation failure the reason is written to the `role="alert"` region, `aria-invalid="true"` is set on the input and focus moves to the input.
+
+## Forms
+
+The file, alt text and caption submit as native fields: the file under the input's `name`, alt and caption under their own `name`s. A no-JS page still submits a working form.
+
+Alt text is required for content images: an uploaded content image is never decorative, so the consumer marks the alt field `required` and provides guidance. Empty alt is not applicable to an uploaded image.
+
+## Without JavaScript
+
+The native file input works for form submission and the alt/caption fields remain usable. Drop, preview, progress and error feedback require JavaScript.
+
+## Controller
+
+Import: `import { createFileUpload } from '@throw-if-null/yesteryear'`, or from the `./components/file-upload` subpath.
+
+`createFileUpload(root, options)`:
+
+- `options.accept` (string, default: the input's `accept`, or `image/*`): accepted MIME types or extensions, comma-separated.
+- `options.maxSize` (positive number, bytes): maximum file size.
+
+Handle:
+
+- `file`: the currently selected `File`, or `null`.
+- `setProgress(percent)`: clamps 0–100 onto the root's `<progress>` element (optional), shows it while `0 < percent < 100`, hides it at 0 and 100. Raises `file-upload/not-a-number` for a non-number. Dispatches no event.
+- `setError(message)`: writes the message into the error region and unhides it. Raises `file-upload/not-a-string` for a non-string. Dispatches no event.
+- `reset()`: revokes the object URL, clears the preview, the input's files, the error and the progress; leaves the alt/caption text untouched. Dispatches no event.
+- `destroy()`: `reset()`'s cleanup plus listeners and the mark. Idempotent. Afterwards every member raises `file-upload/destroyed`.
+
+Event: `y2:file-upload-change` dispatched on the root after a user-initiated selection or removal, `bubbles: true`, `cancelable: false`, `composed: false`, `detail: { file: File | null }`. Programmatic setters dispatch nothing. One path serves pick, drop and programmatic selection.
+
+Object-URL lifecycle: one URL is created per selected image and revoked on replacement, removal, `reset()` and `destroy()`. The app performs the upload and drives `setProgress`/`setError`; the package never fetches, XHRs or stores anything. `accept` matching uses extension (`.png`) or MIME prefix (`image/*`, `image/png`) rules.
+
+Error codes:
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Cause</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>file-upload/not-a-file-upload</code></td><td>invalid-markup</td><td>root lacks <code>y2-file-upload</code>.</td></tr>
+    <tr><td><code>yesteryear/unsupported-realm</code></td><td>invalid-markup</td><td>unsupported realm.</td></tr>
+    <tr><td><code>file-upload/missing-input</code></td><td>invalid-markup</td><td>missing <code>.y2-file-upload-input</code> file input.</td></tr>
+    <tr><td><code>file-upload/missing-zone</code></td><td>invalid-markup</td><td>missing or unbound zone label.</td></tr>
+    <tr><td><code>file-upload/not-a-button</code></td><td>invalid-markup</td><td>remove control is not a <code>&lt;button type="button"&gt;</code>.</td></tr>
+    <tr><td><code>file-upload/missing-error</code></td><td>invalid-markup</td><td>missing <code>role="alert"</code> region.</td></tr>
+    <tr><td><code>file-upload/invalid-option</code></td><td>invalid-argument</td><td>bad options, <code>accept</code> or <code>maxSize</code>.</td></tr>
+    <tr><td><code>file-upload/already-enhanced</code></td><td>invalid-state</td><td>already enhanced.</td></tr>
+    <tr><td><code>file-upload/not-a-number</code></td><td>invalid-argument</td><td><code>setProgress()</code> got a non-number.</td></tr>
+    <tr><td><code>file-upload/not-a-string</code></td><td>invalid-argument</td><td><code>setError()</code> got a non-string.</td></tr>
+    <tr><td><code>file-upload/destroyed</code></td><td>invalid-state</td><td>use after destroy.</td></tr>
+  </tbody>
+</table>
+
+## Browser caveats
+
+`DataTransfer` is used for simulated drops in tests; real drops depend on the browser's drag-and-drop support. Object URLs require a secure context in some browsers.
+
+## Migrating from 0.7
+
+New in v3.

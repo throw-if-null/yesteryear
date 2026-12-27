@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as WindowStories from './Window.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={WindowStories} />
 
@@ -96,7 +97,7 @@ button. Without a listener it does nothing when activated.
 
 The frame and the title bar are plain CSS. The entry and exit transitions of the overlay are the
 window chrome's, shared with the dialog families and documented in Dialog's Browser caveats:
-`@starting-style` and `overlay` are at the D-02 floor, and where a browser does not keep the
+`@starting-style` and `overlay` are at the browser floor, {browserFloor}, and where a browser does not keep the
 overlay rendered while it exits, the window closes without the fade.
 
 ## Migrating from 0.7

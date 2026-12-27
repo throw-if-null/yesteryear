@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as AlertStories from './Alert.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={AlertStories} />
 
@@ -80,7 +81,7 @@ Alert works without JavaScript.
 
 ## Browser caveats
 
-None: the alert is plain CSS at the D-02 floor.
+None: the alert is plain CSS at the browser floor, {browserFloor}.
 
 ## Migrating from 0.7
 

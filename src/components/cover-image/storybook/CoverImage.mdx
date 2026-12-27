@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as CoverImageStories from './CoverImage.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={CoverImageStories} />
 
@@ -82,7 +83,7 @@ CoverImage works without JavaScript (CSS-only).
 
 ## Browser caveats
 
-None beyond the D-02 floor: `aspect-ratio`, `object-fit` and `object-position` are at the floor.
+None beyond the browser floor, {browserFloor}: `aspect-ratio`, `object-fit` and `object-position` are at the floor.
 
 ## Migrating from 0.7
 

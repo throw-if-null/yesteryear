@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as AlertDialogStories from './AlertDialog.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={AlertDialogStories} />
 
@@ -7,7 +8,7 @@ import * as AlertDialogStories from './AlertDialog.stories'
 
 The destructive-confirmation dialog of the family: a `<dialog>` with `role="alertdialog"` and the window chrome,
 which the browser shows above the page with `showModal()`. AlertDialog has a controller, `createAlertDialog`, for
-the one thing the browsers at the support floor do not do natively: opening the dialog from its trigger button.
+the one thing the browsers at the browser floor do not do natively: opening the dialog from its trigger button.
 The library closes the dialog and reports the user's choice; the destructive operation itself is the consumer's.
 
 ## Markup
@@ -103,8 +104,7 @@ Escape, the `method="dialog"` form with its `returnValue`, the focus movement an
 controller.
 
 Opening needs either the controller or a browser that supports invoker commands (`commandfor`), which opens the
-dialog from its trigger without a script. The browsers at the support floor ([D-02](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)) do not
-support them.
+dialog from its trigger without a script. The browsers at the browser floor, {browserFloor}, do not support them.
 
 ## Controller
 

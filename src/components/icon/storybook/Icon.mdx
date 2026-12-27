@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as IconStories from './Icon.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={IconStories} />
 
@@ -64,7 +65,7 @@ Icons work without JavaScript (CSS-only).
 
 ## Browser caveats
 
-None beyond the D-02 floor: plain inline SVG. `focusable="false"` is the legacy explicit opt-out
+None beyond the browser floor, {browserFloor}: plain inline SVG. `focusable="false"` is the legacy explicit opt-out
 and is harmless today.
 
 ## Migrating from 0.7

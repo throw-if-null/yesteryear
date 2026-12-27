@@ -1,12 +1,13 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as DialogStories from './Dialog.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={DialogStories} />
 
 # Dialog
 
 A modal window: a `<dialog>` with the window chrome, which the browser shows above the page with `showModal()`.
-Dialog has a controller, `createDialog`, for what the browsers at the support floor do not do natively: opening
+Dialog has a controller, `createDialog`, for what the browsers at the browser floor do not do natively: opening
 the dialog from its trigger button and closing it on a backdrop click.
 
 ## Markup
@@ -118,7 +119,7 @@ Escape, the `method="dialog"` form, the focus movement and the inert page work w
 click does nothing without it.
 
 Opening needs either the controller or a browser that supports invoker commands (`commandfor`), which opens the
-dialog from its trigger without a script. The browsers at the support floor (D-02) do not support them.
+dialog from its trigger without a script. The browsers at the browser floor, {browserFloor}, do not support them.
 
 ## Controller
 

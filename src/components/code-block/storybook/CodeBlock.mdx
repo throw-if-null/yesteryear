@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as CodeBlockStories from './CodeBlock.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={CodeBlockStories} />
 
@@ -139,8 +140,7 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 - The Clipboard API is secure-context-only, so an insecure page gets `Copy failed` rather than a fallback;
   a rejected write also happens when the browser denies clipboard permission. There is no `execCommand`
   fallback.
-- `::before` line numbers use CSS counters and the `content: counter(...) / ""` alt-text form in the D-02
-  floor; the web platform handles the disclosure, and no runtime highlighter or polyfill is required.
+- `::before` line numbers use CSS counters and the `content: counter(...) / ""` alt-text form at the browser floor, {browserFloor}; the web platform handles the disclosure, and no runtime highlighter or polyfill is required.
 - The action buttons are `y2-button`s; a selective CSS consumer also loads `button.css`.
 
 ## Migrating from 0.7

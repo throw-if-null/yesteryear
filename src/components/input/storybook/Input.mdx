@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as InputStories from './Input.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={InputStories} />
 
@@ -75,7 +76,7 @@ Input and InputGroup work without JavaScript.
 
 ## Browser caveats
 
-None: the input is a native form control styled with plain CSS at the D-02 floor.
+None: the input is a native form control styled with plain CSS at the browser floor, {browserFloor}.
 
 ## Migrating from 0.7
 

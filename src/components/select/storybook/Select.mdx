@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as SelectStories from './Select.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={SelectStories} />
 
@@ -115,7 +116,7 @@ createSelect(document.querySelector('.y2-select-trigger'))
   transition renders in place; `destroy()` removes them.
 - When a popup closes while the focus is inside it, the browser's hide-popover algorithm returns
   the focus to the element that had it before the popup opened, which is the trigger. The
-  controller adds no focus return; this is the browser's behavior at the support floor.
+  controller adds no focus return; this is the browser's behavior at the browser floor, {browserFloor}.
 
 ## Accessible name and keyboard
 

@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as FormFieldStories from './FormField.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={FormFieldStories} />
 
@@ -67,7 +68,7 @@ Pure CSS layout; the states are attributes.
 
 ## Browser caveats
 
-`:has()` and the `content: … / ""` alt form are at the D-02 floor.
+`:has()` and the `content: … / ""` alt form are at the browser floor, {browserFloor}.
 
 ## Migrating from 0.7
 

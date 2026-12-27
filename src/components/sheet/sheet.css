@@ -1,3 +1,6 @@
+/* A <dialog> keeps the browser's own padding unless it is reset, which would inset the title bar
+   from the anchored edge and put the close button above it. The sections of the sheet carry their
+   own padding. */
 .y2-sheet {
   position: fixed;
   top: 0;
@@ -6,6 +9,7 @@
   display: flex;
   flex-direction: column;
   width: min(24rem, 100vw);
+  padding: 0;
   border-radius: 0;
   transition:
     translate calc(2 * var(--y2-duration)) ease-out,

@@ -257,7 +257,7 @@
       "id": "limit-close-button-inert",
       "criterion": "error-persists stays until the user activates Close",
       "file": "src/components/toast/toast.ts",
-      "find": "      close.addEventListener('click', () => closeToast(record))",
+      "find": "      lifecycle.listen(close, 'click', () => closeToast(record))",
       "replace": "",
       "test": "limit"
     },

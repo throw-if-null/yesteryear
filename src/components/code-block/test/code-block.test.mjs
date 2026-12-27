@@ -331,26 +331,26 @@ test('copy: status feedback and source correctness', async () => {
   handle.destroy()
 })
 
-test('copy: missing clipboard writes Failed', async () => {
+test('copy: missing clipboard writes Copy failed', async () => {
   const { root, status, copyBtn } = makeFull()
   standInWindow.navigator.clipboard = undefined
   timerQueue.length = 0
   const handle = createCodeBlock(root)
   copyBtn.dispatchEvent(new Event('click'))
   await new Promise(resolve => setTimeout(resolve, 0))
-  assert.equal(status.textContent, 'Failed')
+  assert.equal(status.textContent, 'Copy failed')
   assert.equal(timerQueue.length, 1)
   handle.destroy()
 })
 
-test('copy: rejected write writes Failed', async () => {
+test('copy: rejected write writes Copy failed', async () => {
   const { root, status, copyBtn } = makeFull()
   standInWindow.navigator.clipboard = { writeText: async () => { throw new Error('denied') } }
   timerQueue.length = 0
   const handle = createCodeBlock(root)
   copyBtn.dispatchEvent(new Event('click'))
   await new Promise(resolve => setTimeout(resolve, 0))
-  assert.equal(status.textContent, 'Failed')
+  assert.equal(status.textContent, 'Copy failed')
   handle.destroy()
 })
 

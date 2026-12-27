@@ -77,7 +77,7 @@ values inherit the code text color.
 
 - The copy and wrap buttons are named by their text or by `aria-label` when they hold only an icon.
 - Tab reaches them. Enter and Space make the browser dispatch a click, and the controller handles each click.
-- The status region announces `Copied` or `Failed` politely.
+- The status region announces `Copied` or `Copy failed` politely.
 
 ## Without JavaScript
 
@@ -113,7 +113,7 @@ There are no `y2:` events: the native button click and `aria-pressed` expose the
 feedback is written into the status region. This follows D-24 and D-49.
 
 The attributes the controller writes: `data-y2-wrap` on the root, the `aria-pressed` flip on the wrap button,
-and the status text (`Copied` / `Failed`).
+and the status text (`Copied` / `Copy failed`).
 
 <table>
   <thead>
@@ -136,7 +136,7 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 
 ## Browser caveats
 
-- The Clipboard API is secure-context-only, so an insecure page gets `Failed` rather than a fallback;
+- The Clipboard API is secure-context-only, so an insecure page gets `Copy failed` rather than a fallback;
   a rejected write also happens when the browser denies clipboard permission. There is no `execCommand`
   fallback.
 - `::before` line numbers use CSS counters and the `content: counter(...) / ""` alt-text form in the D-02

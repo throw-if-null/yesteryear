@@ -1,0 +1,124 @@
+{
+  "tests": {
+    "link-tags": {
+      "runner": "story-native",
+      "file": "src/components/tag/storybook/Tag.stories.ts",
+      "name": "Link Tags"
+    },
+    "button-pressed": {
+      "runner": "story-native",
+      "file": "src/components/tag/storybook/Tag.stories.ts",
+      "name": "Button Pressed"
+    },
+    "current": {
+      "runner": "story-native",
+      "file": "src/components/tag/storybook/Tag.stories.ts",
+      "name": "Current"
+    },
+    "wrapping": {
+      "runner": "story-native",
+      "file": "src/components/tag/storybook/Tag.stories.ts",
+      "name": "Wrapping"
+    },
+    "in-post": {
+      "runner": "story-native",
+      "file": "src/components/tag/storybook/Tag.stories.ts",
+      "name": "In Post"
+    },
+    "palettes": {
+      "runner": "story-native",
+      "file": "src/components/tag/storybook/Tag.stories.ts",
+      "name": "Palettes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "link-tags-decoration",
+      "criterion": "tag-link-tags",
+      "file": "src/components/tag/tag.css",
+      "find": "  text-decoration: none;",
+      "replace": "  text-decoration: underline;",
+      "test": "link-tags"
+    },
+    {
+      "id": "link-tags-background",
+      "criterion": "tag-link-tags",
+      "file": "src/components/tag/tag.css",
+      "find": "  background-color: var(--y2-color-surface-raised);",
+      "replace": "  background-color: transparent;",
+      "test": "link-tags"
+    },
+    {
+      "id": "button-pressed-background-off",
+      "criterion": "tag-button-pressed",
+      "file": "src/components/tag/tag.css",
+      "find": "  background-color: var(--y2-color-surface-raised);",
+      "replace": "  background-color: transparent;",
+      "test": "button-pressed"
+    },
+    {
+      "id": "button-pressed-accent-background",
+      "criterion": "tag-button-pressed",
+      "file": "src/components/tag/tag.css",
+      "find": "  background-color: var(--y2-color-accent);",
+      "replace": "  background-color: transparent;",
+      "test": "button-pressed"
+    },
+    {
+      "id": "button-pressed-accent-color",
+      "criterion": "tag-button-pressed",
+      "file": "src/components/tag/tag.css",
+      "find": "  color: var(--y2-color-accent-text);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "button-pressed"
+    },
+    {
+      "id": "current-accent-background",
+      "criterion": "tag-current",
+      "file": "src/components/tag/tag.css",
+      "find": "  background-color: var(--y2-color-accent);",
+      "replace": "  background-color: transparent;",
+      "test": "current"
+    },
+    {
+      "id": "current-accent-color",
+      "criterion": "tag-current",
+      "file": "src/components/tag/tag.css",
+      "find": "  color: var(--y2-color-accent-text);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "current"
+    },
+    {
+      "id": "wrapping-flex",
+      "criterion": "tag-wrapping",
+      "file": "src/components/tag/tag.css",
+      "find": "  flex-wrap: wrap;",
+      "replace": "  flex-wrap: nowrap;",
+      "test": "wrapping"
+    },
+    {
+      "id": "in-post-sm-padding",
+      "criterion": "tag-in-post",
+      "file": "src/components/tag/tag.css",
+      "find": "  padding: 0 var(--y2-space-1);\n  font-size: var(--y2-font-size-xs);",
+      "replace": "  padding: 0 var(--y2-space-1);\n  font-size: var(--y2-font-size-sm);",
+      "test": "in-post"
+    },
+    {
+      "id": "palettes-accent-background",
+      "criterion": "tag-palettes",
+      "file": "src/components/tag/tag.css",
+      "find": "  background-color: var(--y2-color-accent);",
+      "replace": "  background-color: transparent;",
+      "test": "palettes"
+    },
+    {
+      "id": "palettes-accent-color",
+      "criterion": "tag-palettes",
+      "file": "src/components/tag/tag.css",
+      "find": "  color: var(--y2-color-accent-text);",
+      "replace": "  color: var(--y2-color-text);",
+      "test": "palettes"
+    }
+  ]
+}

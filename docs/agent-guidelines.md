@@ -123,3 +123,16 @@ orchestrator who reviews the report — except this gate. Before presenting any 
   test actually makes. *Born from: every anti-pattern above was caught at this gate during the
   v3 build — the gate's job is that none of them ever reaches a maintainer's merge button.*
 
+## 9. The image smoke's story probes are a contract
+
+- `deploy/image.test.mjs` opens specific Slider, Sheet and DockedPanel stories in the built
+  Storybook image and probes each for one piece of content it must render. **A story edit that
+  removes or renames what a probe selects fails the image job**, and nothing local catches it: the
+  local story tests select by role, and an id is not pixels, so the visual compare stays green
+  too. *Born from: the docked-panel story rework that dropped `#inside` from the escape story —
+  compare, stories and natives all passed while the image job failed twice on the same missing
+  id.*
+- When a story of those three families is added or its markup reworked, read the probe list in
+  the same change: a new story gets a row, a renamed selector gets the probe's update. The probes
+  run one story per page, so ids repeated across a family's stories are safe there.
+

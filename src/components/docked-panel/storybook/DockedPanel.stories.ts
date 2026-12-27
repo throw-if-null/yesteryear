@@ -120,7 +120,7 @@ export const Right: Story = {
 
 function renderClosingPanel(mount: Element, withCloseButton: boolean): HTMLElement {
   const root = document.createElement('div')
-  root.innerHTML = layout('left', '<button type="button" class="y2-button">Inside</button>', withCloseButton ? closeButton : '')
+  root.innerHTML = layout('left', '<button type="button" class="y2-button" id="inside">Inside</button>', withCloseButton ? closeButton : '')
   const panel = root.querySelector('section')!
   own(mount, createDockedPanel(panel))
   // The consumer's close, as the MDX documents it: the button is consumer-owned markup with the

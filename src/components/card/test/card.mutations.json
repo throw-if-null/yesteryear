@@ -1,0 +1,134 @@
+{
+  "tests": {
+    "basic": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Basic"
+    },
+    "with-media": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "With Media"
+    },
+    "horizontal": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Horizontal"
+    },
+    "footer-actions": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Footer Actions"
+    },
+    "whole-card-link": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Whole Card Link"
+    },
+    "stretched-link": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Stretched Link"
+    },
+    "long-content": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Long Content"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/card/storybook/Card.stories.ts",
+      "name": "Each Palette"
+    }
+  },
+  "mutations": [
+    {
+      "id": "card-box-shadow",
+      "criterion": "card-basic",
+      "file": "src/components/card/card.css",
+      "find": "  box-shadow: var(--y2-shadow-sm);",
+      "replace": "  box-shadow: none;",
+      "test": "basic"
+    },
+    {
+      "id": "card-title-font",
+      "criterion": "card-basic",
+      "file": "src/components/card/card.css",
+      "find": "  font-family: var(--y2-font-heading);\n  font-size: var(--y2-font-size-md);\n  font-weight: var(--y2-font-weight-bold);",
+      "replace": "  font-family: var(--y2-font-body);\n  font-size: var(--y2-font-size-md);\n  font-weight: var(--y2-font-weight-bold);",
+      "test": "basic"
+    },
+    {
+      "id": "card-media-overflow",
+      "criterion": "card-with-media",
+      "file": "src/components/card/card.css",
+      "find": "  overflow: hidden;\n  flex: 0 0 auto;",
+      "replace": "  overflow: visible;\n  flex: 0 0 auto;",
+      "test": "with-media"
+    },
+    {
+      "id": "card-horizontal-direction",
+      "criterion": "card-horizontal",
+      "file": "src/components/card/card.css",
+      "find": "  flex-direction: row;",
+      "replace": "  flex-direction: column;",
+      "test": "horizontal"
+    },
+    {
+      "id": "card-horizontal-media-width",
+      "criterion": "card-horizontal",
+      "file": "src/components/card/card.css",
+      "find": "  max-inline-size: 40%;",
+      "replace": "  max-inline-size: 100%;",
+      "test": "horizontal"
+    },
+    {
+      "id": "card-footer-display",
+      "criterion": "card-footer-actions",
+      "file": "src/components/card/card.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;",
+      "replace": "  display: block;\n  flex-wrap: wrap;",
+      "test": "footer-actions"
+    },
+    {
+      "id": "card-whole-link-cursor",
+      "criterion": "card-whole-card-link",
+      "file": "src/components/card/card.css",
+      "find": "  color: inherit;\n  cursor: pointer;",
+      "replace": "  color: inherit;\n  cursor: default;",
+      "test": "whole-card-link"
+    },
+    {
+      "id": "card-stretched-link-position",
+      "criterion": "card-stretched-link",
+      "file": "src/components/card/card.css",
+      "find": "  position: absolute;\n  inset: 0;",
+      "replace": "  position: static;\n  inset: 0;",
+      "test": "stretched-link"
+    },
+    {
+      "id": "card-long-content-card-wrap",
+      "criterion": "card-long-content",
+      "file": "src/components/card/card.css",
+      "find": "  position: relative;\n  overflow-wrap: break-word;",
+      "replace": "  position: relative;\n  overflow-wrap: normal;",
+      "test": "long-content"
+    },
+    {
+      "id": "card-palette-surface",
+      "criterion": "card-each-palette",
+      "file": "src/components/card/card.css",
+      "find": "  background-color: var(--y2-color-surface);",
+      "replace": "  background-color: transparent;",
+      "test": "each-palette"
+    },
+    {
+      "id": "card-palette-text",
+      "criterion": "card-each-palette",
+      "file": "src/components/card/card.css",
+      "find": "  background-color: var(--y2-color-surface);\n  color: var(--y2-color-text);",
+      "replace": "  background-color: var(--y2-color-surface);\n  color: var(--y2-color-text-muted);",
+      "test": "each-palette"
+    }
+  ]
+}

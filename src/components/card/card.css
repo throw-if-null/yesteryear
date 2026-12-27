@@ -1,0 +1,120 @@
+/* The card family is CSS-only: a retro surface container with optional media, body, header,
+   title and footer slots. Card has no controller and works without JavaScript. Whole-card
+   interactivity uses a semantic <a> or <button> as the card root (or a stretched link inside
+   a card marked data-y2-interactive); no JavaScript is required. */
+.y2-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--y2-space-3);
+  padding: var(--y2-space-4);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius);
+  background-color: var(--y2-color-surface);
+  color: var(--y2-color-text);
+  box-shadow: var(--y2-shadow-sm);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-md);
+  line-height: var(--y2-line-height);
+  overflow: hidden;
+  position: relative;
+  overflow-wrap: break-word;
+}
+
+.y2-card[data-y2-orientation="horizontal"] {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.y2-card-media {
+  display: block;
+  margin: calc(-1 * var(--y2-space-4)) calc(-1 * var(--y2-space-4)) 0;
+  overflow: hidden;
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+}
+
+.y2-card[data-y2-orientation="horizontal"] .y2-card-media {
+  margin: calc(-1 * var(--y2-space-4)) 0 calc(-1 * var(--y2-space-4)) calc(-1 * var(--y2-space-4));
+  max-inline-size: 40%;
+}
+
+.y2-card-media img,
+.y2-card-media picture {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 100%;
+  object-fit: cover;
+}
+
+.y2-card-media picture img {
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.y2-card-body {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--y2-space-2);
+}
+
+.y2-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--y2-space-1);
+}
+
+.y2-card-title {
+  margin: 0;
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-md);
+  font-weight: var(--y2-font-weight-bold);
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.y2-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--y2-space-2);
+  align-items: center;
+  margin-block-start: auto;
+}
+
+/* Interactive cards: a semantic anchor or button used as the card root. */
+a.y2-card,
+button.y2-card {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a.y2-card:hover,
+button.y2-card:hover,
+.y2-card[data-y2-interactive]:hover {
+  box-shadow: var(--y2-shadow);
+}
+
+a.y2-card:focus-visible,
+button.y2-card:focus-visible,
+.y2-card[data-y2-interactive]:focus-within {
+  outline: var(--y2-border-width) solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+/* Stretched link: a single link inside the card covers the whole card. */
+.y2-card-link {
+  color: var(--y2-color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.y2-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}

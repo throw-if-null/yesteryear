@@ -1,0 +1,124 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as PostListRecipesStories from './PostListRecipes.stories'
+
+<Meta of={PostListRecipesStories} />
+
+# Post list recipes
+
+Post list patterns are UI-only: Yesteryear ships primitives and copyable markup, not a post
+component, data fetching, routing, search, pagination logic or a feed controller (D-52). The
+consuming app owns post data, routing, search, pagination and every rendering decision. These
+recipes compose only published families: `card`, `cover-image`, `tag`/`tag-list`, plus the
+existing `Text`, `Overline`, `Badge` and `Separator`. No `PostCard` or `PostList` composite is
+exported and no runtime dependency is added.
+
+Each section below is copyable HTML. Links point at the component pages the recipe composes:
+[Card](../src/components/card/storybook/Card.mdx),
+[CoverImage](../src/components/cover-image/storybook/CoverImage.mdx),
+[Tag](../src/components/tag/storybook/Tag.mdx),
+[Text](../src/components/text/storybook/Text.mdx),
+[Overline](../src/components/overline/storybook/Overline.mdx),
+[Badge](../src/components/badge/storybook/Badge.mdx),
+[Separator](../src/components/separator/storybook/Separator.mdx).
+
+## PostCard vertical
+
+Cover thumbnail, title link with an accessible name, excerpt, date and reading time, and tags.
+Tags are separate links **outside** the title link: a card that uses the stretched-link pattern
+must not nest interactive tags inside it (see the Card page). The cover is decorative here
+(`alt=""`) because the title already names the post; use a meaningful `alt` when the cover
+carries information the title does not.
+
+```html
+<article class="y2-card">
+  <div class="y2-card-media">
+    <figure class="y2-cover-image" data-y2-variant="thumbnail">
+      <img src="…" alt="">
+    </figure>
+  </div>
+  <div class="y2-card-body">
+    <p class="y2-overline">Engineering</p>
+    <h3 class="y2-card-title"><a href="/posts/1">How we ship a design system</a></h3>
+    <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+    <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+      <time datetime="2026-12-26">2026-12-26</time> · 5 min read
+    </p>
+    <ul class="y2-tag-list">
+      <li><a class="y2-tag" href="/tags/typescript">TypeScript</a></li>
+      <li><a class="y2-tag" href="/tags/css">CSS</a></li>
+    </ul>
+  </div>
+</article>
+```
+
+## PostCard horizontal
+
+The same content in a horizontal card.
+
+```html
+<article class="y2-card" data-y2-orientation="horizontal">
+  <div class="y2-card-media">
+    <figure class="y2-cover-image" data-y2-variant="thumbnail">
+      <img src="…" alt="">
+    </figure>
+  </div>
+  <div class="y2-card-body">
+    <p class="y2-overline">Engineering</p>
+    <h3 class="y2-card-title"><a href="/posts/1">How we ship a design system</a></h3>
+    <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+    <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+      <time datetime="2026-12-26">2026-12-26</time> · 5 min read
+    </p>
+    <ul class="y2-tag-list">
+      <li><a class="y2-tag" href="/tags/typescript">TypeScript</a></li>
+      <li><a class="y2-tag" href="/tags/css">CSS</a></li>
+    </ul>
+  </div>
+</article>
+```
+
+## PostList single column
+
+Stack cards vertically with consumer CSS.
+
+```html
+<div style="display: grid; gap: 16px">
+  <!-- PostCard markup repeated -->
+</div>
+```
+
+## PostList responsive grid
+
+A responsive grid is consumer-owned CSS; the package provides no grid utility.
+
+```html
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+  <!-- PostCard markup repeated -->
+</div>
+```
+
+## Empty and loading states
+
+Point at `Spinner` for loading and a plain message for empty results; the package ships no
+Skeleton or EmptyState composite. Use `Spinner` while posts load and a short paragraph when
+there are none.
+
+```html
+<p class="y2-text" data-y2-tone="muted">No posts yet.</p>
+<span class="y2-spinner" aria-hidden="true"></span>
+<span class="y2-text" data-y2-tone="muted">Loading posts…</span>
+```
+
+## Pagination
+
+Pagination markup, page size, cursors and routing are app-owned. Render previous/next or
+numbered links with the `Button` styling as needed.
+
+## App-owned boundary
+
+- No `PostCard`, `PostList` or `PostFeed` composite is exported, and no controller is shipped.
+- Post data fetching, routing, search, filtering, sorting and pagination logic are app-owned.
+- The responsive grid, column count and breakpoints are consumer CSS.
+- Cover image alt text, caption and credit follow the CoverImage guidance; the package enforces
+  nothing.
+- Tag links navigate to app-owned tag routes; tag removal and state are app-owned.

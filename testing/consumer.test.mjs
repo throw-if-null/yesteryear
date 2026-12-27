@@ -498,5 +498,52 @@ for (const engine of ENGINES) {
         await stopServer(harness)
       }
     })
+
+    test('blog-list-page: the post list recipe renders from the built package', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-list.html`)
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        const cardCount = await page.locator('#post-list .y2-card').count()
+        assert.ok(cardCount >= 3, `expected at least 3 post cards, got ${cardCount}`)
+
+        const tagCount = await page.locator('#post-list .y2-tag').count()
+        assert.ok(tagCount >= 4, `expected at least 4 tags, got ${tagCount}`)
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        assert.ok(overflow <= 0, `the post list overflows horizontally by ${overflow}px`)
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-list-page: with scripts disabled, the cards remain visible', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-list.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        const cardCount = await page.locator('#post-list .y2-card').count()
+        assert.ok(cardCount >= 3, `expected at least 3 post cards without scripts, got ${cardCount}`)
+        assert.equal(await page.locator('#plain').isVisible(), true, 'the plain card is not visible without scripts')
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        assert.ok(overflow <= 0, `the post list overflows horizontally by ${overflow}px without scripts`)
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
   })
 }

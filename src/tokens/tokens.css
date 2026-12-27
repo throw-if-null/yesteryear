@@ -99,7 +99,7 @@
 
   /* Type */
   --y2-font-body: "IBM Plex Sans", system-ui, sans-serif;
-  --y2-font-heading: "Space Mono", y2-monospace, monospace;
+  --y2-font-heading: "Space Mono", monospace;
   --y2-font-size-xs: 0.75rem;
   --y2-font-size-sm: 0.875rem;
   --y2-font-size-md: 1rem;

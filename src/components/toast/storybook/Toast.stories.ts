@@ -21,8 +21,8 @@ function destroyOwned(mount: Element): void {
 
 const triggers = `
   <div style="display: flex; gap: 8px">
-    <button type="button" class="y2-button" data-y2-variant="secondary">Show toast</button>
-    <button type="button" class="y2-button" data-y2-variant="danger">Show error</button>
+    <button type="button" class="y2-button" data-y2-variant="secondary" id="show-toast">Show toast</button>
+    <button type="button" class="y2-button" data-y2-variant="danger" id="show-error">Show error</button>
   </div>`
 
 // The computed value of `property` for `value`, such as a token, in the theme of `element`.
@@ -35,6 +35,28 @@ function resolve(element: Element, property: string, value: string): string {
   return resolved
 }
 
+// The manager a story's render creates, keyed by the mount that owns it: the render owns the
+// manager and the button glue, so both buttons work by hand in every story, and a play retrieves
+// the manager instead of creating a second one.
+const managerOf = new WeakMap<Element, ReturnType<typeof createToastManager>>()
+const pairOf = new WeakMap<Element, { created: ReturnType<typeof createToastManager>; caller: ReturnType<typeof createToastManager> }>()
+
+// The consumer's glue, as the MDX documents it: one manager, and each button adds its toast. The
+// error toast carries no timeout of its own and stays until the user activates Close (D-49).
+function renderToasts(mount: Element, options?: Parameters<typeof createToastManager>[0]): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = triggers
+  const manager = own(mount, createToastManager(options))
+  managerOf.set(mount, manager)
+  root.querySelector('#show-toast')!.addEventListener('click', () => {
+    manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
+  })
+  root.querySelector('#show-error')!.addEventListener('click', () => {
+    manager.add({ title: 'Could not save the item', description: 'TypeError: Failed to fetch', type: 'error', priority: 'high', timeout: 0 })
+  })
+  return root
+}
+
 const meta = {
   title: 'Components/Toast',
   beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
@@ -44,16 +66,11 @@ export default meta
 type Story = StoryObj
 
 export const ShowsAndCloses: Story = {
-  render: () => triggers,
+  // A short manager timeout, so that the story can watch a toast close.
+  render: (_args, context) => renderToasts(context.canvasElement, { timeout: 600 }),
   play: async ({ canvas, context, step }) => {
-    // The consumer's script: create the manager, then show a toast from the button. The timer
-    // here is short, so that the story can watch a toast close.
-    const manager = createToastManager({ timeout: 600 })
-    own(context.canvasElement, manager)
+    const manager = managerOf.get(context.canvasElement)!
     const button = canvas.getByRole('button', { name: 'Show toast' })
-    button.addEventListener('click', () => {
-      manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
-    })
 
     await step('shows-window: a toast with its title and description appears bottom-right, newest nearest the corner', async () => {
       await userEvent.click(button)
@@ -99,21 +116,10 @@ export const ShowsAndCloses: Story = {
 }
 
 export const ErrorStaysUntilClosed: Story = {
-  render: () => triggers,
-  play: async ({ canvas, context, step }) => {
-    // A short manager timeout makes the persistence observable: an error toast outlives it.
-    const manager = createToastManager({ timeout: 300 })
-    own(context.canvasElement, manager)
+  // A short manager timeout makes the persistence observable: an error toast outlives it.
+  render: (_args, context) => renderToasts(context.canvasElement, { timeout: 300 }),
+  play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Show error' })
-    button.addEventListener('click', () => {
-      manager.add({
-        title: 'Could not save the item',
-        description: 'TypeError: Failed to fetch',
-        type: 'error',
-        priority: 'high',
-        timeout: 0,
-      })
-    })
 
     await step('error-announced: a high-priority toast is announced through the assertive alert region', async () => {
       await userEvent.click(button)
@@ -160,24 +166,27 @@ export const Limit: Story = {
 }
 
 export const TwoManagers: Story = {
-  render: () =>
-    `${triggers}<div class="y2-toast-viewport" id="own-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>`,
-  play: async ({ canvas, context, step }) => {
-    // One manager creates its viewport; one uses the caller's. The caller names its own region,
-    // so that the two regions stay distinguishable.
-    const created = createToastManager()
-    const caller = createToastManager({ viewport: document.getElementById('own-viewport')! })
-    own(context.canvasElement, created)
-    own(context.canvasElement, caller)
-    // Wire the shared triggers markup to the two managers (story glue; the buttons die with the mount).
-    const showToast = canvas.getByRole('button', { name: 'Show toast' })
-    const showError = canvas.getByRole('button', { name: 'Show error' })
-    showToast.addEventListener('click', () => {
+  // One manager creates its viewport; one uses the caller's. The caller names its own region, so
+  // that the two regions stay distinguishable. The render owns both managers and both buttons, so
+  // the story works by hand.
+  render: (_args, context) => {
+    const root = document.createElement('div')
+    root.innerHTML = `${triggers}<div class="y2-toast-viewport" id="own-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>`
+    const created = own(context.canvasElement, createToastManager())
+    const caller = own(context.canvasElement, createToastManager({ viewport: root.querySelector('#own-viewport')! }))
+    pairOf.set(context.canvasElement, { created, caller })
+    root.querySelector('#show-toast')!.addEventListener('click', () => {
       created.add({ title: 'Shown from the created viewport', timeout: 0 })
     })
-    showError.addEventListener('click', () => {
+    root.querySelector('#show-error')!.addEventListener('click', () => {
       caller.add({ title: 'Could not reach the server', type: 'error', timeout: 0 })
     })
+    return root
+  },
+  play: async ({ canvas, context, step }) => {
+    const { created, caller } = pairOf.get(context.canvasElement)!
+    const showToast = canvas.getByRole('button', { name: 'Show toast' })
+    const showError = canvas.getByRole('button', { name: 'Show error' })
     await step('two-managers: two managers with different viewports each show only their own toasts', async () => {
       await userEvent.click(showToast)
       await userEvent.click(showError)

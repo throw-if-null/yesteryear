@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as TextStories from './Text.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={TextStories} />
 
@@ -52,7 +53,7 @@ Text works without JavaScript.
 
 ## Browser caveats
 
-None: the text styles are plain CSS at the D-02 floor.
+None: the text styles are plain CSS at the browser floor, {browserFloor}.
 
 ## Migrating from 0.7
 

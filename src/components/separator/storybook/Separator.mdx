@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as SeparatorStories from './Separator.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={SeparatorStories} />
 
@@ -53,7 +54,7 @@ Separator works without JavaScript.
 
 ## Browser caveats
 
-None: the separator is plain CSS at the D-02 floor.
+None: the separator is plain CSS at the browser floor, {browserFloor}.
 
 ## Migrating from 0.7
 

@@ -32,8 +32,10 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
   }
 }
 
-// Inline SVG data URI for an avatar image (no network).
-const imageSrc = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23e63980%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2242%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EZA%3C%2Ftext%3E%3C%2Fsvg%3E"
+// Inline SVG data URI for an avatar image (no network). An SVG image is a document of its own and
+// reads no font of the page: without the heading family and weight on its text, the initials render
+// in the browser's default serif, not as the fallback stories render them.
+const imageSrc = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23e63980%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2242%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22Space%20Mono%2C%20monospace%22%20font-weight%3D%22bold%22%3EZA%3C%2Ftext%3E%3C%2Fsvg%3E"
 
 const meta = {
   title: 'Components/Avatar',

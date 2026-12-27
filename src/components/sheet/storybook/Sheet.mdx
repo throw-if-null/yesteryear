@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as SheetStories from './Sheet.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={SheetStories} />
 
@@ -7,7 +8,7 @@ import * as SheetStories from './Sheet.stories'
 
 A modal panel along one screen edge, full height: a `<dialog>` with the window chrome and
 `data-y2-side`, which the browser shows above the page with `showModal()` and the stylesheet slides in
-from its side. Sheet has a controller, `createSheet`, for what the browsers at the support floor do
+from its side. Sheet has a controller, `createSheet`, for what the browsers at the browser floor do
 not do natively: opening the sheet from its trigger button and closing it on a backdrop click.
 
 ## Markup
@@ -109,8 +110,7 @@ is open, Escape, the `method="dialog"` form, the focus movement and the inert pa
 controller. A backdrop click does nothing without it.
 
 Opening needs either the controller or a browser that supports invoker commands (`commandfor`),
-which opens the sheet from its trigger without a script. The browsers at the support floor (D-02) do
-not support them.
+which opens the sheet from its trigger without a script. The browsers at the browser floor, {browserFloor}, do not support them.
 
 ## Controller
 

@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as ToastStories from './Toast.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={ToastStories} />
 
@@ -171,7 +172,7 @@ raises `invalid-state`, and `destroy()` removes the mark, so the viewport can be
 ## Browser caveats
 
 - The entry fade needs `@starting-style`, and the exit fade needs `transition-behavior:
-  allow-discrete`; both are at the D-02 floor. Where the browser does not keep an element rendered
+  allow-discrete`; both are at the browser floor, {browserFloor}. Where the browser does not keep an element rendered
   while `display` transitions to `none` (Firefox), a closing toast disappears at once (D-05: the
   close works without the transition), and the manager removes its node at once.
 - `prefers-reduced-motion: reduce` turns the exit transition off; the toast then closes without a

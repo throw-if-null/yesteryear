@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as ProgressStories from './Progress.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={ProgressStories} />
 
@@ -70,7 +71,7 @@ Progress works without JavaScript (CSS-only): the determinate fill, the indeterm
 
 ## Browser caveats
 
-The engine pseudos differ: Chromium uses `::-webkit-progress-bar` and `::-webkit-progress-value`, while Firefox styles the bar through `::-moz-progress-bar` and the element's own background. The stylesheet carries both, following the slider precedent. Everything sits at the D-02 floor.
+The engine pseudos differ: Chromium uses `::-webkit-progress-bar` and `::-webkit-progress-value`, while Firefox styles the bar through `::-moz-progress-bar` and the element's own background. The stylesheet carries both, following the slider precedent. Everything sits at the browser floor, {browserFloor}.
 
 ## Forced colors
 

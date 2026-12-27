@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as FigureStories from './Figure.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={FigureStories} />
 
@@ -72,7 +73,7 @@ Figure works without JavaScript (CSS-only).
 
 ## Browser caveats
 
-None beyond the D-02 floor: `object-fit`, `object-position` and `aspect-ratio` are at the floor.
+None beyond the browser floor, {browserFloor}: `object-fit`, `object-position` and `aspect-ratio` are at the floor.
 
 ## Migrating from 0.7
 

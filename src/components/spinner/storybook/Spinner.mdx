@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as SpinnerStories from './Spinner.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={SpinnerStories} />
 
@@ -65,7 +66,7 @@ The spinner works without JavaScript (CSS-only).
 
 ## Browser caveats
 
-None beyond the D-02 floor: the `rotate` property, `prefers-reduced-motion` and custom properties are all at the D-02 floor.
+None beyond the browser floor, {browserFloor}: the `rotate` property, `prefers-reduced-motion` and custom properties are all at the floor.
 
 - Reduced motion: the rotation stops; the arc remains as the static loading cue.
 - Forced colors: the arc forces to system colors (no fallback needed — the comment in the CSS records why).

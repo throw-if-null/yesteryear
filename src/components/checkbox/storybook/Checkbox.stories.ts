@@ -76,6 +76,8 @@ export const Unchecked: Story = {
       await expect(s.outlineWidth).toBe('2px')
       await expect(s.outlineColor).toBe(resolve(input, 'outline-color', 'var(--y2-color-focus)'))
     })
+    // The toggles above leave the box checked; the browsed story shows the state its name says.
+    input.checked = false
   },
 }
 

@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as SliderStories from './Slider.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={SliderStories} />
 
@@ -130,8 +131,7 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 
 - The filled part of the track follows the range's live value. Firefox paints it through
   `::-moz-range-progress`, which needs no script. Chromium and WebKit have no live filled-track
-  pseudo-element; there `createSlider` synchronizes the fill (UI-060). Every engine at the support
-  floor (D-02: Chrome 130, Firefox 132, Safari 18.2) paints one of the two paths.
+  pseudo-element; there `createSlider` synchronizes the fill (UI-060). Every engine at the browser floor, {browserFloor}, paints one of the two paths.
 - An explicit `--y2-slider-fill` overrides both: the gradient paints it, the controller's
   synchronization stands down and Firefox's native progress turns transparent.
 - In right-to-left writing the minimum sits at the right end, and the browser puts the thumb there;

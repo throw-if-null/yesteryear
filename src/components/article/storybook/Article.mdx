@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as ArticleStories from './Article.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={ArticleStories} />
 
@@ -44,7 +45,7 @@ Article works without JavaScript (CSS-only).
 
 ## Browser caveats
 
-None beyond the D-02 floor: plain CSS. `tab-size`, logical properties and complex `:not()` are at the floor.
+None beyond the browser floor, {browserFloor}: plain CSS. `tab-size`, logical properties and complex `:not()` are at the floor.
 
 ## Migrating from 0.7
 

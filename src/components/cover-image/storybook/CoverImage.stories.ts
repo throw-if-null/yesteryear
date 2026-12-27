@@ -29,6 +29,13 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
 
 const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L30%2026%20L53%2047%20L70%2031%20L100%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
 const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L96%2026%20L168%2047%20L224%2031%20L320%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+// The focal-point demo needs landmarks at both ends — a sun on the left, a tall peak on the right —
+// so a square crop visibly keeps one and cuts the other. The shared fixtures' one small sun crops
+// to squares a reader cannot tell apart.
+const FOCAL = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2260%22%3E%3Crect%20width%3D%22120%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2215%22%20r%3D%229%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L16%2046%20L30%2052%20L46%2042%20L60%2050%20L76%2044%20L92%2052%20L108%2042%20L120%2050%20L120%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M80%2060%20L96%2012%20L112%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+// The portrait row's fixture: a sun at the top and a peak at the bottom, so the vertical half of
+// the token gets the same visible keep-and-cut.
+const PORTRAIT = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%22120%22%3E%3Crect%20width%3D%2260%22%20height%3D%22120%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2221%22%20r%3D%229%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M14%20108%20L30%2078%20L46%20108%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
 const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#e5e7e9"/><circle cx="79" cy="17" r="6" fill="#9aa0a6"/><path d="M0 60 L30 26 L53 47 L70 31 L100 60 Z" fill="#9aa0a6"/></svg>')
 
 const meta = {
@@ -170,14 +177,23 @@ export const PictureAndSrcset: Story = {
 export const FocalPoint: Story = {
   render: () => `
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
-      <figure class="y2-cover-image" style="aspect-ratio: 1; --y2-cover-image-focal-point: 25% 75%">
-        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
+      <figure class="y2-cover-image" style="--y2-cover-image-ratio: 1; --y2-cover-image-focal-point: 25% 75%">
+        <img src="${FOCAL}" alt="A wide placeholder image with a sun on the left and a tall peak on the right">
       </figure>
-      <figure class="y2-cover-image" style="aspect-ratio: 1; --y2-cover-image-focal-point: 75% 25%">
-        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
+      <figure class="y2-cover-image" style="--y2-cover-image-ratio: 1; --y2-cover-image-focal-point: 75% 25%">
+        <img src="${FOCAL}" alt="A wide placeholder image with a sun on the left and a tall peak on the right">
       </figure>
-      <figure class="y2-cover-image" style="aspect-ratio: 1">
-        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
+      <figure class="y2-cover-image" style="--y2-cover-image-ratio: 1">
+        <img src="${FOCAL}" alt="A wide placeholder image with a sun on the left and a tall peak on the right">
+      </figure>
+      <figure class="y2-cover-image" style="--y2-cover-image-ratio: 1; --y2-cover-image-focal-point: 50% 25%">
+        <img src="${PORTRAIT}" alt="A tall placeholder image with a sun at the top and a peak at the bottom">
+      </figure>
+      <figure class="y2-cover-image" style="--y2-cover-image-ratio: 1; --y2-cover-image-focal-point: 50% 75%">
+        <img src="${PORTRAIT}" alt="A tall placeholder image with a sun at the top and a peak at the bottom">
+      </figure>
+      <figure class="y2-cover-image" style="--y2-cover-image-ratio: 1">
+        <img src="${PORTRAIT}" alt="A tall placeholder image with a sun at the top and a peak at the bottom">
       </figure>
     </div>`,
   play: async ({ canvasElement, step }) => {
@@ -191,6 +207,15 @@ export const FocalPoint: Story = {
     })
     await step('default focal point', async () => {
       await expect(getComputedStyle(imgs[2]).objectPosition).toBe('50% 50%')
+    })
+    await step('portrait focal point keeps the top', async () => {
+      await expect(getComputedStyle(imgs[3]).objectPosition).toBe('50% 25%')
+    })
+    await step('portrait focal point keeps the bottom', async () => {
+      await expect(getComputedStyle(imgs[4]).objectPosition).toBe('50% 75%')
+    })
+    await step('portrait default focal point', async () => {
+      await expect(getComputedStyle(imgs[5]).objectPosition).toBe('50% 50%')
     })
   },
 }

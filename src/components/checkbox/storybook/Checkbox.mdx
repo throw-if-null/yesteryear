@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as CheckboxStories from './Checkbox.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={CheckboxStories} />
 
@@ -99,7 +100,7 @@ Checkbox works without JavaScript (CSS-only): toggling, submission, validation a
 
 ## Browser caveats
 
-None beyond the D-02 floor: `appearance`, `:indeterminate`, `:has()` and the `forced-colors` media query are all at the floor.
+None beyond the browser floor, {browserFloor}: `appearance`, `:indeterminate`, `:has()` and the `forced-colors` media query are all at the floor.
 
 ## Forced colors
 

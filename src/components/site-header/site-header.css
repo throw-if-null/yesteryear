@@ -82,10 +82,3 @@
     border-bottom-color: CanvasText;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .y2-site-header,
-  .y2-site-header * {
-    transition: none;
-  }
-}

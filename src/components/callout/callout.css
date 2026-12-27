@@ -1,0 +1,137 @@
+/* The callout family is CSS-only: a note inside an article, with an optional icon, title and free
+   body content. A callout is content, not a live region: the consumer owns the semantics (an
+   <aside> or <div> wrapper; role="note" and aria-label are consumer-owned), and the warning and
+   danger tones carry their meaning in the title text, not in the color alone. */
+.y2-callout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--y2-space-3);
+  align-items: start;
+  padding: var(--y2-space-3) var(--y2-space-4);
+  border-radius: var(--y2-radius);
+  background-color: var(--y2-color-surface-raised);
+  color: var(--y2-color-text);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-md);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+/* Without an icon the content wrapper is the only child; span both tracks so it fills the row. */
+.y2-callout > :only-child {
+  grid-column: 1 / -1;
+  margin-block-end: 0;
+}
+
+.y2-callout[data-y2-variant="tip"] {
+  background-color: var(--y2-color-accent);
+  color: var(--y2-color-accent-text);
+  border: none;
+}
+
+.y2-callout[data-y2-variant="warning"] {
+  background-color: var(--y2-color-highlight);
+  color: var(--y2-color-highlight-text);
+  border: none;
+}
+
+.y2-callout[data-y2-variant="danger"] {
+  background-color: var(--y2-color-danger);
+  color: var(--y2-color-danger-text);
+  border: none;
+}
+
+.y2-callout-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+/* Body rhythm: block content carries a bottom margin, and the last block leaves the root's
+   padding as its bottom space. A y2-code-block root keeps its own internals (D-48), so it is
+   excluded from the raw-element rules and carries the same margin on its root. */
+.y2-callout :where(p, ul, ol, pre):not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  margin-block: 0 var(--y2-space-3);
+}
+
+.y2-callout :where(.y2-code-block):not(:where(.y2-code-block) *) {
+  margin-block: 0 var(--y2-space-3);
+}
+
+/* Lists. */
+.y2-callout :where(ul, ol):not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  padding-inline-start: var(--y2-space-4);
+}
+
+.y2-callout :where(ul, ol) :where(ul, ol):not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  margin-block: var(--y2-space-1) 0;
+}
+
+.y2-callout li + li:not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  margin-block-start: var(--y2-space-1);
+}
+
+/* Links keep the callout's text color, so they meet the variant's contrast pair on every
+   background. */
+.y2-callout a:not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.y2-callout a:focus-visible:not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+  border-radius: var(--y2-radius-sm);
+}
+
+/* Inline code. */
+.y2-callout code:not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  font-family: var(--y2-font-heading);
+  font-size: 0.9em;
+  background-color: var(--y2-color-surface-raised);
+  border: 1px solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  padding: 0.1em 0.3em;
+}
+
+/* A raw pre is a bordered block that scrolls its own long lines; a code-block root owns its own. */
+.y2-callout pre:not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  background-color: var(--y2-color-surface-raised);
+  border-radius: var(--y2-radius);
+  padding: var(--y2-space-3);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  line-height: 1.5;
+  tab-size: 2;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.y2-callout pre > code:not(:where(.y2-code-block), :where(.y2-code-block) *) {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+/* Title spacing: the title is a p, so it follows the body rhythm; this rule overrides the
+   rhythm's bottom margin with the title's tighter spacing. */
+.y2-callout-title {
+  margin: 0 0 var(--y2-space-2);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-bold);
+}
+
+/* Trim: the last block leaves the root's padding as its bottom space. Must come last so it
+   beats the title rule when the title is the only content. */
+.y2-callout > * > :last-child {
+  margin-block-end: 0;
+}
+

@@ -180,7 +180,7 @@ exported palette API keeps its hex strings.
 ## Components
 
 The markup-only families need no JavaScript: `Alert`, `Avatar`, `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
-`Badge`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField` and `Spinner`. The others have a controller:
+`Badge`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Callout`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField` and `Spinner`. The others have a controller:
 `Dialog`, `AlertDialog`, `Sheet`, `CodeBlock`, `DockedPanel`, `DropdownMenu`, `FileUpload`, `PasswordInput`, `Select`, `Slider`,
 `TagInput`, `Toast`, `Toggle`, `ToggleGroup`, `Toolbar`, `Tooltip` and `MarkdownEditor`.
 

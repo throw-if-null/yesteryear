@@ -257,8 +257,8 @@
       "id": "tag-input-comma-split",
       "criterion": "comma-split",
       "file": "src/components/tag-input/tag-input.ts",
-      "find": "  entry.addEventListener('input', () => {\n    if ((entry as HTMLInputElement).value.includes(',')) {",
-      "replace": "  entry.addEventListener('input', () => {\n    if (false) {",
+      "find": "  lifecycle.listen(entry, 'input', () => {\n    if ((entry as HTMLInputElement).value.includes(',')) {",
+      "replace": "  lifecycle.listen(entry, 'input', () => {\n    if (false) {",
       "test": "comma-split"
     },
     {

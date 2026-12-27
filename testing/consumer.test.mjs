@@ -35,6 +35,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-separator',
   '.y2-slider',
   '.y2-spinner',
+  '.y2-tag-list',
   '.y2-text',
   '.y2-textarea',
   '.y2-window',

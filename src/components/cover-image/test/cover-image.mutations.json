@@ -83,6 +83,30 @@
       "test": "focal-point"
     },
     {
+      "id": "cover-image-focal-point-portrait-top",
+      "criterion": "focal-point",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "find": "--y2-cover-image-focal-point: 50% 25%",
+      "replace": "--y2-cover-image-focal-point: 50% 75%",
+      "test": "focal-point"
+    },
+    {
+      "id": "cover-image-focal-point-portrait-bottom",
+      "criterion": "focal-point",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "find": "--y2-cover-image-focal-point: 50% 75%",
+      "replace": "--y2-cover-image-focal-point: 50% 25%",
+      "test": "focal-point"
+    },
+    {
+      "id": "cover-image-focal-point-portrait-default",
+      "criterion": "focal-point",
+      "file": "src/components/cover-image/storybook/CoverImage.stories.ts",
+      "find": "<figure class=\"y2-cover-image\" style=\"--y2-cover-image-ratio: 1\">\n        <img src=\"${PORTRAIT}\"",
+      "replace": "<figure class=\"y2-cover-image\" style=\"--y2-cover-image-ratio: 1; --y2-cover-image-focal-point: 50% 75%\">\n        <img src=\"${PORTRAIT}\"",
+      "test": "focal-point"
+    },
+    {
       "id": "cover-image-object-fit",
       "criterion": "hero",
       "file": "src/components/cover-image/cover-image.css",

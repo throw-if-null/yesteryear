@@ -1,0 +1,113 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as CardStories from './Card.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={CardStories} />
+
+# Card
+
+The `y2-card` class styles an `<article>` (or `<div>`) as a retro surface container with optional media, header, body, title and footer slots. Card has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<article class="y2-card">
+  <div class="y2-card-media">
+    <img src="…" alt="…">
+  </div>
+  <div class="y2-card-body">
+    <header class="y2-card-header">
+      <h3 class="y2-card-title">Title</h3>
+    </header>
+    <p>Body content.</p>
+  </div>
+  <footer class="y2-card-footer">
+    <a class="y2-button" href="#action">Action</a>
+  </footer>
+</article>
+```
+
+A horizontal card:
+
+```html
+<article class="y2-card" data-y2-orientation="horizontal">
+  <div class="y2-card-media"><img src="…" alt="…"></div>
+  <div class="y2-card-body">
+    <h3 class="y2-card-title">Title</h3>
+    <p>Body content.</p>
+  </div>
+</article>
+```
+
+A whole-card link (semantic anchor):
+
+```html
+<a class="y2-card" href="/posts/1">
+  <div class="y2-card-media"><img src="…" alt="…"></div>
+  <div class="y2-card-body">
+    <h3 class="y2-card-title">Title</h3>
+    <p>Body content.</p>
+  </div>
+</a>
+```
+
+A card with a stretched link (the card stays a container, one link covers it):
+
+```html
+<article class="y2-card" data-y2-interactive>
+  <div class="y2-card-media"><img src="…" alt="…"></div>
+  <div class="y2-card-body">
+    <h3 class="y2-card-title"><a class="y2-card-link" href="/posts/1">Title</a></h3>
+    <p>Body content.</p>
+  </div>
+</article>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-card`</td><td>`<article>` or `<div>` (or `<a>`/`<button>`)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-card-media`</td><td>`<div>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-card-body`</td><td>`<div>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-card-header`</td><td>`<header>` or `<div>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-card-title`</td><td>heading (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-card-footer`</td><td>`<footer>` or `<div>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-card-link`</td><td>`<a>` (stretched link)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-orientation`</td><td>`.y2-card`</td><td>`vertical`, `horizontal`</td><td>`vertical`</td><td>consumer</td></tr>
+    <tr><td>`data-y2-interactive`</td><td>`.y2-card`</td><td>present/absent</td><td>absent</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The card root may be an `<article>`, a `<div>`, an `<a>` (whole-card link) or a `<button>` (whole-card button). Slots are all optional: a card may hold only a title, only media, or free-form content.
+- Media is full-bleed to the card's edges. Images inside `.y2-card-media` keep their aspect ratio and crop to fill.
+- `.y2-card-body` grows to fill available space, so cards in a grid row reach equal height when the consumer places them in a grid with `align-items: stretch`.
+- `.y2-card-footer` pins to the bottom of the card through `margin-block-start: auto`.
+- `.y2-card-link::after` stretches a single link to cover the whole card. Only one stretched link per card, and no other interactive element may sit inside a card that uses one.
+
+## Accessible name and keyboard
+
+- A card has no controller and no keyboard interaction of its own. When the whole card is a link or button, author it as `<a class="y2-card" href="…">` or `<button class="y2-card">`: the element is natively focusable, carries the accessible name from its content (or from `aria-label`/`aria-labelledby`), and responds to Enter/Space without script.
+- A whole-card link must not contain other interactive elements (links, buttons, form controls): nesting interactive elements inside an anchor is invalid HTML and breaks the accessible name and tab order. Put actions in a separate card or use the stretched-link pattern instead.
+- With the stretched-link pattern, the card root stays a container (`<article>`/`<div>`) and the title link carries the accessible name; the `::after` pseudo-element makes the whole card clickable. The card receives a focus-visible outline when the link is focused (`:focus-within`); the link itself is the tab stop.
+- Headings inside a card (`.y2-card-title` or any heading) stay focusable only if they are links; plain headings are not tab stops. Prefer a link in the title for the card's accessible name.
+- Focus-visible styling uses `--y2-color-focus` and meets the 3:1 non-text contrast requirement.
+
+## Forms
+
+Not applicable: Card is not a form control.
+
+## Without JavaScript
+
+Card works without JavaScript: layout, media cropping, hover/focus styles and the stretched link are all CSS.
+
+## Browser caveats
+
+None: the card is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no card family. Consumers replace their own card CSS with the single `y2-card` wrapper class and its slots.

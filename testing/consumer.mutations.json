@@ -278,6 +278,14 @@
       "test": "css-only-page"
     },
     {
+      "id": "css-only-card",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"card-heading\">\n      <h2 class=\"y2-overline\" id=\"card-heading\">Card</h2>\n      <article class=\"y2-card\" style=\"max-width: 320px\">\n        <div class=\"y2-card-media\">\n          <img src=\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E\" alt=\"A grey rectangle\">\n        </div>\n        <div class=\"y2-card-body\">\n          <h3 class=\"y2-card-title\">Card title</h3>\n          <p>Body content.</p>\n        </div>\n        <footer class=\"y2-card-footer\">\n          <a class=\"y2-button\" href=\"#card-heading\">Action</a>\n        </footer>\n      </article>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
       "id": "css-only-figure",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",

@@ -23,8 +23,18 @@ function destroyOwned(mount: Element): void {
   owned.delete(mount)
 }
 
-function enhance(mount: Element, button: HTMLElement): ToggleHandle {
-  return own(mount, createToggle(button))
+// The handle of each story's toggle, keyed by its button: the render owns the controller, so every
+// story works by hand, and a play that needs the handle (Ghost's setPressed) retrieves it.
+const handles = new WeakMap<HTMLElement, ToggleHandle>()
+
+// Renders the markup and creates the controller, as a consumer's script does - in the render, so
+// the pressed-look stories toggle by hand and not only inside a play.
+function renderToggle(mount: Element, markup: string): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = markup
+  const button = root.querySelector('button')!
+  handles.set(button, own(mount, createToggle(button)))
+  return root
 }
 
 // The detail of each y2:toggle-change that `button` dispatches from now on.
@@ -76,11 +86,11 @@ export default meta
 type Story = StoryObj
 
 export const Ghost: Story = {
-  render: () =>
-    `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="false">${starGlyph}</button>`,
-  play: async ({ canvas, context, step }) => {
+  render: (_args, context) =>
+    renderToggle(context.canvasElement, `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="false">${starGlyph}</button>`),
+  play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Favorites only' })
-    const toggle = enhance(context.canvasElement, button)
+    const toggle = handles.get(button)!
     const events = changes(button)
     // Back to the Given of the next criterion: not pressed, and no event seen.
     const release = async () => {
@@ -134,9 +144,11 @@ export const Ghost: Story = {
   },
 }
 
-// Without a controller: the stylesheet renders the pressed state from aria-pressed alone.
+// The stylesheet renders the pressed state from aria-pressed alone; the controller only makes the
+// click flip it, so the story works by hand.
 export const SecondaryPressed: Story = {
-  render: () => '<button type="button" class="y2-button y2-toggle" aria-pressed="true">Hide sold</button>',
+  render: (_args, context) =>
+    renderToggle(context.canvasElement, '<button type="button" class="y2-button y2-toggle" aria-pressed="true">Hide sold</button>'),
   play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Hide sold' })
     await step('toggle-pressed-look: a pressed secondary toggle has the accent colors and the press offset', async () => {
@@ -149,12 +161,19 @@ export const SecondaryPressed: Story = {
         await expect(look.boxShadow, theme).toBe(resolve(copy, 'box-shadow', 'var(--y2-shadow-pressed)'))
       })
     })
+
+    await step('toggle-press: a click releases the pressed toggle and a second presses it again', async () => {
+      await userEvent.click(button)
+      await expect(button).toHaveAttribute('aria-pressed', 'false')
+      await userEvent.click(button)
+      await expect(button).toHaveAttribute('aria-pressed', 'true')
+    })
   },
 }
 
 export const GhostPressed: Story = {
-  render: () =>
-    `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="true">${starGlyph}</button>`,
+  render: (_args, context) =>
+    renderToggle(context.canvasElement, `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="true">${starGlyph}</button>`),
   play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Favorites only' })
     await step('toggle-pressed-look: a pressed ghost toggle has the accent colors and no press offset', async () => {
@@ -166,14 +185,21 @@ export const GhostPressed: Story = {
         await expect(look.boxShadow, theme).toBe('none')
       })
     })
+
+    await step('toggle-press: a click releases the pressed toggle and a second presses it again', async () => {
+      await userEvent.click(button)
+      await expect(button).toHaveAttribute('aria-pressed', 'false')
+      await userEvent.click(button)
+      await expect(button).toHaveAttribute('aria-pressed', 'true')
+    })
   },
 }
 
 export const Disabled: Story = {
-  render: () => '<button type="button" class="y2-button y2-toggle" aria-pressed="false" disabled>Hide sold</button>',
-  play: async ({ canvas, context, step }) => {
+  render: (_args, context) =>
+    renderToggle(context.canvasElement, '<button type="button" class="y2-button y2-toggle" aria-pressed="false" disabled>Hide sold</button>'),
+  play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Hide sold' })
-    enhance(context.canvasElement, button)
     const events = changes(button)
     await step('toggle-disabled: a click changes neither the state nor the events', async () => {
       await userEvent.click(button, { pointerEventsCheck: 0 })

@@ -42,13 +42,16 @@ const countryMarkup = `
 
 // A trigger whose content shows the value itself, such as a color swatch, has no chevron and no
 // value span; the options carry a swatch and text.
+const colorOption = (value: string, text: string, color: string, selected = false) =>
+  `<div class="y2-select-item" role="option" aria-selected="${selected}" data-y2-value="${value}" tabindex="-1" id="option-${value}"><span style="width: 14px; height: 14px; background: ${color}; border: 2px solid currentColor"></span><div class="y2-select-item-text">${text}</div></div>`
+
 const colorMarkup = `
   <div class="y2-select-root">
     <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="color-list" aria-label="Area color" popovertarget="color-popup" id="color-trigger">
-      <span style="width: 14px; height: 14px; background: #3b82f6; border: 2px solid currentColor"></span>
+      <span id="color-swatch" style="width: 14px; height: 14px; background: #3b82f6; border: 2px solid currentColor"></span>
     </button>
     <div popover class="y2-chrome y2-select-popup" id="color-popup" role="presentation" tabindex="-1">
-      <div class="y2-select-list" role="listbox" id="color-list" aria-label="Area color">${option('red', 'Red')}${option('blue', 'Blue', true)}</div>
+      <div class="y2-select-list" role="listbox" id="color-list" aria-label="Area color">${colorOption('red', 'Red', '#dc2626')}${colorOption('blue', 'Blue', '#3b82f6', true)}</div>
     </div>
   </div>`
 
@@ -58,6 +61,19 @@ function renderSelect(mount: Element, markup: string): HTMLElement {
   root.innerHTML = markup
   const trigger = root.querySelector<HTMLButtonElement>('.y2-select-trigger')!
   own(mount, createSelect(trigger))
+  return root
+}
+
+// The swatch trigger's content is the consumer's, as the MDX documents for a trigger without a
+// value span: on every change the consumer moves the chosen option's swatch into the trigger, so
+// the story works by hand and not only inside its play.
+function renderColorSelect(mount: Element): HTMLElement {
+  const root = renderSelect(mount, colorMarkup)
+  const swatch = root.querySelector<HTMLElement>('#color-swatch')!
+  root.querySelector('#color-trigger')!.addEventListener('y2:select-change', event => {
+    const chosen = root.querySelector<HTMLElement>(`[data-y2-value="${(event as CustomEvent<{ value: string }>).detail.value}"]`)!
+    swatch.style.background = (chosen.querySelector('span') as HTMLElement).style.background
+  })
   return root
 }
 
@@ -210,7 +226,7 @@ export const FormValue: Story = {
 }
 
 export const WithoutChevron: Story = {
-  render: (_args, context) => renderSelect(context.canvasElement, colorMarkup),
+  render: (_args, context) => renderColorSelect(context.canvasElement),
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Area color' })
 
@@ -218,11 +234,15 @@ export const WithoutChevron: Story = {
       await expect(trigger.querySelector('svg')).toBeNull()
     })
 
-    await step('no-chevron: selection still works', async () => {
+    await step('no-chevron: selection still works and the trigger follows it', async () => {
       await userEvent.click(trigger)
       await waitFor(() => expect(screen.getByRole('listbox', { name: 'Area color' })).toBeVisible())
-      await userEvent.click(screen.getByRole('option', { name: 'Red' }))
+      const red = screen.getByRole('option', { name: 'Red' })
+      await userEvent.click(red)
       await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+      // The consumer's glue moved the chosen option's swatch into the trigger.
+      const swatch = trigger.querySelector<HTMLElement>('#color-swatch')!
+      await expect(swatch.style.background).toBe((red.querySelector('span') as HTMLElement).style.background)
     })
   },
 }

@@ -222,7 +222,7 @@ export const NarrowAndWide: Story = {
           <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
         </figure>
       </div>
-      <div style="width: 960px" id="wide">
+      <div style="width: 100%" id="wide">
         <figure class="y2-cover-image">
           <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
         </figure>

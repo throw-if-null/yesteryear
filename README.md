@@ -381,6 +381,8 @@ accessibility violation anywhere in `<body>`.
   (post metadata, save/autosave status, publish/unpublish).
 - The "Account recipes" page, `.storybook-native/AccountRecipes.mdx`, documents the account chrome recipe pack
   (user/account menu, sign-out control/confirmation).
+- The "Post list recipes" page, `.storybook-native/PostListRecipes.mdx`, documents the blog post list recipe
+  pack (PostCard vertical/horizontal, PostList single column and responsive grid).
 
 ### Visual regression
 

@@ -38,7 +38,7 @@ export const UserAccountMenu: Story = {
         ${avatar('ZA')}
         <div>
           <p class="y2-text" data-y2-size="sm">Zorica Alisic</p>
-          <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">mirza@example.com</p>
+          <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">zorica@example.com</p>
         </div>
       </div>
       <button type="button" class="y2-button" data-y2-variant="ghost"

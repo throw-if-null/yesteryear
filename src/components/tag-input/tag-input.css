@@ -63,11 +63,9 @@
   outline-offset: 1px;
 }
 
+/* The list's box leaves the layout: the chips join the entry input in the wrapper's wrapping
+   flow, so the input rides the last chip row instead of being exiled below the list (the ul
+   keeps its list semantics and stays the controller's append target). */
 .y2-tag-input-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--y2-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: contents;
 }

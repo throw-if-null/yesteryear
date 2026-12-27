@@ -18,14 +18,14 @@ function baseMarkup(): string {
       <div class="y2-markdown-editor" data-y2-mode="write">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px">
           <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Formatting">
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="italic" aria-label="Italic"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="link" aria-label="Link"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="heading" aria-label="Heading"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="quote" aria-label="Quote"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code" aria-label="Inline code"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code-block" aria-label="Code block"></button>
-            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="image" aria-label="Image"></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="bold" aria-label="Bold"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 5H13A3.5 3.5 0 0 1 13 12H7.5ZM7.5 12H14A3.5 3.5 0 0 1 14 19H7.5Z"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="italic" aria-label="Italic"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H16M8 19H14M14.5 5L9.5 19"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="link" aria-label="Link"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 8.5H11A3.5 3.5 0 0 1 14.5 12A3.5 3.5 0 0 1 11 15.5H7A3.5 3.5 0 0 1 3.5 12A3.5 3.5 0 0 1 7 8.5ZM13.5 8.5H17.5A3.5 3.5 0 0 1 21 12A3.5 3.5 0 0 1 17.5 15.5H13.5A3.5 3.5 0 0 1 10 12A3.5 3.5 0 0 1 13.5 8.5Z"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="heading" aria-label="Heading"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 5V19M18 5V19M6 12H18"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="quote" aria-label="Quote"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 11A4 4 0 0 1 9 7H10.5V11.5A4.5 4.5 0 0 0 6 16M13.5 11A4 4 0 0 1 17.5 7H19V11.5A4.5 4.5 0 0 0 14.5 16"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code" aria-label="Inline code"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 8L4.5 12 8.5 16M15.5 8L19.5 12 15.5 16M13.5 6L10.5 18"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="code-block" aria-label="Code block"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 8L4.5 12 8.5 16M15.5 8L19.5 12 15.5 16M13.5 6L10.5 18"></path></svg></button>
+            <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" data-y2-command="image" aria-label="Image"><svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 5H18A2 2 0 0 1 20 7V17A2 2 0 0 1 18 19H6A2 2 0 0 1 4 17V7A2 2 0 0 1 6 5ZM10.6 9.6A1.6 1.6 0 1 1 7.4 9.6A1.6 1.6 0 1 1 10.6 9.6M5 17.5L9.5 12.5 13 16 15.5 13.5 19 17.5"></path></svg></button>
           </div>
           <div class="y2-toggle-group" role="group" aria-label="Editor mode" style="margin-inline-start: auto">
             <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="sm" data-y2-mode-button="write" value="write" aria-pressed="true">Write</button>
@@ -50,9 +50,16 @@ type Story = StoryObj
 
 export const Default: Story = {
   render: () => baseMarkup(),
-  play: async ({ canvas, context }) => {
+  play: async ({ canvas, canvasElement, context, step }) => {
     const editorRoot = document.querySelector('.y2-markdown-editor')!
     own(context.canvasElement, createMarkdownEditor(editorRoot))
+    await step('every command button renders its glyph', async () => {
+      const buttons = Array.from(canvasElement.querySelectorAll('[data-y2-command]')) as HTMLElement[]
+      for (const button of buttons) {
+        await expect(button.querySelector('.y2-icon')).toBeTruthy()
+      }
+      await expect(buttons.length).toBe(8)
+    })
     const textarea = canvas.getByRole('textbox')
     let fired = 0
     textarea.addEventListener('input', () => { fired += 1 })

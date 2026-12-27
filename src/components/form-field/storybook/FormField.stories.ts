@@ -137,6 +137,8 @@ export const Required: Story = {
       await step('generated marker', async () => {
         const after = getComputedStyle(label, '::after')
         await expect(after.content).toContain('*')
+        // the label's 8px gap plus -4px = the 4px net
+        await expect(after.marginInlineStart).toBe('-4px')
       })
     }
     await step('generated marker uses alt form', async () => {

@@ -186,7 +186,7 @@
       "id": "fill-input-listener-removed",
       "criterion": "fill-follows-pointer",
       "file": "src/components/slider/slider.ts",
-      "find": "  input.addEventListener('input', sync, { signal: lifecycle.signal })\n  sync()",
+      "find": "  lifecycle.listen(input, 'input', sync)\n  sync()",
       "replace": "  sync()",
       "test": "node-fill-pointer"
     },
@@ -194,7 +194,7 @@
       "id": "fill-cross-listener-removed",
       "criterion": "fill-cross-engine",
       "file": "src/components/slider/slider.ts",
-      "find": "  input.addEventListener('input', sync, { signal: lifecycle.signal })\n  sync()",
+      "find": "  lifecycle.listen(input, 'input', sync)\n  sync()",
       "replace": "  sync()",
       "test": "node-fill-cross-engine"
     },

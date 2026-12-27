@@ -90,6 +90,14 @@
       "test": "error"
     },
     {
+      "id": "form-field-required-marker-spacing",
+      "criterion": "required",
+      "file": "src/components/form-field/form-field.css",
+      "find": "  /* the label is a gap flex container: cancel the gap and apply the intended space-1; net 4px */\n  margin-inline-start: calc(var(--y2-space-1) - var(--y2-space-2));",
+      "replace": "  /* the label is a gap flex container: cancel the gap and apply the intended space-1; net 4px */\n  margin-inline-start: var(--y2-space-1);",
+      "test": "required"
+    },
+    {
       "id": "form-field-required-marker-content",
       "criterion": "required",
       "file": "src/components/form-field/form-field.css",

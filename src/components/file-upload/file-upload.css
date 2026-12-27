@@ -56,6 +56,12 @@
   justify-self: start;
 }
 
+/* The remove button composes y2-button, whose display: inline-flex would beat the UA's
+   [hidden] rule — restore it so the controller's hidden toggling renders. */
+.y2-file-upload-remove[hidden] {
+  display: none;
+}
+
 .y2-file-upload-error {
   margin: 0;
   color: var(--y2-color-danger);

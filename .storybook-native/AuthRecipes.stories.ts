@@ -271,7 +271,7 @@ export const SessionStates: Story = {
     <div style="max-width: 360px; display: grid; gap: 16px">
       <p class="y2-overline">Signed in (loading)</p>
       <div style="display: flex; align-items: center; gap: 8px">
-        <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
+        <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">ZA</span></span>
         <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Loading session…</span>
         ${spinner}
       </div>

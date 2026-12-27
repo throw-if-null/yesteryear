@@ -1,5 +1,10 @@
 {
   "tests": {
+    "icons": {
+      "runner": "story-native",
+      "file": "src/components/markdown-editor/storybook/MarkdownEditor.stories.ts",
+      "name": "Default"
+    },
     "create-validates": {
       "runner": "node",
       "file": "src/components/markdown-editor/test/markdown-editor.test.mjs",
@@ -233,6 +238,14 @@
       "find": "    get mode() {\n      lifecycle.assertLive()",
       "replace": "    get mode() {\n      /* lifecycle.assertLive() */",
       "test": "destroy"
+    },
+    {
+      "id": "md-editor-command-icons",
+      "criterion": "default",
+      "file": "src/components/markdown-editor/storybook/MarkdownEditor.stories.ts",
+      "find": "aria-label=\"Bold\"><svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M7.5 5H13A3.5 3.5 0 0 1 13 12H7.5ZM7.5 12H14A3.5 3.5 0 0 1 14 19H7.5Z\"></path></svg></button>",
+      "replace": "aria-label=\"Bold\"></button>",
+      "test": "icons"
     }
   ]
 }

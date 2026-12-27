@@ -35,15 +35,15 @@ export const UserAccountMenu: Story = {
     root.innerHTML = `
       <p class="y2-overline">Signed in</p>
       <div style="display: flex; align-items: center; gap: 8px">
-        ${avatar('MM')}
+        ${avatar('ZA')}
         <div>
-          <p class="y2-text" data-y2-size="sm">Mirza Merdovic</p>
+          <p class="y2-text" data-y2-size="sm">Zorica Alisic</p>
           <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">mirza@example.com</p>
         </div>
       </div>
       <button type="button" class="y2-button" data-y2-variant="ghost"
               popovertarget="account-menu" aria-haspopup="menu" id="account-trigger">
-        ${avatar('MM')} <span>Mirza</span>
+        ${avatar('ZA')} <span>Zorica</span>
       </button>
       <div popover class="y2-chrome y2-menu" id="account-menu" role="menu" tabindex="-1" aria-label="Account">
         <button type="button" class="y2-menu-item" role="menuitem" id="menu-settings">Account settings</button>
@@ -54,9 +54,9 @@ export const UserAccountMenu: Story = {
 
       <p class="y2-overline">Icon-only trigger</p>
       <button type="button" class="y2-button" data-y2-variant="ghost"
-              popovertarget="account-menu-icon" aria-haspopup="menu" aria-label="Account menu MM" id="account-trigger-icon">
+              popovertarget="account-menu-icon" aria-haspopup="menu" aria-label="Account menu ZA" id="account-trigger-icon">
         <span class="y2-avatar" data-y2-size="sm" aria-hidden="true">
-          <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+          <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
         </span>
       </button>
       <div popover class="y2-chrome y2-menu" id="account-menu-icon" role="menu" tabindex="-1" aria-label="Account">
@@ -75,7 +75,7 @@ export const UserAccountMenu: Story = {
     return root
   },
   play: async ({ canvas, step }) => {
-    const trigger = canvas.getByRole('button', { name: /Mirza/ })
+    const trigger = canvas.getByRole('button', { name: /Zorica/ })
     await step('menu-opens: clicking the trigger opens the account menu', async () => {
       await userEvent.click(trigger)
       await waitFor(() => expect(screen.getByRole('menu', { name: 'Account' })).toBeVisible())
@@ -91,7 +91,7 @@ export const UserAccountMenu: Story = {
       await expect(trigger).toHaveFocus()
     })
     const iconTrigger = document.getElementById('account-trigger-icon') as HTMLElement
-    await expect(iconTrigger).toHaveAccessibleName('Account menu MM')
+    await expect(iconTrigger).toHaveAccessibleName('Account menu ZA')
   },
 }
 
@@ -165,7 +165,7 @@ export const SessionStates: Story = {
     <div style="max-width: 360px; display: grid; gap: 16px">
       <p class="y2-overline">Loading</p>
       <div style="display: flex; align-items: center; gap: 8px" role="status" aria-live="polite">
-        <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">MM</span></span>
+        <span class="y2-avatar" data-y2-size="sm"><span class="y2-avatar-fallback" aria-hidden="true">ZA</span></span>
         <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">Loading session…</span>
         <span class="y2-spinner" aria-hidden="true"></span>
       </div>

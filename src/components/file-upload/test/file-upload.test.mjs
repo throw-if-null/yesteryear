@@ -21,7 +21,7 @@ const canonical = () => `
       <span>Drop an image here, or click to browse</span>
     </label>
     <img class="y2-file-upload-preview" alt="" hidden>
-    <button type="button" class="y2-file-upload-remove" hidden>Remove</button>
+    <button type="button" class="y2-button y2-file-upload-remove" hidden>Remove</button>
     <label class="y2-label" for="root-alt">Alt text</label>
     <input class="y2-input" id="root-alt" name="cover-alt" required>
     <label class="y2-label" for="root-caption">Caption</label>
@@ -126,7 +126,7 @@ for (const engine of ENGINES) {
     })
 
     test('validation: not-a-button', async () => {
-      const body = canonical().replace('<button type="button" class="y2-file-upload-remove" hidden>Remove</button>', '<span class="y2-file-upload-remove" hidden>Remove</span>')
+      const body = canonical().replace('<button type="button" class="y2-button y2-file-upload-remove" hidden>Remove</button>', '<span class="y2-file-upload-remove" hidden>Remove</span>')
       const { context, page } = await openPage(browser, body)
       const err = await create(page)
       assert.equal(err.code, 'file-upload/not-a-button')

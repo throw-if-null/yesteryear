@@ -18,10 +18,10 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
   }
 }
 
-const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
-const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
-const TALL = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%22320%22%3E%3Crect%20width%3D%2260%22%20height%3D%22320%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E'
-const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#ccc"/></svg>')
+const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L30%2026%20L53%2047%20L70%2031%20L100%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L96%2026%20L168%2047%20L224%2031%20L320%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+const TALL = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%22320%22%3E%3Crect%20width%3D%2260%22%20height%3D%22320%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Crect%20y%3D%22200%22%20width%3D%2260%22%20height%3D%22120%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#e5e7e9"/><circle cx="79" cy="17" r="6" fill="#9aa0a6"/><path d="M0 60 L30 26 L53 47 L70 31 L100 60 Z" fill="#9aa0a6"/></svg>')
 
 const meta = {
   title: 'Components/Figure',
@@ -33,7 +33,7 @@ type Story = StoryObj
 export const PlainImage: Story = {
   render: () => `
     <figure class="y2-figure">
-      <img src="${SVG}" alt="A grey rectangle">
+      <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       <figcaption class="y2-figure-caption">
         A caption that complements the alt text.
         <span class="y2-figure-credit">Photo: roach</span>
@@ -102,7 +102,7 @@ export const PictureAndSrcset: Story = {
     <figure class="y2-figure">
       <picture>
         <source srcset="${SVG_B64} 1x, ${SVG_B64} 2x">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </picture>
       <figcaption class="y2-figure-caption">Caption for the picture.</figcaption>
     </figure>`,
@@ -133,13 +133,13 @@ export const FocalPoint: Story = {
   render: () => `
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
       <figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 1; --y2-figure-focal-point: 20% 30%">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
       <figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 1; --y2-figure-focal-point: 80% 70%">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
       <figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 1">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
       </figure>
     </div>`,
   play: async ({ canvasElement, step }) => {
@@ -169,15 +169,15 @@ export const Frame: Story = {
   render: () => `
     <div style="display: grid; gap: 16px">
       <figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 16 / 9">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
         <figcaption class="y2-figure-caption">Wide frame caption.</figcaption>
       </figure>
       <figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 9 / 16; width: 120px">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
         <figcaption class="y2-figure-caption">Tall frame caption.</figcaption>
       </figure>
       <figure class="y2-figure" data-y2-variant="frame">
-        <img src="${SVG}" alt="A grey rectangle">
+        <img src="${SVG}" alt="A placeholder image with a mountain and sun">
         <figcaption class="y2-figure-caption">Natural frame caption.</figcaption>
       </figure>
     </div>`,
@@ -241,10 +241,10 @@ export const WideAndTall: Story = {
   render: () => `
     <div style="width: 320px" id="wrap">
       <figure class="y2-figure">
-        <img src="${WIDE}" alt="A wide grey rectangle">
+        <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
       </figure>
       <figure class="y2-figure">
-        <img src="${TALL}" alt="A tall grey rectangle">
+        <img src="${TALL}" alt="A tall placeholder image with a mountain and sun">
       </figure>
     </div>`,
   play: async ({ canvasElement, step }) => {

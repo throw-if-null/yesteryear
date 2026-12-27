@@ -159,6 +159,11 @@
       "runner": "story-native",
       "file": "src/components/select/storybook/Select.stories.ts",
       "name": "Listbox Open Checked"
+    },
+    "story-form-value": {
+      "runner": "story-native",
+      "file": "src/components/select/storybook/Select.stories.ts",
+      "name": "Form Value"
     }
   },
   "mutations": [
@@ -526,16 +531,16 @@
       "id": "positioning-args-swapped",
       "criterion": "placement",
       "file": "src/components/select/select.ts",
-      "find": "    positioning ??= positionPopup(trigger, popup, { placement, sideOffset })\n    openListeners ??= listenWhileOpen()\n    const option = selectedOption()",
-      "replace": "    positioning ??= positionPopup(popup, trigger, { placement, sideOffset })\n    openListeners ??= listenWhileOpen()\n    const option = selectedOption()",
+      "find": "    positioning ??= positionPopup(trigger, popup, { placement, sideOffset })\n    listenWhileOpen()\n    const option = selectedOption()",
+      "replace": "    positioning ??= positionPopup(popup, trigger, { placement, sideOffset })\n    listenWhileOpen()\n    const option = selectedOption()",
       "test": "node-placement-default"
     },
     {
       "id": "positioning-second-write-removed",
       "criterion": "placement",
       "file": "src/components/select/select.ts",
-      "find": "      positioning.update()\n      openListeners ??= listenWhileOpen()",
-      "replace": "      openListeners ??= listenWhileOpen()",
+      "find": "      positioning.update()\n      listenWhileOpen()",
+      "replace": "      listenWhileOpen()",
       "test": "node-placement-end"
     },
     {
@@ -886,8 +891,8 @@
       "id": "realm-pointerdown-listener-global",
       "criterion": "listeners in the element's own document",
       "file": "src/components/select/select.ts",
-      "find": "    document.addEventListener('pointerdown', event => {",
-      "replace": "    globalThis.document.addEventListener('pointerdown', event => {",
+      "find": "    lifecycle.listen(document, 'pointerdown', onPointerDown as EventListener, { capture: true })",
+      "replace": "    lifecycle.listen(globalThis.document, 'pointerdown', onPointerDown as EventListener, { capture: true })",
       "test": "node-realm-iframe"
     },
     {
@@ -913,6 +918,14 @@
       "find": "    await userEvent.click(trigger)\n    await waitFor(() => expect(screen.getByRole('listbox'",
       "replace": "    await waitFor(() => expect(screen.getByRole('listbox'",
       "test": "story-listbox-open"
+    },
+    {
+      "id": "form-value-submit-unstyled",
+      "criterion": "form-value",
+      "file": "src/components/select/storybook/Select.stories.ts",
+      "find": "    <button type=\"submit\" class=\"y2-button\">Submit</button>",
+      "replace": "    <button type=\"submit\">Submit</button>",
+      "test": "story-form-value"
     }
   ]
 }

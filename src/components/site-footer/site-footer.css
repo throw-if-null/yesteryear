@@ -1,0 +1,82 @@
+/* The site-footer family is CSS-only: a semantic footer landmark with brand/copyright,
+   link columns and an optional newsletter/action slot. The consumer owns all content,
+   navigation labels and the live region; no JavaScript is required. */
+.y2-site-footer {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--y2-space-4);
+  padding: var(--y2-space-5) var(--y2-space-4);
+  border-top: var(--y2-border-width) solid var(--y2-color-border);
+  background-color: var(--y2-color-surface);
+  color: var(--y2-color-text);
+}
+
+.y2-site-footer[data-y2-variant="compact"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--y2-space-3);
+}
+
+.y2-site-footer-brand {
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-bold);
+  overflow-wrap: break-word;
+}
+
+.y2-site-footer-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--y2-space-4);
+}
+
+.y2-site-footer-column {
+  display: grid;
+  gap: var(--y2-space-2);
+  min-width: 0;
+}
+
+.y2-site-footer-column > h2,
+.y2-site-footer-column > h3 {
+  margin: 0;
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-xs);
+  font-weight: var(--y2-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--y2-color-text-muted);
+}
+
+.y2-site-footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--y2-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.y2-site-footer-links a {
+  color: var(--y2-color-text-muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.y2-site-footer-links a:hover {
+  color: var(--y2-color-text);
+}
+
+.y2-site-footer-links a:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+.y2-site-footer-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--y2-space-2);
+  align-items: center;
+}

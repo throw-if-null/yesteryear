@@ -80,6 +80,7 @@
       "import": "./dist/components/sheet/sheet.js"
     },
     "./components/sheet/style.css": "./dist/components/sheet/style.css",
+    "./components/site-footer/style.css": "./dist/components/site-footer/style.css",
     "./components/slider": {
       "types": "./dist/components/slider/slider.d.ts",
       "import": "./dist/components/slider/slider.js"

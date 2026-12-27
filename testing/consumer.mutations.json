@@ -692,6 +692,14 @@
       "find": "    <section aria-labelledby=\"tag-heading\">\n      <h2 class=\"y2-overline\" id=\"tag-heading\">Tag</h2>\n      <ul class=\"y2-tag-list\">\n        <li><a class=\"y2-tag\" href=\"#tag-heading\">TypeScript</a></li>\n        <li><button type=\"button\" class=\"y2-tag\" aria-pressed=\"true\">CSS</button></li>\n      </ul>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-site-footer",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"site-footer-heading\">\n      <h2 class=\"y2-overline\" id=\"site-footer-heading\">SiteFooter</h2>\n      <footer class=\"y2-site-footer\" data-y2-variant=\"compact\">\n        <div class=\"y2-site-footer-brand\">© 2026 Yesteryear</div>\n        <nav class=\"y2-site-footer-links\" aria-label=\"Footer\">\n          <a href=\"#site-footer-heading\">Docs</a>\n        </nav>\n      </footer>\n    </section>",
+      "replace": "    <section aria-labelledby=\"site-footer-heading\">\n      <h2 class=\"y2-overline\" id=\"site-footer-heading\">SiteFooter</h2>\n      <p>plain text</p>\n    </section>",
+      "test": "css-only-page",
+      "criterion": "css-only-page"
     }
   ]
 }

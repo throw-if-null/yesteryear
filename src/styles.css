@@ -38,6 +38,7 @@
 @import "./components/select/select.css" layer(y2);
 @import "./components/separator/separator.css" layer(y2);
 @import "./components/sheet/sheet.css" layer(y2);
+@import "./components/site-footer/site-footer.css" layer(y2);
 @import "./components/slider/slider.css" layer(y2);
 @import "./components/spinner/spinner.css" layer(y2);
 @import "./components/tag/tag.css" layer(y2);

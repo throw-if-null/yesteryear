@@ -1,0 +1,103 @@
+{
+  "tests": {
+    "compact": {
+      "runner": "story-native",
+      "file": "src/components/site-footer/storybook/SiteFooter.stories.ts",
+      "name": "Compact"
+    },
+    "multi-column": {
+      "runner": "story-native",
+      "file": "src/components/site-footer/storybook/SiteFooter.stories.ts",
+      "name": "Multi Column"
+    },
+    "newsletter-slot": {
+      "runner": "story-native",
+      "file": "src/components/site-footer/storybook/SiteFooter.stories.ts",
+      "name": "Newsletter Slot"
+    },
+    "long-links": {
+      "runner": "story-native",
+      "file": "src/components/site-footer/storybook/SiteFooter.stories.ts",
+      "name": "Long Links"
+    },
+    "all-palettes": {
+      "runner": "story-native",
+      "file": "src/components/site-footer/storybook/SiteFooter.stories.ts",
+      "name": "All Palettes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "compact-display",
+      "criterion": "site-footer-compact",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;",
+      "replace": "  display: block;",
+      "test": "compact"
+    },
+    {
+      "id": "compact-flex-wrap",
+      "criterion": "site-footer-compact",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;\n  justify-content: space-between;",
+      "test": "compact"
+    },
+    {
+      "id": "multi-column-display",
+      "criterion": "site-footer-multi-column",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));",
+      "replace": "  display: flex;",
+      "test": "multi-column"
+    },
+    {
+      "id": "multi-column-navs",
+      "criterion": "site-footer-multi-column",
+      "file": "src/components/site-footer/storybook/SiteFooter.stories.ts",
+      "find": "<nav class=\"y2-site-footer-column\" aria-labelledby=\"col-company\">",
+      "replace": "<nav class=\"y2-site-footer-column\">",
+      "test": "multi-column"
+    },
+    {
+      "id": "newsletter-slot-display",
+      "criterion": "site-footer-newsletter-slot",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  gap: var(--y2-space-2);\n  align-items: center;",
+      "replace": "  display: block;",
+      "test": "newsletter-slot"
+    },
+    {
+      "id": "newsletter-slot-wrap",
+      "criterion": "site-footer-newsletter-slot",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  gap: var(--y2-space-2);\n  align-items: center;",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  gap: var(--y2-space-2);\n  align-items: center;",
+      "test": "newsletter-slot"
+    },
+    {
+      "id": "long-links-overflow-wrap",
+      "criterion": "site-footer-long-links",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  color: var(--y2-color-text-muted);\n  text-decoration: none;\n  overflow-wrap: anywhere;",
+      "replace": "  color: var(--y2-color-text-muted);\n  text-decoration: none;\n  overflow-wrap: normal;",
+      "test": "long-links"
+    },
+    {
+      "id": "all-palettes-background",
+      "criterion": "site-footer-all-palettes",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  background-color: var(--y2-color-surface);",
+      "replace": "  background-color: transparent;",
+      "test": "all-palettes"
+    },
+    {
+      "id": "all-palettes-color",
+      "criterion": "site-footer-all-palettes",
+      "file": "src/components/site-footer/site-footer.css",
+      "find": "  background-color: var(--y2-color-surface);\n  color: var(--y2-color-text);",
+      "replace": "  background-color: var(--y2-color-surface);\n  color: var(--y2-color-text-muted);",
+      "test": "all-palettes"
+    }
+  ]
+}

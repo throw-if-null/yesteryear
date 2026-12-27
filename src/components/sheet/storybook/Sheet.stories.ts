@@ -62,12 +62,15 @@ function destroyOwned(mount: Element): void {
 
 // Renders the markup and creates the controller of each sheet in it, as a consumer's script does.
 // `showModal()` needs the sheet on the page, and Storybook adds the returned element to the page
-// right after the render function returns, so the sheet `openId` opens in a microtask.
-function renderSheets(mount: Element, html: string, openId?: string): HTMLElement {
+// right after the render function returns, so the sheet `openId` opens in a microtask — but only
+// on a story's own canvas, where the visual capture needs it open. The Docs page mounts every
+// story at once, and two auto-opened sheets would collide in the middle of the screen; there the
+// trigger opens the sheet instead, one at a time.
+function renderSheets(mount: Element, html: string, openId?: string, viewMode?: string): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = html
   for (const sheet of root.querySelectorAll('dialog')) own(mount, createSheet(sheet))
-  const opened = openId ? root.querySelector<HTMLDialogElement>(`#${openId}`) : null
+  const opened = openId && viewMode !== 'docs' ? root.querySelector<HTMLDialogElement>(`#${openId}`) : null
   if (opened) queueMicrotask(() => opened.showModal())
   return root
 }
@@ -102,7 +105,7 @@ export default meta
 type Story = StoryObj
 
 export const OpenRight: Story = {
-  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-right', 'right'), 'sheet-right'),
+  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-right', 'right'), 'sheet-right', context.viewMode),
   play: async ({ context, step }) => {
     const sheet = await screen.findByRole('dialog', { name: 'Settings' })
 
@@ -138,7 +141,7 @@ export const OpenRight: Story = {
 }
 
 export const OpenLeft: Story = {
-  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-left', 'left'), 'sheet-left'),
+  render: (_args, context) => renderSheets(context.canvasElement, settingsSheet('sheet-left', 'left'), 'sheet-left', context.viewMode),
   play: async ({ step }) => {
     const sheet = await screen.findByRole('dialog', { name: 'Settings' })
 

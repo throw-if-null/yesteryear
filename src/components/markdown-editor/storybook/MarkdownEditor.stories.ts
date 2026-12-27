@@ -40,6 +40,27 @@ function baseMarkup(): string {
     </div>`
 }
 
+// The handle of each rendered editor, keyed by its root: the render owns the controller, so the
+// stories work by hand, and a play that needs the handle (AppPreview's command) retrieves it.
+const handles = new WeakMap<Element, ReturnType<typeof createMarkdownEditor>>()
+
+// Every story's render: the markup, the controller owned by the mount, and the app-owned demo
+// renderer the MDX documents - so Preview and Split show rendered content by hand and not only
+// inside AppPreview's play. The seeded text gives the panes real content at rest.
+function renderEditor(mount: Element, width = ''): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = width ? `<div style="width: ${width}">${baseMarkup()}</div>` : baseMarkup()
+  const editorRoot = root.querySelector('.y2-markdown-editor')!
+  handles.set(editorRoot, own(mount, createMarkdownEditor(editorRoot)))
+  const textarea = editorRoot.querySelector('textarea') as HTMLTextAreaElement
+  const preview = editorRoot.querySelector('.y2-markdown-editor-preview')!
+  // The app-owned renderer (demo only): the package ships no Markdown parser (D-52).
+  textarea.addEventListener('input', () => { preview.innerHTML = textarea.value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') })
+  textarea.value = 'Hello **important** world'
+  preview.innerHTML = 'Hello <strong>important</strong> world'
+  return root
+}
+
 const meta = {
   title: 'Components/MarkdownEditor',
   beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
@@ -49,10 +70,8 @@ export default meta
 type Story = StoryObj
 
 export const Default: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, canvasElement, context, step }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
+  render: (_args, context) => renderEditor(context.canvasElement),
+  play: async ({ canvas, canvasElement, step }) => {
     await step('every command button renders its glyph', async () => {
       const buttons = Array.from(canvasElement.querySelectorAll('[data-y2-command]')) as HTMLElement[]
       for (const button of buttons) {
@@ -69,10 +88,8 @@ export const Default: Story = {
 }
 
 export const Formatting: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, context, step }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
+  render: (_args, context) => renderEditor(context.canvasElement),
+  play: async ({ canvas, step }) => {
     const textarea = canvas.getByRole('textbox')
     const bold = canvas.getByRole('button', { name: 'Bold' })
     await step('bold wraps selected text and re-selects it', async () => {
@@ -135,10 +152,8 @@ export const Formatting: Story = {
 }
 
 export const Shortcuts: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, context }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
+  render: (_args, context) => renderEditor(context.canvasElement),
+  play: async ({ canvas }) => {
     const textarea = canvas.getByRole('textbox')
     const ta = textarea as HTMLTextAreaElement
     ta.value = 'hi'
@@ -151,10 +166,8 @@ export const Shortcuts: Story = {
 }
 
 export const Modes: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, context }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
+  render: (_args, context) => renderEditor(context.canvasElement),
+  play: async ({ canvas }) => {
     const split = canvas.getByRole('button', { name: 'Split' })
     await userEvent.click(split)
     const root = document.querySelector('.y2-markdown-editor')!
@@ -164,12 +177,12 @@ export const Modes: Story = {
 }
 
 export const ToggleGroupComposition: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, context }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
-    const group = editorRoot.querySelector('[role="group"]')!
-    own(context.canvasElement, createToggleGroup(group))
+  render: (_args, context) => {
+    const root = renderEditor(context.canvasElement)
+    own(context.canvasElement, createToggleGroup(root.querySelector('[role="group"]')!))
+    return root
+  },
+  play: async ({ canvas }) => {
     const split = canvas.getByRole('button', { name: 'Split' })
     await userEvent.click(split)
     const root = document.querySelector('.y2-markdown-editor')!
@@ -178,14 +191,11 @@ export const ToggleGroupComposition: Story = {
 }
 
 export const AppPreview: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, context }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    const handle = own(context.canvasElement, createMarkdownEditor(editorRoot))
-    const textarea = canvas.getByRole('textbox')
+  render: (_args, context) => renderEditor(context.canvasElement),
+  play: async ({ canvas }) => {
+    const handle = handles.get(document.querySelector('.y2-markdown-editor')!)!
     const preview = document.querySelector('.y2-markdown-editor-preview')!
-    textarea.addEventListener('input', () => { preview.innerHTML = (textarea as HTMLTextAreaElement).value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') })
-    const ta = textarea as HTMLTextAreaElement
+    const ta = canvas.getByRole('textbox') as HTMLTextAreaElement
     ta.value = 'Hello important world'
     ta.selectionStart = 6
     ta.selectionEnd = 15
@@ -195,12 +205,10 @@ export const AppPreview: Story = {
 }
 
 export const Disabled: Story = {
-  render: () => baseMarkup(),
-  play: async ({ canvas, context }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    const ta = editorRoot.querySelector('textarea') as HTMLTextAreaElement
+  render: (_args, context) => renderEditor(context.canvasElement),
+  play: async ({ canvas }) => {
+    const ta = document.querySelector('.y2-markdown-editor textarea') as HTMLTextAreaElement
     ta.disabled = true
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
     ta.value = 'hi'
     ta.selectionStart = 0
     ta.selectionEnd = 2
@@ -211,11 +219,9 @@ export const Disabled: Story = {
 }
 
 export const SplitResponsive: Story = {
-  render: () => `<div style="width: 320px">${baseMarkup()}</div>`,
-  play: async ({ context }) => {
-    const editorRoot = document.querySelector('.y2-markdown-editor')!
-    editorRoot.setAttribute('data-y2-mode', 'split')
-    own(context.canvasElement, createMarkdownEditor(editorRoot))
+  render: (_args, context) => renderEditor(context.canvasElement, '320px'),
+  play: async () => {
+    document.querySelector('.y2-markdown-editor')!.setAttribute('data-y2-mode', 'split')
     const root = document.querySelector('.y2-markdown-editor')!
     const overflow = root.scrollWidth > root.clientWidth + 1
     expect(overflow).toBe(false)

@@ -118,16 +118,25 @@ export const Right: Story = {
   },
 }
 
+function renderClosingPanel(mount: Element, withCloseButton: boolean): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = layout('left', '<button type="button" class="y2-button">Inside</button>', withCloseButton ? closeButton : '')
+  const panel = root.querySelector('section')!
+  own(mount, createDockedPanel(panel))
+  // The consumer's close, as the MDX documents it: the button is consumer-owned markup with the
+  // consumer's listener, and the close request is where Escape lands. Both hide the panel, so the
+  // story works by hand and not only inside its play assertions.
+  panel.addEventListener('y2:docked-panel-close-request', () => { panel.hidden = true })
+  panel.querySelector('button[aria-label="Close"]')?.addEventListener('click', () => { panel.hidden = true })
+  return root
+}
+
 export const ClosesWithButtonAndEscape: Story = {
-  render: () => {
-    const root = document.createElement('div')
-    root.innerHTML = layout('left', '<button type="button" class="y2-button">Inside</button>', closeButton)
-    createDockedPanel(root.querySelector('section')!)
-    return root
-  },
+  render: (_args, context) => renderClosingPanel(context.canvasElement, true),
   play: async ({ canvas, step }) => {
     const title = canvas.getByText('Item 2')
     const close = canvas.getByRole('button', { name: 'Close' })
+    const panel = canvas.getByRole('region', { name: 'Item 2' })
 
     await step('header-colors: the close button has the color of the title', async () => {
       await expect(getComputedStyle(close).color).toBe(getComputedStyle(title).color)
@@ -136,19 +145,22 @@ export const ClosesWithButtonAndEscape: Story = {
     // The close action is the consumer's: a click listener, as any consumer script adds one.
     const onClose = fn()
     close.addEventListener('click', onClose)
-    await step('close-click-once: a click runs the close handler once', async () => {
+    await step('close-click-once: a click runs the close handler once and hides the panel', async () => {
       await userEvent.click(close)
       await expect(onClose).toHaveBeenCalledOnce()
+      await expect(panel.hidden).toBe(true)
+      panel.hidden = false
     })
 
     // The Escape half of the story's name: the controller reports a close request for it, and
     // the consumer's listener is what closes.
     const requests = fn()
-    canvas.getByRole('region', { name: 'Item 2' }).addEventListener('y2:docked-panel-close-request', requests)
-    await step('escape-requests-close: Escape inside the panel emits one close request', async () => {
+    panel.addEventListener('y2:docked-panel-close-request', requests)
+    await step('escape-requests-close: Escape inside the panel emits one close request and hides it', async () => {
       close.focus()
       await userEvent.keyboard('{Escape}')
       await expect(requests).toHaveBeenCalledOnce()
+      await expect(panel.hidden).toBe(true)
     })
   },
 }
@@ -167,9 +179,7 @@ const selectMarkup = `
   </div>`
 
 function renderEscapePanel(mount: Element): HTMLElement {
-  const root = document.createElement('div')
-  root.innerHTML = layout('left', '<button type="button" class="y2-button" id="inside">Inside</button>')
-  own(mount, createDockedPanel(root.querySelector('section')!))
+  const root = renderClosingPanel(mount, false)
   return root
 }
 
@@ -181,12 +191,13 @@ export const EscapeRequestsClose: Story = {
     const requests = fn()
     panel.addEventListener('y2:docked-panel-close-request', requests)
 
-    await step('escape-requests-close: Escape inside the panel emits one close request', async () => {
+    await step('escape-requests-close: Escape inside the panel emits one close request and hides it', async () => {
       inside.focus()
       await userEvent.keyboard('{Escape}')
       await expect(requests).toHaveBeenCalledOnce()
       const event = requests.mock.calls[0][0] as CustomEvent
       await expect(event.detail).toEqual({ reason: 'escape' })
+      await expect(panel.hidden).toBe(true)
     })
   },
 }

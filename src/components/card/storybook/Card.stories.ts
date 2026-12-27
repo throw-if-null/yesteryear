@@ -68,7 +68,6 @@ export const WithMedia: Story = {
     </article>`,
   play: async ({ canvasElement }) => {
     const media = canvasElement.querySelector('.y2-card-media') as HTMLElement
-    const img = media.querySelector('img') as HTMLElement
     await expect(getComputedStyle(media).overflow).toBe('hidden')
     const card = canvasElement.querySelector('.y2-card') as HTMLElement
     await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth)

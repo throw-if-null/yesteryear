@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog list</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Posts</h1>
+
+  <div id="post-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+    <article class="y2-card">
+      <div class="y2-card-media">
+        <figure class="y2-cover-image" data-y2-variant="thumbnail">
+          <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E" alt="">
+        </figure>
+      </div>
+      <div class="y2-card-body">
+        <p class="y2-overline">Engineering</p>
+        <h2 class="y2-card-title"><a href="/posts/1">How we ship a design system</a></h2>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+        <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+          <time datetime="2026-12-26">2026-12-26</time> · 5 min read
+        </p>
+        <ul class="y2-tag-list">
+          <li><a class="y2-tag" href="/tags/typescript">TypeScript</a></li>
+          <li><a class="y2-tag" href="/tags/css">CSS</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="y2-card">
+      <div class="y2-card-media">
+        <figure class="y2-cover-image" data-y2-variant="thumbnail">
+          <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ddd%22%2F%3E%3C%2Fsvg%3E" alt="">
+        </figure>
+      </div>
+      <div class="y2-card-body">
+        <p class="y2-overline">Design</p>
+        <h2 class="y2-card-title"><a href="/posts/2">Color and contrast notes</a></h2>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Another excerpt for the second post.</p>
+        <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+          <time datetime="2026-12-20">2026-12-20</time> · 3 min read
+        </p>
+        <ul class="y2-tag-list">
+          <li><a class="y2-tag" href="/tags/color">Color</a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="y2-card">
+      <div class="y2-card-media">
+        <figure class="y2-cover-image" data-y2-variant="thumbnail">
+          <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23eee%22%2F%3E%3C%2Fsvg%3E" alt="">
+        </figure>
+      </div>
+      <div class="y2-card-body">
+        <p class="y2-overline">Engineering</p>
+        <h2 class="y2-card-title"><a href="/posts/3">Pagination is app-owned</a></h2>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A third excerpt.</p>
+        <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+          <time datetime="2026-12-10">2026-12-10</time> · 2 min read
+        </p>
+        <ul class="y2-tag-list">
+          <li><a class="y2-tag" href="/tags/routing">Routing</a></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <h2>Plain list (no scripts)</h2>
+  <div id="plain">
+    <article class="y2-card">
+      <div class="y2-card-body">
+        <h2 class="y2-card-title"><a href="/posts/4">A plain card</a></h2>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Renders without JavaScript.</p>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

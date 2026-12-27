@@ -1,0 +1,84 @@
+/* The site-header family is CSS-only: a blog header bar with brand, primary nav and actions.
+   The consumer owns the <header>/<nav> semantics, the current-page state and any mobile
+   navigation; no controller ships with this family. */
+.y2-site-header {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--y2-space-2) var(--y2-space-4);
+  padding: var(--y2-space-3) var(--y2-space-4);
+  background-color: var(--y2-color-surface);
+  color: var(--y2-color-text);
+  border-bottom: var(--y2-border-width) solid var(--y2-color-border);
+}
+
+.y2-site-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--y2-space-2);
+  min-height: var(--y2-control-height);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-md);
+  font-weight: var(--y2-font-weight-bold);
+  color: var(--y2-color-text);
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.y2-site-header-brand:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+.y2-site-header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--y2-space-1) var(--y2-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.y2-site-header-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--y2-control-height);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  color: var(--y2-color-text-muted);
+  text-decoration: none;
+  border-radius: var(--y2-radius-sm);
+}
+
+.y2-site-header-nav a:hover {
+  color: var(--y2-color-text);
+  background-color: var(--y2-color-surface-hover);
+}
+
+.y2-site-header-nav a:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+.y2-site-header-nav a[aria-current="page"],
+.y2-site-header-nav a[aria-current="true"] {
+  color: var(--y2-color-text);
+  font-weight: var(--y2-font-weight-bold);
+  background-color: var(--y2-color-surface-hover);
+}
+
+.y2-site-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--y2-space-2);
+  margin-inline-start: auto;
+}
+
+@media (forced-colors: active) {
+  .y2-site-header {
+    border-bottom-color: CanvasText;
+  }
+}

@@ -180,7 +180,7 @@ exported palette API keeps its hex strings.
 ## Components
 
 The markup-only families need no JavaScript: `Alert`, `Avatar`, `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
-`Badge`, `Card`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Callout`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField`, `Spinner`, `SiteFooter` and `Tag`. The others have a controller:
+`Badge`, `Card`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Callout`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField`, `Spinner`, `SiteFooter`, `Tag` and `SiteHeader`. The others have a controller:
 `Dialog`, `AlertDialog`, `Sheet`, `CodeBlock`, `DockedPanel`, `DropdownMenu`, `FileUpload`, `PasswordInput`, `Select`, `Slider`,
 `TagInput`, `Toast`, `Toggle`, `ToggleGroup`, `Toolbar`, `Tooltip` and `MarkdownEditor`.
 
@@ -381,6 +381,8 @@ accessibility violation anywhere in `<body>`.
   (post metadata, save/autosave status, publish/unpublish).
 - The "Account recipes" page, `.storybook-native/AccountRecipes.mdx`, documents the account chrome recipe pack
   (user/account menu, sign-out control/confirmation).
+- The "Post list recipes" page, `.storybook-native/PostListRecipes.mdx`, documents the blog post list recipe
+  pack (PostCard vertical/horizontal, PostList single column and responsive grid).
 
 ### Visual regression
 

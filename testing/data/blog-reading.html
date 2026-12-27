@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog reading</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <figure class="y2-cover-image" style="--y2-cover-image-focal-point: 30% 40%">
+    <picture>
+      <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221200%22%20height%3D%22514%22%3E%3Crect%20width%3D%221200%22%20height%3D%22514%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E" alt="A grey rectangle">
+    </picture>
+    <figcaption class="y2-cover-image-caption">
+      A caption for the hero image.
+      <span class="y2-cover-image-credit">Photo: roach</span>
+    </figcaption>
+  </figure>
+
+  <p class="y2-overline">Engineering</p>
+  <h1>How we ship a design system</h1>
+  <p class="y2-text">
+    <span class="y2-avatar" data-y2-size="sm">
+      <span class="y2-avatar-fallback" aria-hidden="true">MM</span>
+    </span>
+    By Mirza Merdovic · 2026-12-26
+  </p>
+
+  <article class="y2-article" id="article">
+    <p>The first paragraph of the post, with <mark>highlighted</mark> text and a <a href="#x">link</a>.</p>
+
+    <div class="y2-code-block" data-y2-line-numbers id="code">
+      <div class="y2-code-block-header">
+        <span class="y2-code-block-title">example.ts</span>
+        <span class="y2-code-block-language">TypeScript</span>
+        <div class="y2-code-block-actions">
+          <button type="button" class="y2-button y2-code-block-wrap" data-y2-variant="ghost" data-y2-size="sm" aria-pressed="false">Wrap</button>
+          <button type="button" class="y2-button y2-code-block-copy" data-y2-variant="ghost" data-y2-size="sm">Copy</button>
+          <span class="y2-code-block-status" role="status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+      </div>
+      <pre class="y2-code-block-pre"><code class="y2-code-block-code"><span class="y2-code-block-line"><span data-y2-token="keyword">const</span> x = <span data-y2-token="number">1</span></span>
+<span class="y2-code-block-line"><span data-y2-token="keyword">const</span> y = <span data-y2-token="number">2</span></span></code></pre>
+    </div>
+
+    <figure class="y2-figure" data-y2-variant="frame" style="aspect-ratio: 4 / 3; --y2-figure-focal-point: 25% 75%" id="figure">
+      <picture>
+        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23999%22%2F%3E%3C%2Fsvg%3E" alt="A grey rectangle">
+      </picture>
+      <figcaption class="y2-figure-caption">
+        A figure caption.
+        <span class="y2-figure-credit">Photo: roach</span>
+      </figcaption>
+    </figure>
+
+    <blockquote>
+      <p>A quote from the author.</p>
+    </blockquote>
+
+    <table>
+      <caption>Comparison</caption>
+      <thead>
+        <tr><th>Family</th><th>Controller</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Alert</td><td>No</td></tr>
+        <tr><td>Code block</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+
+    <div class="y2-alert" role="status" id="note">
+      <div>
+        <p class="y2-alert-title">Note</p>
+        <p class="y2-alert-description">An inline alert in the article.</p>
+      </div>
+    </div>
+  </article>
+
+  <h2>Plain article (no scripts)</h2>
+  <article class="y2-article" id="plain">
+    <p>The article body stays readable without JavaScript, and the code below keeps its raw text.</p>
+    <pre><code>const x = 1
+const y = 2</code></pre>
+  </article>
+
+  <script type="module">
+    import { createCodeBlock } from './components/code-block/code-block.js'
+    window.blogReadingReady = false
+    const codeRoot = document.getElementById('code')
+    if (codeRoot) {
+      window.blogReadingHandle = createCodeBlock(codeRoot)
+    }
+    // stub the clipboard and expose the captured text
+    window.__copied = null
+    try {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (t) => { window.__copied = t; return undefined } },
+        configurable: true,
+        writable: true,
+      })
+    } catch (e) {
+      if (!navigator.clipboard) navigator.clipboard = { writeText: async (t) => { window.__copied = t; return undefined } }
+    }
+    window.blogReadingReady = true
+  </script>
+</body>
+</html>

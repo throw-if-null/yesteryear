@@ -65,7 +65,7 @@ export const AddAndRemove: Story = {
 
     await step('constrained wrap keeps entry on chip row', async () => {
       const wrap = document.createElement('div')
-      wrap.innerHTML = `<div class="y2-tag-input" style="width:320px">
+      wrap.innerHTML = `<div class="y2-tag-input" style="width:320px; align-items: flex-start">
         <ul class="y2-tag-input-list"></ul>
         <input class="y2-input y2-tag-input-entry" name="tags-entry" aria-label="Add a tag">
         <input type="hidden" name="tags" value="retro,design-system,components">
@@ -73,10 +73,13 @@ export const AddAndRemove: Story = {
       context.canvasElement.appendChild(wrap)
       const c = wrap.querySelector('.y2-tag-input') as HTMLElement
       enhance(context.canvasElement, c)
-      const list = c.querySelector('.y2-tag-input-list') as HTMLElement
       const input = c.querySelector('.y2-tag-input-entry') as HTMLElement
-      const ls = getComputedStyle(list)
-      await expect(ls.minInlineSize).toBe('0px')
+      const chips = Array.from(c.querySelectorAll('.y2-tag-input-tag')) as HTMLElement[]
+      const lastChip = chips[chips.length - 1]
+      const inputBox = input.getBoundingClientRect()
+      const lastChipBox = lastChip.getBoundingClientRect()
+
+      await expect(Math.abs(inputBox.top - lastChipBox.top)).toBeLessThan(3)
       wrap.remove()
     })
 

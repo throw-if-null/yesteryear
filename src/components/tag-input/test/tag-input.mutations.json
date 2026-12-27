@@ -318,11 +318,11 @@
       "test": "css-contract"
     },
     {
-      "id": "tag-input-list-min-inline-size",
+      "id": "tag-input-list-display-contents",
       "criterion": "constrained-wrap",
       "file": "src/components/tag-input/tag-input.css",
-      "find": "  min-inline-size: 0;",
-      "replace": "  /* min-inline-size: 0; */",
+      "find": "  display: contents;",
+      "replace": "  display: flex;\n  flex-wrap: wrap;",
       "test": "constrained-wrap"
     }
   ]

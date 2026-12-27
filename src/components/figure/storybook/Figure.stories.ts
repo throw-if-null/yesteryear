@@ -243,7 +243,7 @@ export const Frame: Story = {
 // same graphic family demonstrates both extremes.
 export const WideAndTall: Story = {
   render: () => `
-    <div style="width: 320px" id="wrap">
+    <div style="width: 320px; display: grid; gap: 16px" id="wrap">
       <figure class="y2-figure">
         <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
       </figure>

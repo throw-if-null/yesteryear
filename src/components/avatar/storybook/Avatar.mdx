@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import * as AvatarStories from './Avatar.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 <Meta of={AvatarStories} />
 
@@ -78,7 +79,7 @@ Avatar works without JavaScript (CSS-only).
 
 ## Browser caveats
 
-None beyond the D-02 floor: plain CSS, `object-fit` and logical properties.
+None: plain CSS, `object-fit` and logical properties are all at the browser floor, {browserFloor}.
 
 ## Migrating from 0.7
 

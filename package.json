@@ -85,6 +85,7 @@
     },
     "./components/slider/style.css": "./dist/components/slider/style.css",
     "./components/spinner/style.css": "./dist/components/spinner/style.css",
+    "./components/tag/style.css": "./dist/components/tag/style.css",
     "./components/tag-input": {
       "types": "./dist/components/tag-input/tag-input.d.ts",
       "import": "./dist/components/tag-input/tag-input.js"

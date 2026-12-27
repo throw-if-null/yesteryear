@@ -1,0 +1,68 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as TagStories from './Tag.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={TagStories} />
+
+# Tag
+
+The `y2-tag` class styles a real `<a>` or `<button>` as an interactive tag chip, and `y2-tag-list` lays a list of them out with wrapping. Tag has no controller.
+
+## Markup
+
+```html
+<ul class="y2-tag-list">
+  <li><a class="y2-tag" href="…">TypeScript</a></li>
+</ul>
+```
+
+A button tag with a pressed state:
+
+```html
+<button class="y2-tag" type="button" aria-pressed="false">TypeScript</button>
+```
+
+A current (page) tag:
+
+```html
+<a class="y2-tag" href="…" aria-current="page">TypeScript</a>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-tag`</td><td>`<a>` or `<button>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-tag-list`</td><td>`<ul>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the `y2-tag` element</td><td>`sm`</td><td>(none)</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `aria-pressed="true"`, `aria-current="true"` and `aria-current="page"` paint the tag in the accent
+  colors as the selected or current tag.
+- A smaller chip uses `data-y2-size="sm"`.
+
+## Accessible name and keyboard
+
+Tag is a real link or button, so it is natively keyboard accessible (Tab to focus, Enter to activate a
+link, Enter or Space to activate a button) and needs no controller. Give it an accessible name that
+includes context when the visible text alone is ambiguous, for example `aria-label="Posts tagged
+TypeScript"` or a visible prefix. State styling hooks are `aria-pressed` and `aria-current`. A
+dismiss/remove tag is a real `<button class="y2-tag">` with an accessible name such as "Remove
+TypeScript"; the consumer removes the tag and updates the list.
+
+## Without JavaScript
+
+Tag works without JavaScript: links navigate and buttons submit or toggle their native state.
+
+## Browser caveats
+
+None: the tag is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no tag family. Consumers replace their own tag CSS with the `y2-tag` and
+`y2-tag-list` classes.

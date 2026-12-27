@@ -19,6 +19,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-avatar',
   '.y2-badge',
   '.y2-button',
+  '.y2-callout',
   '.y2-card',
   '.y2-checkbox',
   '.y2-cover-image',

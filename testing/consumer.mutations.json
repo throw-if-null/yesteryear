@@ -350,6 +350,14 @@
       "test": "css-only-page"
     },
     {
+      "id": "css-only-callout",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"callout-heading\">\n      <h2 class=\"y2-overline\" id=\"callout-heading\">Callout</h2>\n      <div class=\"y2-callout\" data-y2-variant=\"tip\" style=\"max-width: 320px\">\n        <span class=\"y2-callout-icon\" aria-hidden=\"true\">\n          <svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n            <path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.5 1 1.5 1 2.5h6c0-1 .4-2 1-2.5A6 6 0 0 0 12 3z\"></path>\n          </svg>\n        </span>\n        <div>\n          <p class=\"y2-callout-title\">Tip</p>\n          <p>A callout sits inside an article and keeps its own rhythm.</p>\n        </div>\n      </div>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
       "id": "css-only-avatar",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",

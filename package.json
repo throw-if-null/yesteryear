@@ -26,6 +26,7 @@
     "./components/avatar/style.css": "./dist/components/avatar/style.css",
     "./components/badge/style.css": "./dist/components/badge/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
+    "./components/callout/style.css": "./dist/components/callout/style.css",
     "./components/card/style.css": "./dist/components/card/style.css",
     "./components/checkbox/style.css": "./dist/components/checkbox/style.css",
     "./components/code-block": {

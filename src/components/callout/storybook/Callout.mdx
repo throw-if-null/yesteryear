@@ -1,0 +1,97 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as CalloutStories from './Callout.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={CalloutStories} />
+
+# Callout
+
+The `y2-callout` class styles a `<div>` as a note, tip, warning or danger callout with an optional icon, title and free body content, usually inside `.y2-article`. Callout has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<div class="y2-callout" data-y2-variant="info">
+  <span class="y2-callout-icon" aria-hidden="true">…decorative svg…</span>
+  <div>
+    <p class="y2-callout-title">Note</p>
+    <p>Anything you put here keeps the callout's own rhythm.</p>
+  </div>
+</div>
+```
+
+A danger callout with an icon:
+
+```html
+<div class="y2-callout" data-y2-variant="danger">
+  <span class="y2-callout-icon" aria-hidden="true">…svg…</span>
+  <div>
+    <p class="y2-callout-title">Danger</p>
+    <p>Do not mount two controllers on the same root.</p>
+  </div>
+</div>
+```
+
+Without an icon (the content wrapper is the only child, so it spans the full width):
+
+```html
+<div class="y2-callout">
+  <div>
+    <p class="y2-callout-title">Note</p>
+    <p>The icon and the title are both optional.</p>
+  </div>
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-callout`</td><td>`<div>` (an `<aside>` works too)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-callout-icon`</td><td>`<span>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-callout-title`</td><td>`<p>` or `<div>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the `y2-callout` element</td><td>`info`, `tip`, `warning`, `danger`</td><td>`info`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `info` is the raised surface with the text color and a border; `tip` is the accent surface with the
+  accent text color; `warning` is the highlight surface with the highlight text color; `danger` is the
+  danger surface with the danger text color. The contrast pairs are the palette's enforced ones.
+- The icon, title and body are all optional. The icon sits in its own grid column; without an icon
+  the content wrapper spans the full width.
+- The content wrapper (the unnamed `<div>` holding the title and body) is structural markup, not a
+  class. The body is free-form: the callout styles its paragraphs, lists, links, inline `code` and a
+  raw `pre`, each with the callout's compact rhythm. A `y2-code-block` root may sit in the body and
+  keeps its own internals, the same composition rule `.y2-article` follows (D-48). Elements outside
+  that set keep their inherited and browser styles.
+
+## Accessible name and keyboard
+
+The callout has no controller and no keyboard interaction of its own. A callout is content, not a
+live region: no role is implied, and `role="note"` or an `aria-label` is consumer-owned. The wrapper
+is a `<div>` or `<aside>`, whichever the semantics of the note call for.
+
+Non-color cues: the warning and danger tones carry their meaning in the title text ("Warning",
+"Danger") and the optional icon, never in the color alone. The icon is decorative: mark it
+`aria-hidden="true"` and give the callout a title or body text that carries the message.
+
+Links inside the body keep the callout's text color and a `:focus-visible` ring. No focus stops are
+added by the package, and there is no dismiss control; a dismissible notice is the consumer's own
+button. A `pre` whose content overflows is keyboard-scrollable only when the consumer adds
+`tabindex="0"` to it.
+
+## Without JavaScript
+
+Callout works without JavaScript.
+
+## Browser caveats
+
+None: the callout is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no callout family. Consumers replace their own admonition CSS with the single
+`y2-callout` wrapper class.

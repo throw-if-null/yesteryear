@@ -114,6 +114,18 @@
       "file": "testing/consumer.test.mjs",
       "name": "^blog-account-page: with scripts disabled",
       "matches": 1
+    },
+    "blog-list-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-list-page: the post list recipe renders",
+      "matches": 1
+    },
+    "blog-list-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-list-page: with scripts disabled",
+      "matches": 1
     }
   },
   "mutations": [
@@ -692,6 +704,38 @@
       "find": "    <section aria-labelledby=\"tag-heading\">\n      <h2 class=\"y2-overline\" id=\"tag-heading\">Tag</h2>\n      <ul class=\"y2-tag-list\">\n        <li><a class=\"y2-tag\" href=\"#tag-heading\">TypeScript</a></li>\n        <li><button type=\"button\" class=\"y2-tag\" aria-pressed=\"true\">CSS</button></li>\n      </ul>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "blog-list-card-removed",
+      "criterion": "blog-list-page",
+      "file": "testing/data/blog-list.html",
+      "find": "    <article class=\"y2-card\">\n      <div class=\"y2-card-media\">\n        <figure class=\"y2-cover-image\" data-y2-variant=\"thumbnail\">\n          <img src=\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E\" alt=\"\">\n        </figure>\n      </div>\n",
+      "replace": "",
+      "test": "blog-list-page"
+    },
+    {
+      "id": "blog-list-tag-removed",
+      "criterion": "blog-list-page",
+      "file": "testing/data/blog-list.html",
+      "find": "        <ul class=\"y2-tag-list\">\n          <li><a class=\"y2-tag\" href=\"/tags/typescript\">TypeScript</a></li>\n          <li><a class=\"y2-tag\" href=\"/tags/css\">CSS</a></li>\n        </ul>\n",
+      "replace": "",
+      "test": "blog-list-page"
+    },
+    {
+      "id": "blog-list-grid-overflow",
+      "criterion": "blog-list-page",
+      "file": "testing/data/blog-list.html",
+      "find": "grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))",
+      "replace": "grid-template-columns: repeat(auto-fit, minmax(2000px, 1fr))",
+      "test": "blog-list-page"
+    },
+    {
+      "id": "blog-list-no-js-card-removed",
+      "criterion": "blog-list-page-no-js",
+      "file": "testing/data/blog-list.html",
+      "find": "  <div id=\"plain\">\n    <article class=\"y2-card\">\n      <div class=\"y2-card-body\">\n        <h2 class=\"y2-card-title\"><a href=\"/posts/4\">A plain card</a></h2>\n        <p class=\"y2-text\" data-y2-size=\"sm\" data-y2-tone=\"muted\">Renders without JavaScript.</p>\n      </div>\n    </article>\n  </div>\n",
+      "replace": "  <div id=\"plain\">\n  </div>\n",
+      "test": "blog-list-page-no-js"
     }
   ]
 }

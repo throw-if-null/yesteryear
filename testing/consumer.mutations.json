@@ -692,6 +692,14 @@
       "find": "    <section aria-labelledby=\"tag-heading\">\n      <h2 class=\"y2-overline\" id=\"tag-heading\">Tag</h2>\n      <ul class=\"y2-tag-list\">\n        <li><a class=\"y2-tag\" href=\"#tag-heading\">TypeScript</a></li>\n        <li><button type=\"button\" class=\"y2-tag\" aria-pressed=\"true\">CSS</button></li>\n      </ul>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-site-header",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"site-header-heading\">\n      <h2 class=\"y2-overline\" id=\"site-header-heading\">SiteHeader</h2>\n      <header class=\"y2-site-header\" style=\"max-width: 320px\">\n        <a class=\"y2-site-header-brand\" href=\"#site-header-heading\">Site title</a>\n        <nav class=\"y2-site-header-nav\" aria-label=\"Primary\">\n          <a href=\"#site-header-heading\">Posts</a>\n          <a href=\"#site-header-heading\">About</a>\n        </nav>\n        <div class=\"y2-site-header-actions\">\n          <a class=\"y2-button\" href=\"#site-header-heading\">Account</a>\n        </div>\n      </header>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

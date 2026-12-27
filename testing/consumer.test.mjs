@@ -33,6 +33,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-radio-group',
   '.y2-scroll-area',
   '.y2-separator',
+  '.y2-site-header',
   '.y2-slider',
   '.y2-spinner',
   '.y2-tag-list',

@@ -1,0 +1,137 @@
+{
+  "tests": {
+    "default": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "Default"
+    },
+    "current-nav-item": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "Current Nav Item"
+    },
+    "long-brand-and-nav": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "Long Brand And Nav"
+    },
+    "with-account-action": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "With Account Action"
+    },
+    "mobile-layout": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "Mobile Layout"
+    },
+    "mobile-sheet-recipe": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "Mobile Sheet Recipe"
+    },
+    "palettes": {
+      "runner": "story-native",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "name": "Palettes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "default-display",
+      "criterion": "site-header-default",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "replace": "  display: block;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "test": "default"
+    },
+    {
+      "id": "default-flex-wrap",
+      "criterion": "site-header-default",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "test": "default"
+    },
+    {
+      "id": "current-font-weight",
+      "criterion": "site-header-current-nav-item",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  color: var(--y2-color-text);\n  font-weight: var(--y2-font-weight-bold);\n  background-color: var(--y2-color-surface-hover);",
+      "replace": "  color: var(--y2-color-text);\n  font-weight: 400;\n  background-color: var(--y2-color-surface-hover);",
+      "test": "current-nav-item"
+    },
+    {
+      "id": "current-background",
+      "criterion": "site-header-current-nav-item",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  color: var(--y2-color-text);\n  font-weight: var(--y2-font-weight-bold);\n  background-color: var(--y2-color-surface-hover);",
+      "replace": "  color: var(--y2-color-text);\n  font-weight: var(--y2-font-weight-bold);\n  background-color: transparent;",
+      "test": "current-nav-item"
+    },
+    {
+      "id": "long-flex-wrap",
+      "criterion": "site-header-long-brand-and-nav",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "test": "long-brand-and-nav"
+    },
+    {
+      "id": "long-brand-wrap",
+      "criterion": "site-header-long-brand-and-nav",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  overflow-wrap: anywhere;",
+      "replace": "  overflow-wrap: normal;",
+      "test": "long-brand-and-nav"
+    },
+    {
+      "id": "mobile-flex-wrap",
+      "criterion": "site-header-mobile-layout",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;\n  gap: var(--y2-space-2) var(--y2-space-4);",
+      "test": "mobile-layout"
+    },
+    {
+      "id": "with-account-display",
+      "criterion": "site-header-with-account-action",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2);\n  margin-inline-start: auto;",
+      "replace": "  display: block;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2);\n  margin-inline-start: auto;",
+      "test": "with-account-action"
+    },
+    {
+      "id": "with-account-flex-wrap",
+      "criterion": "site-header-with-account-action",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--y2-space-2);\n  margin-inline-start: auto;",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;\n  gap: var(--y2-space-2);\n  margin-inline-start: auto;",
+      "test": "with-account-action"
+    },
+    {
+      "id": "mobile-sheet-create",
+      "criterion": "site-header-mobile-sheet-recipe",
+      "file": "src/components/site-header/storybook/SiteHeader.stories.ts",
+      "find": "    const sheet = createSheet(dialog)\n",
+      "replace": "    const sheet = null as any\n",
+      "test": "mobile-sheet-recipe"
+    },
+    {
+      "id": "palettes-background",
+      "criterion": "site-header-palettes",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  background-color: var(--y2-color-surface);",
+      "replace": "  background-color: transparent;",
+      "test": "palettes"
+    },
+    {
+      "id": "palettes-border",
+      "criterion": "site-header-palettes",
+      "file": "src/components/site-header/site-header.css",
+      "find": "  border-bottom: var(--y2-border-width) solid var(--y2-color-border);",
+      "replace": "  border-bottom: none;",
+      "test": "palettes"
+    }
+  ]
+}

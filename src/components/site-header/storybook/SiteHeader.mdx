@@ -1,0 +1,86 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SiteHeaderStories from './SiteHeader.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={SiteHeaderStories} />
+
+# SiteHeader
+
+The `y2-site-header` class styles a `<header>` as a blog header bar with a brand, primary navigation and an actions area. SiteHeader has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<header class="y2-site-header">
+  <a class="y2-site-header-brand" href="/">Site title</a>
+  <nav class="y2-site-header-nav" aria-label="Primary">
+    <a href="/posts" aria-current="page">Posts</a>
+    <a href="/about">About</a>
+  </nav>
+  <div class="y2-site-header-actions">
+    <a class="y2-button" href="/account">Account</a>
+  </div>
+</header>
+```
+
+A header with a long brand and many nav links (wraps instead of overflowing):
+
+```html
+<header class="y2-site-header">
+  <a class="y2-site-header-brand" href="/">A very long site title that must wrap</a>
+  <nav class="y2-site-header-nav" aria-label="Primary">
+    <a href="/posts">Posts</a>
+    <a href="/tags">Tags</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </nav>
+  <div class="y2-site-header-actions">
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon" aria-label="Toggle theme">…</button>
+  </div>
+</header>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-site-header`</td><td>`<header>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-header-brand`</td><td>`<a>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-header-nav`</td><td>`<nav>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-header-actions`</td><td>`<div>`</td><td></td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `aria-current="page"` (or `aria-current="true"`) on a nav link paints it as the current page.
+- The header wraps its brand, nav and actions instead of overflowing; long names break anywhere.
+
+## Accessible name and keyboard
+
+The header is a native `<header>` landmark and the nav is a native `<nav>` with a consumer-supplied
+`aria-label` (for example `aria-label="Primary"`). The brand and every nav link are real links, so
+they are keyboard reachable and activatable with Enter; the actions area composes existing Button and
+DropdownMenu markup, which keeps their own focus styles and keyboard behavior. The current page is
+marked with `aria-current="page"` on the link. A skip link and the overall page layout are the
+consumer's responsibility. Mobile navigation is a consumer recipe using the existing Sheet and Button:
+a trigger button opens a `<dialog class="y2-sheet">` containing the nav links; with no JavaScript
+the trigger does nothing and the links stay reachable in the page (or the consumer renders a
+no-JS fallback list).
+
+## Without JavaScript
+
+SiteHeader works without JavaScript: the header, brand, nav links and actions render from the
+stylesheet. The mobile Sheet recipe needs JavaScript to open; without it the trigger does nothing and
+the consumer's no-JS fallback (the nav links in the page, or a static list) remains available, so
+no content is hidden behind script.
+
+## Browser caveats
+
+None: the header is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no site-header family. Consumers replace their own header CSS with the
+`y2-site-header`, `y2-site-header-brand`, `y2-site-header-nav` and `y2-site-header-actions` classes.

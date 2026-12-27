@@ -114,6 +114,27 @@ not follow it: its colors are those of the palette that the last story opened se
   <ColorItem title="Track" subtitle="--y2-color-track: the unfilled part of a slider's track" colors={{ track: 'var(--y2-color-track)' }} />
 </ColorPalette>
 
+## Typography
+
+The package uses two typefaces, and bundles both: **Space Mono** (`--y2-font-heading`) for titles,
+labels, buttons and code, and **IBM Plex Sans** (`--y2-font-body`) for body text. The theme
+imports their Fontsource faces — Space Mono in 400 and 700, IBM Plex Sans in 400 and 600 — so
+every stylesheet entry loads them: the build ships the woff and woff2 files, and their SIL Open
+Font License texts, in `dist/fonts/`, which the selective CSS files reference relatively
+([D-50](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-50-per-family-css-subpath-exports-and-budgets.md)).
+Where the files are not served, headings fall back to the system monospace and body text to the
+system UI sans-serif.
+
+<table>
+  <thead>
+    <tr><th>Token</th><th>Family</th><th>Fallback</th><th>Carries</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`--y2-font-heading`</td><td>Space Mono, 400 and 700</td><td>the system monospace</td><td>titles, labels, buttons and code</td></tr>
+    <tr><td>`--y2-font-body`</td><td>IBM Plex Sans, 400 and 600</td><td>the system UI sans-serif</td><td>body text</td></tr>
+  </tbody>
+</table>
+
 ## Other tokens
 
 <table>
@@ -123,7 +144,7 @@ not follow it: its colors are those of the palette that the last story opened se
   <tbody>
     <tr><td>`--y2-border-width`, `--y2-radius`, `--y2-radius-sm`</td><td>Outlines and corners</td></tr>
     <tr><td>`--y2-shadow`, `--y2-shadow-sm`, `--y2-shadow-pressed`, `--y2-press-offset`</td><td>Window and button depth; how far a pressed button moves</td></tr>
-    <tr><td>`--y2-font-body`, `--y2-font-heading`, `--y2-font-size-*`, `--y2-font-weight-bold`, `--y2-font-weight-semibold`, `--y2-line-height`</td><td>Type</td></tr>
+    <tr><td>`--y2-font-size-*`, `--y2-font-weight-bold`, `--y2-font-weight-semibold`, `--y2-line-height`</td><td>Type sizes, weights and leading; the font families are in [Typography](#typography)</td></tr>
     <tr><td>`--y2-space-1` … `--y2-space-6`</td><td>Spacing scale</td></tr>
     <tr><td>`--y2-control-height`, `--y2-control-height-sm`, `--y2-icon-size`</td><td>Control sizes</td></tr>
     <tr><td>`--y2-duration`</td><td>Transitions</td></tr>

@@ -106,7 +106,9 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   unchanged.
 - Importing the JS loads no CSS. Only an explicit stylesheet import does: the complete `styles.css` or the selective files below.
 - Selective CSS: `@throw-if-null/yesteryear/styles/foundations.css` carries the tokens, derived and
-  semantic mappings, the palettes and the font faces; load it once before any family stylesheet.
+  semantic mappings, the palettes and the font faces — Space Mono (400, 700) and IBM Plex Sans
+  (400, 600), whose woff/woff2 files and SIL Open Font License texts the build ships in
+  `dist/fonts/`; load it once before any family stylesheet.
   `@throw-if-null/yesteryear/styles/window-chrome.css` carries the shared `y2-chrome`, title bar,
   overlay and backdrop rules; load it when the markup uses `y2-chrome`, `y2-chrome-titlebar` or
   `y2-chrome-title`. Each `@throw-if-null/yesteryear/components/<family>/style.css` carries one

@@ -20,7 +20,7 @@ async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, them
 
 const SVG = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%2260%22%3E%3Crect%20width%3D%22100%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2279%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L30%2026%20L53%2047%20L70%2031%20L100%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
 const WIDE = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2260%22%3E%3Crect%20width%3D%22320%22%20height%3D%2260%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%2060%20L96%2026%20L168%2047%20L224%2031%20L320%2060%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
-const TALL = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%22320%22%3E%3Crect%20width%3D%2260%22%20height%3D%22320%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Crect%20y%3D%22200%22%20width%3D%2260%22%20height%3D%22120%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
+const TALL = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%22320%22%3E%3Crect%20width%3D%2260%22%20height%3D%22320%22%20fill%3D%22%23e5e7e9%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2248%22%20r%3D%2210%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cpath%20d%3D%22M0%20320%20L12%20272%20L24%20296%20L36%20262%20L48%20290%20L60%20320%20Z%22%20fill%3D%22%239aa0a6%22%2F%3E%3C%2Fsvg%3E'
 const SVG_B64 = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#e5e7e9"/><circle cx="79" cy="17" r="6" fill="#9aa0a6"/><path d="M0 60 L30 26 L53 47 L70 31 L100 60 Z" fill="#9aa0a6"/></svg>')
 
 const meta = {
@@ -237,15 +237,21 @@ export const Frame: Story = {
   },
 }
 
+// The tall figure sits in a narrow column so the story stays a digestible height: at 120px wide
+// the 60x320 intrinsic renders 640px tall - unmistakably tall, and the ratio assertions below hold
+// at any width. The tall placeholder is a vertical landscape in the wide one's language, so the
+// same graphic family demonstrates both extremes.
 export const WideAndTall: Story = {
   render: () => `
     <div style="width: 320px" id="wrap">
       <figure class="y2-figure">
         <img src="${WIDE}" alt="A wide placeholder image with a mountain and sun">
       </figure>
-      <figure class="y2-figure">
-        <img src="${TALL}" alt="A tall placeholder image with a mountain and sun">
-      </figure>
+      <div style="width: 120px">
+        <figure class="y2-figure">
+          <img src="${TALL}" alt="A tall placeholder image with a mountain and sun">
+        </figure>
+      </div>
     </div>`,
   play: async ({ canvasElement, step }) => {
     const wrap = canvasElement.querySelector('#wrap') as HTMLElement
@@ -259,7 +265,7 @@ export const WideAndTall: Story = {
     })
     await step('tall not distorted', async () => {
       const rect = imgs[1].getBoundingClientRect()
-      // tall image scaled to 320 width => height 320*320/60? Actually intrinsic 60x320, at width 320 height = 1706px; ratio preserved
+      // intrinsic 60x320 at 120px width => 640px tall; the ratio is preserved at any width
       await expect(Math.abs(rect.width / rect.height - 60 / 320)).toBeLessThan(0.05)
     })
     await step('wide img fills wrapper', async () => {

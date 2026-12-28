@@ -1,5 +1,21 @@
 # @throw-if-null/ui
 
+## 3.2.0
+
+### Minor Changes
+
+- 5b3389d: Add the CSS-only `breadcrumb` family: an accessible hierarchical trail using `nav > ol`, with CSS-drawn separators and current-page state.
+- fef65d0: Add the CSS-only `y2-callout` family: note/tip/warning/danger callouts with an optional icon, title
+  and free body content for use inside `y2-article`, plus its `./components/callout/style.css` export.
+- cad1344: Add the CSS-only `y2-card` family: a retro surface container with media, body, header, title and footer slots, horizontal/vertical layouts, and whole-card link and stretched-link patterns, plus its `./components/card/style.css` export.
+- 7ed95a1: Add the CSS-only `empty-state` family: a centered empty, no-results or error state with optional icon, title, description and action slot.
+- fad5b51: Add the CSS-only `pagination` family: accessible previous/next and numbered page navigation with current page, disabled steps as text, ellipsis and responsive wrapping.
+- 3dcaf2f: Add the CSS-only `site-footer` family: footer landmark with brand/copyright, link columns and an optional newsletter/action slot.
+- 64c0eba: Add the CSS-only `y2-site-header` family: a blog header bar with brand, primary navigation (including current-page state) and an actions area, plus its `./components/site-header/style.css` export.
+- f917200: Add the CSS-only `y2-skeleton` family: loading placeholder blocks, lines, avatar and media shapes with a shimmer animation that stops under `prefers-reduced-motion`, forced-colors support, and its `./components/skeleton/style.css` export.
+- 6b749c2: Add the `table-of-contents` family: CSS for a nested in-page TOC and an optional controller (`createTableOfContents`) that highlights the active section as the reader scrolls.
+- ba1c862: Add the CSS-only `y2-tag` family: an interactive tag chip for filtering/navigation links and buttons, plus the `y2-tag-list` wrapping layout, with selected/current state hooks, and its `./components/tag/style.css` export.
+
 ## 3.1.1
 
 ### Patch Changes

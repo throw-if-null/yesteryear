@@ -1,0 +1,89 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SiteFooterStories from './SiteFooter.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={SiteFooterStories} />
+
+# SiteFooter
+
+The `y2-site-footer` class styles a `<footer>` as a site footer with brand/copyright, link
+columns and an optional action slot. SiteFooter has no controller and works without JavaScript.
+
+## Markup
+
+Compact footer:
+
+```html
+<footer class="y2-site-footer" data-y2-variant="compact">
+  <div class="y2-site-footer-brand">© 2026 Yesteryear</div>
+  <nav class="y2-site-footer-links" aria-label="Footer">
+    <a href="#about">About</a>
+    <a href="#docs">Docs</a>
+  </nav>
+  <div class="y2-site-footer-slot">
+    <a class="y2-button" href="#signup">Subscribe</a>
+  </div>
+</footer>
+```
+
+Multi-column footer:
+
+```html
+<footer class="y2-site-footer">
+  <div class="y2-site-footer-brand">Yesteryear © 2026</div>
+  <div class="y2-site-footer-columns">
+    <nav class="y2-site-footer-column" aria-labelledby="col-product">
+      <h2 id="col-product">Product</h2>
+      <ul class="y2-site-footer-links">
+        <li><a href="#features">Features</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="y2-site-footer-slot">
+    <a class="y2-button" href="#newsletter">Newsletter</a>
+  </div>
+</footer>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-site-footer`</td><td>`<footer>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-footer-brand`</td><td>`<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-footer-columns`</td><td>`<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-footer-column`</td><td>`<nav>` (or `<div>`)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-footer-links`</td><td>`<ul>` or `<nav>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-site-footer-slot`</td><td>`<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the `y2-site-footer` element</td><td>`compact`, `columns`</td><td>`columns` (none)</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `compact` lays the brand, links and slot out in a wrapping row; the default stacks them.
+- Column headings are consumer-owned (`<h2>`/`<h3>`); navigation group labels are consumer-supplied
+  via `aria-labelledby` or `aria-label` on each `<nav>`.
+
+## Accessible name and keyboard
+
+The footer is a landmark (`<footer>` / `contentinfo`). Link groups are `<nav>` elements with a
+consumer-supplied `aria-label` or `aria-labelledby`. Links keep their native focus and keyboard
+behavior; focus rings use `:focus-visible`. There is no controller and no JavaScript. Under forced
+colors the outline remains a solid 2px ring.
+
+## Without JavaScript
+
+SiteFooter works without JavaScript.
+
+## Browser caveats
+
+None: the footer is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no site-footer family; consumers wrote their own footer markup. Use the classes
+above for the brand, columns, link lists and optional slot. A `variant` becomes `data-y2-variant`.
+EOF
+echo done

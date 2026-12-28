@@ -63,6 +63,7 @@
     "./components/input/style.css": "./dist/components/input/style.css",
     "./components/label/style.css": "./dist/components/label/style.css",
     "./components/overline/style.css": "./dist/components/overline/style.css",
+    "./components/pagination/style.css": "./dist/components/pagination/style.css",
     "./components/password-input": {
       "types": "./dist/components/password-input/password-input.d.ts",
       "import": "./dist/components/password-input/password-input.js"

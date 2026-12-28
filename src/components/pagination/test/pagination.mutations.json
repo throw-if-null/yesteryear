@@ -1,0 +1,116 @@
+{
+  "tests": {
+    "first-page": {
+      "runner": "story-native",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "name": "First Page"
+    },
+    "middle-page": {
+      "runner": "story-native",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "name": "Middle Page"
+    },
+    "last-page": {
+      "runner": "story-native",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "name": "Last Page"
+    },
+    "ellipsis": {
+      "runner": "story-native",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "name": "Ellipsis"
+    },
+    "long-list": {
+      "runner": "story-native",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "name": "Long List"
+    },
+    "all-palettes": {
+      "runner": "story-native",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "name": "All Palettes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "first-page-current",
+      "criterion": "pagination-first-page",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "find": "<li><span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span></li>\n        <li><a class=\"y2-pagination-link\" aria-current=\"page\" href=\"#p1\">1</a></li>",
+      "replace": "<li><span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span></li>\n        <li><a class=\"y2-pagination-link\" href=\"#p1\">1</a></li>",
+      "test": "first-page"
+    },
+    {
+      "id": "first-page-disabled",
+      "criterion": "pagination-first-page",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "find": "<span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span>",
+      "replace": "<span class=\"y2-pagination-link y2-pagination-prev\">Previous</span>",
+      "test": "first-page"
+    },
+    {
+      "id": "first-page-fake-link",
+      "criterion": "pagination-first-page",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "find": "<span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span>",
+      "replace": "<a class=\"y2-pagination-link y2-pagination-prev\" href=\"#p1\">Previous</a>",
+      "test": "first-page"
+    },
+    {
+      "id": "middle-page-current",
+      "criterion": "pagination-middle-page",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "find": "<li><a class=\"y2-pagination-link\" href=\"#p1\">1</a></li>\n        <li><a class=\"y2-pagination-link\" aria-current=\"page\" href=\"#p2\">2</a></li>",
+      "replace": "<li><a class=\"y2-pagination-link\" href=\"#p1\">1</a></li>\n        <li><a class=\"y2-pagination-link\" href=\"#p2\">2</a></li>",
+      "test": "middle-page"
+    },
+    {
+      "id": "last-page-next-disabled",
+      "criterion": "pagination-last-page",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "find": "<span class=\"y2-pagination-link y2-pagination-next\" aria-disabled=\"true\">Next</span>",
+      "replace": "<span class=\"y2-pagination-link y2-pagination-next\">Next</span>",
+      "test": "last-page"
+    },
+    {
+      "id": "ellipsis-aria-hidden",
+      "criterion": "pagination-ellipsis",
+      "file": "src/components/pagination/storybook/Pagination.stories.ts",
+      "find": "<span class=\"y2-pagination-ellipsis\" aria-hidden=\"true\">…</span>",
+      "replace": "<span class=\"y2-pagination-ellipsis\">…</span>",
+      "test": "ellipsis"
+    },
+    {
+      "id": "ellipsis-user-select",
+      "criterion": "pagination-ellipsis",
+      "file": "src/components/pagination/pagination.css",
+      "find": "  user-select: none;",
+      "replace": "  user-select: auto;",
+      "test": "ellipsis"
+    },
+    {
+      "id": "long-list-wrap",
+      "criterion": "pagination-long-list",
+      "file": "src/components/pagination/pagination.css",
+      "find": "  flex-wrap: wrap;",
+      "replace": "  flex-wrap: nowrap;",
+      "test": "long-list"
+    },
+    {
+      "id": "all-palettes-bold",
+      "criterion": "pagination-all-palettes",
+      "file": "src/components/pagination/pagination.css",
+      "find": "  font-weight: var(--y2-font-weight-bold);",
+      "replace": "  font-weight: 400;",
+      "test": "all-palettes"
+    },
+    {
+      "id": "all-palettes-color",
+      "criterion": "pagination-all-palettes",
+      "file": "src/components/pagination/pagination.css",
+      "find": ".y2-pagination-link[aria-current=\"page\"],\n.y2-pagination-link[aria-current=\"true\"] {\n  color: var(--y2-color-text);",
+      "replace": ".y2-pagination-link[aria-current=\"page\"],\n.y2-pagination-link[aria-current=\"true\"] {\n  color: var(--y2-color-text-muted);",
+      "test": "all-palettes"
+    }
+  ]
+}

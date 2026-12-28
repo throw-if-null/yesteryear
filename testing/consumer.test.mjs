@@ -31,6 +31,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-input',
   '.y2-input-group',
   '.y2-label',
+  '.y2-pagination',
   '.y2-progress',
   '.y2-radio-group',
   '.y2-scroll-area',
@@ -397,6 +398,67 @@ for (const engine of ENGINES) {
         )
         assert.equal(await page.locator('#account-links').isVisible(), true, 'plain account links not visible')
         assert.equal(await page.locator('#account-links a').count(), 3, 'expected three plain account links')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-account-settings-page: the account settings recipe renders from the built package and its controllers work', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-account-settings.html`)
+        await page.waitForFunction(() => window.blogAccountSettingsReady === true, null, { timeout: 5000 })
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        // password toggle flips
+        await page.click('#current-password-field .y2-password-input-toggle')
+        assert.equal(await page.getAttribute('#current-password', 'type'), 'text')
+        await page.click('#current-password-field .y2-password-input-toggle')
+        assert.equal(await page.getAttribute('#current-password', 'type'), 'password')
+
+        // native validation blocks an empty required field
+        const valid = await page.evaluate(() => document.getElementById('password-form').checkValidity())
+        assert.equal(valid, false, 'empty required field passed validity')
+
+        // pending email alert visible
+        assert.equal(await page.locator('#email-pending').isVisible(), true, 'email pending alert not visible')
+
+        // sign-out-all confirmation opens
+        await page.click('#signout-all-trigger')
+        assert.equal(await page.locator('#signout-all-dialog').isVisible(), true, 'the sign-out-all dialog did not open')
+        // Cancel returns focus to trigger
+        await page.click('#signout-all-cancel')
+        await page.waitForSelector('#signout-all-dialog', { state: 'hidden' })
+        const focused = await page.evaluate(() => document.activeElement && document.activeElement.id)
+        assert.equal(focused, 'signout-all-trigger', 'focus did not return to the sign-out-all trigger')
+
+        // profile form renders
+        assert.equal(await page.locator('#profile-name').isVisible(), true, 'profile name field not visible')
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-account-settings-page: with scripts disabled, the forms remain usable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-account-settings.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        assert.equal(await page.locator('#plain').isVisible(), true, 'plain account settings form not visible')
+        assert.equal(await page.locator('#plain button[type="submit"]').isVisible(), true, 'plain submit button not visible')
         await context.close()
       } finally {
         await stopServer(harness)

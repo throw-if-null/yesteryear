@@ -1,0 +1,142 @@
+{
+  "tests": {
+    "text-lines": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Text Lines"
+    },
+    "heading": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Heading"
+    },
+    "avatar": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Avatar"
+    },
+    "image-block": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Image Block"
+    },
+    "media-card": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Media Card"
+    },
+    "loading-card": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Loading Card"
+    },
+    "reduced-motion": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Reduced Motion"
+    },
+    "each-palette": {
+      "runner": "story-native",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "name": "Each Palette"
+    }
+  },
+  "mutations": [
+    {
+      "id": "skeleton-text-height",
+      "criterion": "skeleton-text-lines",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  block-size: 1rem;",
+      "replace": "  block-size: 2rem;",
+      "test": "text-lines"
+    },
+    {
+      "id": "skeleton-text-radius",
+      "criterion": "skeleton-text-lines",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  border-radius: var(--y2-radius-sm);",
+      "replace": "  border-radius: 0;",
+      "test": "text-lines"
+    },
+    {
+      "id": "skeleton-animation-presence",
+      "criterion": "skeleton-text-lines",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  animation: y2-__skeleton-shimmer 1.5s ease-in-out infinite;",
+      "replace": "  animation: none;",
+      "test": "text-lines"
+    },
+    {
+      "id": "skeleton-heading-height",
+      "criterion": "skeleton-heading",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  block-size: 1.5rem;\n  inline-size: 60%;",
+      "replace": "  block-size: 2rem;\n  inline-size: 60%;",
+      "test": "heading"
+    },
+    {
+      "id": "skeleton-heading-width",
+      "criterion": "skeleton-heading",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  inline-size: 60%;",
+      "replace": "  inline-size: 100%;",
+      "test": "heading"
+    },
+    {
+      "id": "skeleton-avatar-shape",
+      "criterion": "skeleton-avatar",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  border-radius: 50%;",
+      "replace": "  border-radius: 0;",
+      "test": "avatar"
+    },
+    {
+      "id": "skeleton-avatar-size",
+      "criterion": "skeleton-avatar",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  inline-size: 2.5rem;\n  block-size: 2.5rem;",
+      "replace": "  inline-size: 3rem;\n  block-size: 3rem;",
+      "test": "avatar"
+    },
+    {
+      "id": "skeleton-image-aspect",
+      "criterion": "skeleton-image-block",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  aspect-ratio: 16 / 9;",
+      "replace": "  aspect-ratio: 1 / 1;",
+      "test": "image-block"
+    },
+    {
+      "id": "skeleton-image-radius",
+      "criterion": "skeleton-image-block",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  border-radius: var(--y2-radius);",
+      "replace": "  border-radius: 0;",
+      "test": "image-block"
+    },
+    {
+      "id": "skeleton-each-palette-background",
+      "criterion": "skeleton-each-palette",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "  background-color: var(--y2-color-surface-sunken);",
+      "replace": "  background-color: transparent;",
+      "test": "each-palette"
+    },
+    {
+      "id": "loading-card-busy",
+      "criterion": "skeleton-loading-card",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "find": "aria-busy=\"true\"",
+      "replace": "aria-busy=\"false\"",
+      "test": "loading-card"
+    },
+    {
+      "id": "loading-card-status",
+      "criterion": "skeleton-loading-card",
+      "file": "src/components/skeleton/storybook/Skeleton.stories.ts",
+      "find": "<p role=\"status\">Loading…</p>",
+      "replace": "<p>Loading…</p>",
+      "test": "loading-card"
+    }
+  ]
+}

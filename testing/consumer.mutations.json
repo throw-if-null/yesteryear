@@ -38,6 +38,11 @@
       "file": "testing/consumer.test.mjs",
       "name": "^spinner-reduced-motion"
     },
+    "skeleton-reduced-motion": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^skeleton-reduced-motion"
+    },
     "controller-page-toggle": {
       "runner": "node",
       "file": "src/components/toggle/test/toggle-consumer.test.mjs",
@@ -400,6 +405,22 @@
       "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-spinner {\n    animation: none;\n  }\n}",
       "replace": "",
       "test": "spinner-reduced-motion"
+    },
+    {
+      "id": "css-only-skeleton",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"skeleton-heading\">\n      <h2 class=\"y2-overline\" id=\"skeleton-heading\">Skeleton</h2>\n      <div class=\"y2-skeleton\" aria-hidden=\"true\"></div>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "skeleton-reduced-motion-removed",
+      "criterion": "skeleton-reduced-motion",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-skeleton {\n    animation: none;\n    background-image: none;\n  }\n}",
+      "replace": "",
+      "test": "skeleton-reduced-motion"
     },
     {
       "id": "css-only-progress",

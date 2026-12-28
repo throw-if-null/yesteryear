@@ -70,6 +70,7 @@
     "./components/progress/style.css": "./dist/components/progress/style.css",
     "./components/radio-group/style.css": "./dist/components/radio-group/style.css",
     "./components/scroll-area/style.css": "./dist/components/scroll-area/style.css",
+    "./components/skeleton/style.css": "./dist/components/skeleton/style.css",
     "./components/select": {
       "types": "./dist/components/select/select.d.ts",
       "import": "./dist/components/select/select.js"

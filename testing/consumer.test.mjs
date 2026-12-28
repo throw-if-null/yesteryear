@@ -564,5 +564,59 @@ for (const engine of ENGINES) {
         await stopServer(harness)
       }
     })
+
+    test('blog-author-page: the author profile recipe renders from the built package', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-author.html`)
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        const heading = page.locator('#author-name')
+        assert.equal(await heading.isVisible(), true, 'the author name heading is not visible')
+
+        const cardCount = await page.locator('#author-posts .y2-card').count()
+        assert.ok(cardCount >= 3, `expected at least 3 post cards, got ${cardCount}`)
+
+        const tagCount = await page.locator('#author-posts .y2-tag').count()
+        assert.ok(tagCount >= 4, `expected at least 4 tags, got ${tagCount}`)
+
+        const socialCount = await page.locator('nav[aria-label="Social links"] a').count()
+        assert.ok(socialCount >= 2, `expected at least 2 social links, got ${socialCount}`)
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        assert.ok(overflow <= 0, `the author page overflows horizontally by ${overflow}px`)
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-author-page: with scripts disabled, the profile and cards remain visible', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-author.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        assert.equal(await page.locator('#author-name').isVisible(), true, 'the author name is not visible without scripts')
+        const cardCount = await page.locator('#author-posts .y2-card').count()
+        assert.ok(cardCount >= 3, `expected at least 3 post cards without scripts, got ${cardCount}`)
+        assert.equal(await page.locator('#plain').isVisible(), true, 'the plain card is not visible without scripts')
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        assert.ok(overflow <= 0, `the author page overflows horizontally by ${overflow}px without scripts`)
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
   })
 }

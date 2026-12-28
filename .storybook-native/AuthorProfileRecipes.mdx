@@ -1,0 +1,184 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as AuthorProfileRecipesStories from './AuthorProfileRecipes.stories'
+
+<Meta of={AuthorProfileRecipesStories} />
+
+# Author profile recipes
+
+Author profile is UI-only: Yesteryear ships primitives and copyable markup, not an author
+profile composite, a profile controller, data fetching, routing or storage (D-52). The consuming
+app owns profile data, routes, social links and every rendering decision. These recipes compose
+only published families: `avatar`, `card`, `cover-image`, `tag`/`tag-list`, `empty-state`,
+`icon`, plus the existing `Text`, `Overline`, `Badge`, `Separator`, `Button`. No `AuthorProfile`
+composite is exported and no runtime dependency is added.
+
+Each section below is copyable HTML. Links point at the component pages the recipe composes:
+[Avatar](../src/components/avatar/storybook/Avatar.mdx),
+[Card](../src/components/card/storybook/Card.mdx),
+[CoverImage](../src/components/cover-image/storybook/CoverImage.mdx),
+[Tag](../src/components/tag/storybook/Tag.mdx),
+[EmptyState](../src/components/empty-state/storybook/EmptyState.mdx),
+[Icon](../src/components/icon/storybook/Icon.mdx),
+[Text](../src/components/text/storybook/Text.mdx),
+[Overline](../src/components/overline/storybook/Overline.mdx),
+[Badge](../src/components/badge/storybook/Badge.mdx),
+[Separator](../src/components/separator/storybook/Separator.mdx),
+[Button](../src/components/button/storybook/Button.mdx),
+and the [Post list recipes](./PostListRecipes.mdx).
+
+## Author header
+
+Avatar, name heading, byline, bio and social links. The avatar is decorative here because the
+name is adjacent text; social links carry visible text so their accessible name comes from the
+link content, plus `rel="me"` for identity verification and `rel="noopener noreferrer"` when
+opening in a new tab.
+
+```html
+<main>
+  <section aria-labelledby="author-name">
+    <div style="display: flex; gap: 16px; align-items: flex-start">
+      <span class="y2-avatar" data-y2-size="lg">
+        <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
+      </span>
+      <div style="min-width: 0">
+        <p class="y2-overline">Author</p>
+        <h1 class="y2-text" data-y2-size="xl" id="author-name">Zorica Alisic</h1>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Staff engineer · Berlin</p>
+        <p class="y2-text">Zorica writes about design systems, CSS and the small decisions that keep a component library honest.</p>
+        <nav aria-label="Social links" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
+          <a class="y2-button" data-y2-variant="ghost" data-y2-size="sm" href="https://github.com/example" rel="me noopener noreferrer" target="_blank">
+            <svg class="y2-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path fill-rule="evenodd" d="M12 6L7 3.5L5.8 8.8C5 14 8 18 12 18C16 18 19 14 18.2 8.8L17 3.5ZM9.2 11.5A1.2 1.2 0 1 0 11.6 11.5A1.2 1.2 0 0 0 9.2 11.5M12.4 11.5A1.2 1.2 0 1 0 14.8 11.5A1.2 1.2 0 0 0 12.4 11.5"></path>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a class="y2-button" data-y2-variant="ghost" data-y2-size="sm" href="mailto:zorica@example.com" rel="me">
+            <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M5 6H19A2 2 0 0 1 21 8V16A2 2 0 0 1 19 18H5A2 2 0 0 1 3 16V8A2 2 0 0 1 5 6ZM3.5 8.5L12 13.5 20.5 8.5"></path>
+            </svg>
+            <span>Email</span>
+          </a>
+          <a class="y2-button" data-y2-variant="ghost" data-y2-size="sm" href="https://example.com" rel="me noopener noreferrer" target="_blank">
+            <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M7 8.5H11A3.5 3.5 0 0 1 14.5 12A3.5 3.5 0 0 1 11 15.5H7A3.5 3.5 0 0 1 3.5 12A3.5 3.5 0 0 1 7 8.5ZM13.5 8.5H17.5A3.5 3.5 0 0 1 21 12A3.5 3.5 0 0 1 17.5 15.5H13.5A3.5 3.5 0 0 1 10 12A3.5 3.5 0 0 1 13.5 8.5Z"></path>
+            </svg>
+            <span>Website</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+```
+
+## Author's post list
+
+The author's posts reuse the PostCard markup from the Post list recipes: title link with an
+accessible name, tags as separate tab stops outside the title link. Wrap in a section labelled by
+its heading.
+
+```html
+<section aria-labelledby="author-posts-heading">
+  <h2 id="author-posts-heading">Posts</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+    <article class="y2-card">
+      <div class="y2-card-media">
+        <figure class="y2-cover-image" data-y2-variant="thumbnail">
+          <img src="…" alt="">
+        </figure>
+      </div>
+      <div class="y2-card-body">
+        <p class="y2-overline">Engineering</p>
+        <h3 class="y2-card-title"><a href="/posts/1">How we ship a design system</a></h3>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+        <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+          <time datetime="2026-12-26">2026-12-26</time> · 5 min read
+        </p>
+        <ul class="y2-tag-list">
+          <li><a class="y2-tag" href="/tags/typescript">TypeScript</a></li>
+          <li><a class="y2-tag" href="/tags/css">CSS</a></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+```
+
+## Empty state (no posts yet)
+
+Compose `y2-empty-state` when the author has no posts. The heading level and wrapper are
+consumer-owned.
+
+```html
+<section aria-labelledby="author-empty-heading">
+  <h2 id="author-empty-heading" class="y2-sr-only">Posts</h2>
+  <section class="y2-empty-state" aria-labelledby="no-posts-title">
+    <h2 class="y2-empty-state-title" id="no-posts-title">No posts yet</h2>
+    <p class="y2-empty-state-description">This author has no posts yet.</p>
+  </section>
+</section>
+```
+
+## Long bio
+
+A bio that runs long wraps without overflowing its container.
+
+```html
+<section aria-labelledby="author-name-long">
+  <div style="display: flex; gap: 16px; align-items: flex-start; max-width: 320px">
+    <span class="y2-avatar" data-y2-size="lg">
+      <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
+    </span>
+    <div style="min-width: 0">
+      <h1 class="y2-text" data-y2-size="xl" id="author-name-long">Zorica Alisic</h1>
+      <p class="y2-text" style="overflow-wrap: break-word">Thisisaverylongunbrokenwordthatmustwrapwithoutoverflowingthecontaineranditkeepsgoingandgoingandgoing.</p>
+    </div>
+  </div>
+</section>
+```
+
+## Responsive layout
+
+The header stacks and the post grid reflows at narrow widths; both stay within the viewport.
+
+```html
+<main style="max-width: 320px">
+  <section aria-labelledby="author-name-responsive">
+    <div style="display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap">
+      <span class="y2-avatar" data-y2-size="lg">
+        <span class="y2-avatar-fallback" aria-hidden="true">ZA</span>
+      </span>
+      <div style="min-width: 0; flex: 1 1 0">
+        <h1 class="y2-text" data-y2-size="xl" id="author-name-responsive">Zorica Alisic</h1>
+        <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Staff engineer · Berlin</p>
+        <p class="y2-text">A bio that wraps cleanly on a narrow screen.</p>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="author-posts-responsive" style="margin-top: 16px">
+    <h2 id="author-posts-responsive">Posts</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+      <article class="y2-card">
+        <div class="y2-card-body">
+          <h3 class="y2-card-title"><a href="/posts/1">A post</a></h3>
+          <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Excerpt.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+```
+
+## App-owned boundary
+
+- No `AuthorProfile` composite is exported and no controller ships; profile data, routing,
+  social link destinations and the post list are app-owned.
+- Avatar accessible naming follows the Avatar guidance: decorative when the name is adjacent text,
+  informative (img `alt` or `role="img"` + `aria-label`) when it stands alone.
+- Social links use real anchors with visible text (or an `aria-label` when icon-only) and
+  document their `rel`: `rel="me"` for identity verification, plus `rel="noopener noreferrer"`
+  for links opening in a new tab. The package enforces nothing and ships no share/follow logic.
+- The responsive grid, column count and breakpoints are consumer CSS; the package provides no
+  grid utility.
+- Cover image alt text follows the CoverImage guidance; the package enforces nothing.
+- Tag links navigate to app-owned tag routes.

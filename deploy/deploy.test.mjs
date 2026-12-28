@@ -123,7 +123,7 @@ test('deploy-rejects-missing-config', async () => {
 
 test('deploy-rejects-unresolved-token', async () => {
   // Given the token is still a Proton Pass reference, because the script ran outside pass-cli run.
-  const token = 'pass://throw-if-null/coolify/ui_deploy_token'
+  const token = 'pass://tin/coolify/ui_deploy_token'
   const r = await runDeploy([HASH], { deployStatus: 200, version: () => HASH, env: { COOLIFY_API_TOKEN: token } })
   assert.equal(r.code, 2)
   assert.match(r.stderr, /COOLIFY_API_TOKEN/)

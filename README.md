@@ -421,7 +421,7 @@ Three systems share the deployment of the Storybook site:
 
 | System | Owns |
 |---|---|
-| Proton Pass | Secrets, in the vault `throw-if-null`, folder `ui` |
+| Proton Pass | Secrets, in the vault `tin`, folder `ui` |
 | GitHub | Code, environment variables, image builds and deploys |
 | Coolify Cloud | The UpCloud server, the Caddy proxy, TLS, and the app `tin-y2` |
 
@@ -465,7 +465,7 @@ new commit again.
 | Secret | Stored in | Scope |
 |---|---|---|
 | Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` and `write` permissions, app `tin-y2` only |
-| Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the vault `throw-if-null` |
+| Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the vault `tin` |
 
 GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
 configured on the server.
@@ -483,12 +483,12 @@ One-time setup, for a new server or app:
    item `coolify` in the folder `ui`.
 4. Proton Pass: a token for GitHub with read access to the vault. A grant on a single item fails
    with `Error decrypting item key` (pass-cli 2.7.1), so the token can read every item in
-   `throw-if-null`:
+   `tin`:
 
    ```bash
    pass-cli personal-access-token create --name gh-actions-ui --expiration 1y
    pass-cli personal-access-token access grant --personal-access-token-name gh-actions-ui \
-     --vault-name throw-if-null --role viewer
+     --vault-name tin --role viewer
    ```
 
 5. GitHub: store that token with `gh secret set PASS_CLI_PAT`.

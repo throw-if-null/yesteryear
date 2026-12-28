@@ -1,0 +1,64 @@
+/* The table-of-contents family: a nested in-page TOC. The optional controller (createTableOfContents)
+   highlights the active section as the reader scrolls; without it the links are normal anchors. */
+.y2-table-of-contents {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.y2-table-of-contents ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.y2-table-of-contents ol ol {
+  padding-inline-start: var(--y2-space-4);
+  margin-block-start: var(--y2-space-1);
+}
+
+.y2-table-of-contents li {
+  margin-block: var(--y2-space-1);
+}
+
+.y2-table-of-contents a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--y2-control-height-sm);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  border-radius: var(--y2-radius-sm);
+  color: var(--y2-color-text-muted);
+  font-weight: 400;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.y2-table-of-contents a:hover {
+  color: var(--y2-color-text);
+  background-color: var(--y2-color-surface-hover);
+}
+
+.y2-table-of-contents a:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+.y2-table-of-contents a[aria-current="location"] {
+  color: var(--y2-color-text);
+  font-weight: var(--y2-font-weight-bold);
+  background-color: var(--y2-color-surface-hover);
+}
+
+.y2-table-of-contents[data-y2-sticky] {
+  position: sticky;
+  top: var(--y2-space-4);
+  align-self: start;
+}
+
+@media (forced-colors: active) {
+  .y2-table-of-contents a:focus-visible {
+    outline-style: solid;
+  }
+}

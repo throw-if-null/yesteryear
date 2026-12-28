@@ -1,0 +1,63 @@
+{
+  "tests": {
+    "invalid-markup": {
+      "runner": "node",
+      "file": "src/components/table-of-contents/test/table-of-contents.test.mjs",
+      "name": "createTableOfContents: invalid-markup not-a-table-of-contents"
+    },
+    "already-enhanced": {
+      "runner": "node",
+      "file": "src/components/table-of-contents/test/table-of-contents.test.mjs",
+      "name": "createTableOfContents: already-enhanced double create"
+    },
+    "no-targets": {
+      "runner": "node",
+      "file": "src/components/table-of-contents/test/table-of-contents.test.mjs",
+      "name": "createTableOfContents: no-targets when no link resolves"
+    },
+    "invalid-target": {
+      "runner": "node",
+      "file": "src/components/table-of-contents/test/table-of-contents.test.mjs",
+      "name": "createTableOfContents: invalid-argument invalid target option"
+    },
+    "invalid-target-selector": {
+      "runner": "node",
+      "file": "src/components/table-of-contents/test/table-of-contents.test.mjs",
+      "name": "createTableOfContents: invalid-target selector no match"
+    }
+  },
+  "mutations": [
+    {
+      "id": "not-a-toc-check-removed",
+      "criterion": "invalid-markup",
+      "file": "src/components/table-of-contents/table-of-contents.ts",
+      "find": "if (!root || typeof root.getAttribute !== 'function' || !String(root.getAttribute('class') ?? '').split(/\\s+/).includes('y2-table-of-contents')) {",
+      "replace": "if (false) {",
+      "test": "invalid-markup"
+    },
+    {
+      "id": "no-targets-check-removed",
+      "criterion": "no-targets",
+      "file": "src/components/table-of-contents/table-of-contents.ts",
+      "find": "  if (entries.length === 0) throw new YesteryearError('invalid-markup', 'table-of-contents/no-targets', 'x')",
+      "replace": "  if (false) throw new YesteryearError('invalid-markup', 'table-of-contents/no-targets', 'x')",
+      "test": "no-targets"
+    },
+    {
+      "id": "invalid-target-option-check-removed",
+      "criterion": "invalid-target",
+      "file": "src/components/table-of-contents/table-of-contents.ts",
+      "find": "  if (opts.target !== undefined && !(typeof opts.target === 'object' && opts.target !== null && 'getAttribute' in opts.target) && typeof opts.target !== 'string') {\n    throw new YesteryearError('invalid-argument', 'table-of-contents/invalid-target', 'x')\n  }",
+      "replace": "  if (false) {\n    throw new YesteryearError('invalid-argument', 'table-of-contents/invalid-target', 'x')\n  }",
+      "test": "invalid-target"
+    },
+    {
+      "id": "invalid-target-selector-check-removed",
+      "criterion": "invalid-target",
+      "file": "src/components/table-of-contents/table-of-contents.ts",
+      "find": "      if (!found) throw new YesteryearError('invalid-argument', 'table-of-contents/invalid-target', 'x')",
+      "replace": "      if (false) throw new YesteryearError('invalid-argument', 'table-of-contents/invalid-target', 'x')",
+      "test": "invalid-target-selector"
+    }
+  ]
+}

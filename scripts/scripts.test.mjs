@@ -150,7 +150,9 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     mkdirSync(join(dist, 'components', 'toolbar'), { recursive: true })
     mkdirSync(join(dist, 'components', 'docked-panel'), { recursive: true })
     mkdirSync(join(dist, 'components', 'password-input'), { recursive: true })
+    mkdirSync(join(dist, 'components', 'table-of-contents'), { recursive: true })
     mkdirSync(join(dist, 'positioning'), { recursive: true })
+    mkdirSync(join(dist, 'realm'), { recursive: true })
     mkdirSync(join(dist, 'controller-lifecycle'), { recursive: true })
     mkdirSync(join(dist, 'yesteryear-error'), { recursive: true })
     mkdirSync(join(dist, 'fonts'), { recursive: true })
@@ -174,7 +176,9 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'components', 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'components', 'password-input', 'password-input.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'components', 'table-of-contents', 'table-of-contents.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { controllerRealm } from "../../realm/realm.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
     writeFileSync(join(dist, 'positioning', 'positioning.js'), 'export const place = () => {}\n')
+    writeFileSync(join(dist, 'realm', 'realm.js'), 'export const controllerRealm = () => {}\n')
     mkdirSync(join(dist, 'styles'), { recursive: true })
     writeFileSync(join(dist, 'styles', 'foundations.css'), '@layer y2;@layer y2{}\n')
     writeFileSync(join(dist, 'styles', 'window-chrome.css'), '@layer y2;@layer y2{}\n')
@@ -205,13 +209,14 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'Select graph (select.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
       'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)',
       'Slider graph (slider.js, controller-lifecycle.js, yesteryear-error.js)',
+      'TableOfContents graph (table-of-contents.js, controller-lifecycle.js, realm.js, yesteryear-error.js)',
       'TagInput graph (tag-input.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)',
       'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
       'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
       'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'All 17 controllers, shared modules once',
+      'All 18 controllers, shared modules once',
     ])
     assert.deepEqual(report.rows.map(row => row.id).slice(0, 3 + cssFamilies.length), [
       'stylesheet', 'foundations', 'window-chrome', ...cssFamilies.map(family => `css:${family}`),
@@ -223,10 +228,10 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     const { fonts } = report
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
-    // The combined row counts every shared module once: fourteen graphs whose union is seventeen
-    // modules (fourteen controller entries, the lifecycle, ui-error, and the menu and select's
-    // shared positioning).
-    assert.equal(report.rows.at(-1).files.length, 20)
+    // The combined row counts every shared module once: eighteen graphs whose union is twenty-two
+    // modules (eighteen controller entries, the lifecycle, ui-error, the menu and select's shared
+    // positioning, and the table-of-contents' realm).
+    assert.equal(report.rows.at(-1).files.length, 22)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }

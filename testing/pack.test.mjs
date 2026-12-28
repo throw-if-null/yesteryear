@@ -62,6 +62,7 @@ const COMPONENTS = {
   'select': { values: ['createSelect'], types: ['SelectChangeDetail', 'SelectHandle', 'SelectOptions', 'SelectPlacement'] },
   'sheet': { values: ['createSheet'], types: ['SheetHandle', 'SheetOptions'] },
   'slider': { values: ['createSlider'], types: ['SliderHandle'] },
+  'table-of-contents': { values: ['createTableOfContents'], types: ['TableOfContentsHandle', 'TableOfContentsOptions'] },
   'tag-input': { values: ['createTagInput'], types: ['TagInputChangeDetail', 'TagInputHandle', 'TagInputOptions'] },
   'toast': {
     values: ['createToastManager'],

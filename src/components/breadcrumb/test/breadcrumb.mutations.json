@@ -1,0 +1,87 @@
+{
+  "tests": {
+    "simple": {
+      "runner": "story-native",
+      "file": "src/components/breadcrumb/storybook/Breadcrumb.stories.ts",
+      "name": "Simple"
+    },
+    "current-item": {
+      "runner": "story-native",
+      "file": "src/components/breadcrumb/storybook/Breadcrumb.stories.ts",
+      "name": "Current Item"
+    },
+    "long-trail": {
+      "runner": "story-native",
+      "file": "src/components/breadcrumb/storybook/Breadcrumb.stories.ts",
+      "name": "Long Trail"
+    },
+    "narrow-width": {
+      "runner": "story-native",
+      "file": "src/components/breadcrumb/storybook/Breadcrumb.stories.ts",
+      "name": "Narrow Width"
+    },
+    "all-palettes": {
+      "runner": "story-native",
+      "file": "src/components/breadcrumb/storybook/Breadcrumb.stories.ts",
+      "name": "All Palettes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "simple-display",
+      "criterion": "breadcrumb-simple",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;",
+      "replace": "  display: block;",
+      "test": "simple"
+    },
+    {
+      "id": "simple-flex-wrap",
+      "criterion": "breadcrumb-simple",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;",
+      "test": "simple"
+    },
+    {
+      "id": "simple-separator",
+      "criterion": "breadcrumb-simple",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  content: \"/\";",
+      "replace": "  content: \"\";",
+      "test": "simple"
+    },
+    {
+      "id": "current-color",
+      "criterion": "breadcrumb-current-item",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  color: var(--y2-color-text);\n  font-weight: var(--y2-font-weight-bold);\n  background-color: var(--y2-color-surface-hover);",
+      "replace": "  color: var(--y2-color-text-muted);\n  font-weight: 400;\n  background-color: transparent;",
+      "test": "current-item"
+    },
+    {
+      "id": "long-trail-wrap",
+      "criterion": "breadcrumb-long-trail",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  display: flex;\n  flex-wrap: wrap;\n  align-items: center;",
+      "replace": "  display: flex;\n  flex-wrap: nowrap;\n  align-items: center;",
+      "test": "long-trail"
+    },
+    {
+      "id": "long-trail-overflow-wrap",
+      "criterion": "breadcrumb-long-trail",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  text-decoration: none;\n  overflow-wrap: anywhere;",
+      "replace": "  text-decoration: none;\n  overflow-wrap: normal;",
+      "test": "long-trail"
+    },
+    {
+      "id": "all-palettes-color",
+      "criterion": "breadcrumb-all-palettes",
+      "file": "src/components/breadcrumb/breadcrumb.css",
+      "find": "  color: var(--y2-color-text-muted);\n  font-weight: 400;\n  text-decoration: none;",
+      "replace": "  color: var(--y2-color-text);\n  font-weight: 400;\n  text-decoration: none;",
+      "test": "all-palettes"
+    }
+  ]
+}

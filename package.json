@@ -25,6 +25,7 @@
     "./components/article/style.css": "./dist/components/article/style.css",
     "./components/avatar/style.css": "./dist/components/avatar/style.css",
     "./components/badge/style.css": "./dist/components/badge/style.css",
+    "./components/breadcrumb/style.css": "./dist/components/breadcrumb/style.css",
     "./components/button/style.css": "./dist/components/button/style.css",
     "./components/callout/style.css": "./dist/components/callout/style.css",
     "./components/card/style.css": "./dist/components/card/style.css",

@@ -1,0 +1,82 @@
+/* The breadcrumb family is CSS-only: a hierarchical trail using nav > ol, with CSS-drawn
+   separators and current-page state. The consumer owns the nav landmark label, the trail
+   items and the current page; no controller ships with this family. */
+.y2-breadcrumb {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--y2-space-1) var(--y2-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.y2-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--y2-color-text);
+  overflow-wrap: anywhere;
+}
+
+/* Separator drawn as a pseudo-element so it is never announced as content. */
+.y2-breadcrumb-item + .y2-breadcrumb-item::before {
+  content: "/";
+  margin-inline-end: var(--y2-space-2);
+  color: var(--y2-color-text-muted);
+  font-family: var(--y2-font-heading);
+}
+
+.y2-breadcrumb-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--y2-control-height-sm);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  border-radius: var(--y2-radius-sm);
+  color: var(--y2-color-text-muted);
+  font-weight: 400;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.y2-breadcrumb-link:hover {
+  color: var(--y2-color-text);
+  background-color: var(--y2-color-surface-hover);
+}
+
+.y2-breadcrumb-link:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
+  outline-offset: 2px;
+}
+
+/* Current page: full text color at bold weight (never color alone). */
+.y2-breadcrumb-link[aria-current="page"],
+.y2-breadcrumb-link[aria-current="true"] {
+  color: var(--y2-color-text);
+  font-weight: var(--y2-font-weight-bold);
+  background-color: var(--y2-color-surface-hover);
+}
+
+/* Plain-text current item (no link, no attribute needed): style the trailing item. */
+.y2-breadcrumb-item:last-child {
+  color: var(--y2-color-text);
+  font-weight: var(--y2-font-weight-bold);
+}
+
+/* Keep links from inheriting the trailing item's bold weight. */
+.y2-breadcrumb-item:last-child .y2-breadcrumb-link {
+  font-weight: 400;
+}
+
+.y2-breadcrumb-item:last-child .y2-breadcrumb-link[aria-current="page"],
+.y2-breadcrumb-item:last-child .y2-breadcrumb-link[aria-current="true"] {
+  font-weight: var(--y2-font-weight-bold);
+}
+
+@media (forced-colors: active) {
+  .y2-breadcrumb-link:focus-visible {
+    outline-style: solid;
+  }
+}

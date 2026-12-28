@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as BreadcrumbStories from './Breadcrumb.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={BreadcrumbStories} />
+
+# Breadcrumb
+
+The `y2-breadcrumb` class styles an ordered list as a hierarchical trail. Breadcrumb has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<nav aria-label="Breadcrumb">
+  <ol class="y2-breadcrumb">
+    <li class="y2-breadcrumb-item"><a class="y2-breadcrumb-link" href="/">Home</a></li>
+    <li class="y2-breadcrumb-item"><a class="y2-breadcrumb-link" href="/section">Section</a></li>
+    <li class="y2-breadcrumb-item"><span class="y2-breadcrumb-link" aria-current="page">Current page</span></li>
+  </ol>
+</nav>
+```
+
+Current page as plain text (no link, no attribute needed):
+
+```html
+<nav aria-label="Breadcrumb">
+  <ol class="y2-breadcrumb">
+    <li class="y2-breadcrumb-item"><a class="y2-breadcrumb-link" href="/">Home</a></li>
+    <li class="y2-breadcrumb-item">Current page</li>
+  </ol>
+</nav>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-breadcrumb`</td><td>`<ol>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-breadcrumb-item`</td><td>`<li>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-breadcrumb-link`</td><td>`<a>` or `<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-current`</td><td>the current `y2-breadcrumb-link` or `y2-breadcrumb-item`</td><td>`page`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- Separators are drawn with a CSS `::before` pseudo-element on each item after the first, so they are never announced as content. The separator character is `/`.
+- The current page is styled at full text color and bold weight, never color alone (site-header precedent).
+- Long trails wrap (`flex-wrap` on the list) and long words break (`overflow-wrap: anywhere`); there is no JavaScript truncation — the consumer authors compact markup if needed.
+
+## Accessible name and keyboard
+
+The trail is a `<nav>` landmark with a consumer-supplied `aria-label` (commonly `"Breadcrumb"`). The ordered list provides list semantics and order. Separators are CSS-generated and are not in the accessibility tree. The current page is indicated with `aria-current="page"` on a link or span; a plain-text current item needs no attribute. Links keep their native focus and keyboard behavior; focus rings use `:focus-visible`. There is no controller and no JavaScript.
+
+## Without JavaScript
+
+Breadcrumb works without JavaScript.
+
+## Browser caveats
+
+None: the breadcrumb is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no breadcrumb family; consumers wrote their own trail markup. Use the classes above for the ordered list, items and links. The current page becomes a link or span with `aria-current="page"` (or plain text in the last item).

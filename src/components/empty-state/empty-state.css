@@ -1,0 +1,58 @@
+/* The empty-state family is CSS-only: a centered empty, no-results or error state with an
+   optional icon/illustration, title, description and action slot. The consumer owns the
+   semantics (a <section> or <div> wrapper, the heading level, the role and the actions); no
+   controller ships with this family. For urgent error messages, prefer the Alert family with
+   role="alert" instead of this one. */
+.y2-empty-state {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  gap: var(--y2-space-3);
+  padding: var(--y2-space-6) var(--y2-space-4);
+  background-color: var(--y2-color-surface);
+  color: var(--y2-color-text);
+  border-radius: var(--y2-radius);
+  min-width: 0;
+}
+
+.y2-empty-state[data-y2-size="compact"] {
+  gap: var(--y2-space-2);
+  padding: var(--y2-space-4) var(--y2-space-3);
+}
+
+.y2-empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--y2-color-text-muted);
+}
+
+.y2-empty-state-icon > svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.y2-empty-state-title {
+  margin: 0;
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-md);
+  font-weight: var(--y2-font-weight-bold);
+}
+
+.y2-empty-state-description {
+  margin: 0;
+  font-size: var(--y2-font-size-sm);
+  color: var(--y2-color-text-muted);
+  min-width: 0;
+  overflow-wrap: break-word;
+  max-inline-size: 100%;
+}
+
+.y2-empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--y2-space-2);
+  justify-content: center;
+}

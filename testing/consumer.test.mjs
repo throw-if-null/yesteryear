@@ -24,6 +24,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-card',
   '.y2-checkbox',
   '.y2-cover-image',
+  '.y2-empty-state',
   '.y2-field',
   '.y2-figure',
   '.y2-icon',
@@ -33,6 +34,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-progress',
   '.y2-radio-group',
   '.y2-scroll-area',
+  '.y2-skeleton',
   '.y2-separator',
   '.y2-site-footer',
   '.y2-site-header',
@@ -273,6 +275,21 @@ for (const engine of ENGINES) {
         await page.goto(`${harness.origin}${MOUNT}css-only.html`)
         const animationName = await page.evaluate(() => getComputedStyle(document.querySelector('.y2-spinner')).animationName)
         assert.equal(animationName, 'none', 'the spinner still spins under prefers-reduced-motion: reduce')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('skeleton-reduced-motion: the skeleton stops animating when the user asks', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        const page = await context.newPage()
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        const animationName = await page.evaluate(() => getComputedStyle(document.querySelector('.y2-skeleton')).animationName)
+        assert.equal(animationName, 'none', 'the skeleton still animates under prefers-reduced-motion: reduce')
         await context.close()
       } finally {
         await stopServer(harness)

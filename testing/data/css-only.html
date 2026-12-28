@@ -155,6 +155,11 @@
       </div>
     </section>
 
+    <section aria-labelledby="skeleton-heading">
+      <h2 class="y2-overline" id="skeleton-heading">Skeleton</h2>
+      <div class="y2-skeleton" aria-hidden="true"></div>
+    </section>
+
     <section aria-labelledby="slider-heading">
       <h2 class="y2-overline" id="slider-heading">Slider</h2>
       <input class="y2-slider" type="range" min="10" max="100" step="5" value="60" aria-label="Opacity" style="width: 240px">
@@ -180,6 +185,22 @@
           <span class="y2-cover-image-credit">Photo: roach</span>
         </figcaption>
       </figure>
+    </section>
+
+    <section aria-labelledby="empty-state-heading">
+      <h2 class="y2-overline" id="empty-state-heading">EmptyState</h2>
+      <div class="y2-empty-state" style="max-width: 320px">
+        <span class="y2-empty-state-icon" aria-hidden="true">
+          <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 4a7 7 0 1 0 4.9 11.9L21 21M11 4V4"></path>
+          </svg>
+        </span>
+        <h2 class="y2-empty-state-title">No results</h2>
+        <p class="y2-empty-state-description">Try a different search.</p>
+        <div class="y2-empty-state-actions">
+          <button type="button" class="y2-button">Clear filters</button>
+        </div>
+      </div>
     </section>
 
     <section aria-labelledby="checkbox-heading">

@@ -24,6 +24,7 @@
 @import "./components/dialog/dialog.css" layer(y2);
 @import "./components/docked-panel/docked-panel.css" layer(y2);
 @import "./components/dropdown-menu/dropdown-menu.css" layer(y2);
+@import "./components/empty-state/empty-state.css" layer(y2);
 @import "./components/file-upload/file-upload.css" layer(y2);
 @import "./components/figure/figure.css" layer(y2);
 @import "./components/form-field/form-field.css" layer(y2);
@@ -36,6 +37,7 @@
 @import "./components/progress/progress.css" layer(y2);
 @import "./components/radio-group/radio-group.css" layer(y2);
 @import "./components/scroll-area/scroll-area.css" layer(y2);
+@import "./components/skeleton/skeleton.css" layer(y2);
 @import "./components/select/select.css" layer(y2);
 @import "./components/separator/separator.css" layer(y2);
 @import "./components/sheet/sheet.css" layer(y2);

@@ -38,6 +38,11 @@
       "file": "testing/consumer.test.mjs",
       "name": "^spinner-reduced-motion"
     },
+    "skeleton-reduced-motion": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^skeleton-reduced-motion"
+    },
     "controller-page-toggle": {
       "runner": "node",
       "file": "src/components/toggle/test/toggle-consumer.test.mjs",
@@ -389,7 +394,7 @@
       "id": "css-only-spinner",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading…</span>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"spinner-heading\">\n      <h2 class=\"y2-overline\" id=\"spinner-heading\">Spinner</h2>\n      <span class=\"y2-spinner\" aria-hidden=\"true\"></span>\n      <span class=\"y2-text\">Loading\u2026</span>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -402,10 +407,26 @@
       "test": "spinner-reduced-motion"
     },
     {
+      "id": "css-only-skeleton",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"skeleton-heading\">\n      <h2 class=\"y2-overline\" id=\"skeleton-heading\">Skeleton</h2>\n      <div class=\"y2-skeleton\" aria-hidden=\"true\"></div>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "skeleton-reduced-motion-removed",
+      "criterion": "skeleton-reduced-motion",
+      "file": "src/components/skeleton/skeleton.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-skeleton {\n    animation: none;\n    background-image: none;\n  }\n}",
+      "replace": "",
+      "test": "skeleton-reduced-motion"
+    },
+    {
       "id": "css-only-progress",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading…</p>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"progress-heading\">\n      <h2 class=\"y2-overline\" id=\"progress-heading\">Progress</h2>\n      <progress class=\"y2-progress\" value=\"60\" max=\"100\" aria-label=\"Upload progress\"></progress>\n      <p><progress class=\"y2-progress\" aria-label=\"Loading\"></progress> Loading\u2026</p>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -716,7 +737,7 @@
     {
       "id": "css-only-site-footer",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"site-footer-heading\">\n      <h2 class=\"y2-overline\" id=\"site-footer-heading\">SiteFooter</h2>\n      <footer class=\"y2-site-footer\" data-y2-variant=\"compact\">\n        <div class=\"y2-site-footer-brand\">© 2026 Yesteryear</div>\n        <nav class=\"y2-site-footer-links\" aria-label=\"Footer\">\n          <a href=\"#site-footer-heading\">Docs</a>\n        </nav>\n      </footer>\n    </section>",
+      "find": "    <section aria-labelledby=\"site-footer-heading\">\n      <h2 class=\"y2-overline\" id=\"site-footer-heading\">SiteFooter</h2>\n      <footer class=\"y2-site-footer\" data-y2-variant=\"compact\">\n        <div class=\"y2-site-footer-brand\">\u00a9 2026 Yesteryear</div>\n        <nav class=\"y2-site-footer-links\" aria-label=\"Footer\">\n          <a href=\"#site-footer-heading\">Docs</a>\n        </nav>\n      </footer>\n    </section>",
       "replace": "    <section aria-labelledby=\"site-footer-heading\">\n      <h2 class=\"y2-overline\" id=\"site-footer-heading\">SiteFooter</h2>\n      <p>plain text</p>\n    </section>",
       "test": "css-only-page",
       "criterion": "css-only-page"
@@ -760,6 +781,14 @@
       "find": "  <div id=\"plain\">\n    <article class=\"y2-card\">\n      <div class=\"y2-card-body\">\n        <h2 class=\"y2-card-title\"><a href=\"/posts/4\">A plain card</a></h2>\n        <p class=\"y2-text\" data-y2-size=\"sm\" data-y2-tone=\"muted\">Renders without JavaScript.</p>\n      </div>\n    </article>\n  </div>\n",
       "replace": "  <div id=\"plain\">\n  </div>\n",
       "test": "blog-list-page-no-js"
+    },
+    {
+      "id": "css-only-empty-state",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"empty-state-heading\">\n      <h2 class=\"y2-overline\" id=\"empty-state-heading\">EmptyState</h2>\n      <div class=\"y2-empty-state\" style=\"max-width: 320px\">\n        <span class=\"y2-empty-state-icon\" aria-hidden=\"true\">\n          <svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n            <path d=\"M11 4a7 7 0 1 0 4.9 11.9L21 21M11 4V4\"></path>\n          </svg>\n        </span>\n        <h2 class=\"y2-empty-state-title\">No results</h2>\n        <p class=\"y2-empty-state-description\">Try a different search.</p>\n        <div class=\"y2-empty-state-actions\">\n          <button type=\"button\" class=\"y2-button\">Clear filters</button>\n        </div>\n      </div>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

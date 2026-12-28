@@ -1,0 +1,81 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SkeletonStories from './Skeleton.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={SkeletonStories} />
+
+# Skeleton
+
+The `y2-skeleton` class styles a `<div>` as a loading placeholder block. Skeleton has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<div class="y2-skeleton" aria-hidden="true"></div>
+```
+
+A heading placeholder:
+
+```html
+<div class="y2-skeleton" data-y2-variant="heading" aria-hidden="true"></div>
+```
+
+An avatar (circle) placeholder:
+
+```html
+<div class="y2-skeleton" data-y2-variant="avatar" aria-hidden="true"></div>
+```
+
+An image (rect) placeholder:
+
+```html
+<div class="y2-skeleton" data-y2-variant="image" aria-hidden="true"></div>
+```
+
+A loading card composed from the card family:
+
+```html
+<div class="y2-card">
+  <div class="y2-card-body">
+    <div class="y2-skeleton" data-y2-variant="heading" aria-hidden="true"></div>
+    <div class="y2-skeleton" aria-hidden="true"></div>
+    <div class="y2-skeleton" aria-hidden="true" style="width: 50%"></div>
+  </div>
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-skeleton`</td><td>`<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the `y2-skeleton` element</td><td>`text`, `heading`, `avatar`, `image`</td><td>`text`</td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the `y2-skeleton` element (`avatar` only)</td><td>`sm`, `lg`</td><td>medium</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `text` is a single text line; stack several placeholders with a gap to suggest multiple lines.
+- `heading` is a taller line sized to roughly two thirds of the container width.
+- `avatar` is a circle; `sm` and `lg` resize it.
+- `image` is a 16:9 rectangle for media.
+
+## Accessible name and keyboard
+
+Skeleton has no controller and no keyboard interaction of its own. Placeholders are decorative: every `y2-skeleton` element carries `aria-hidden="true"` and the package adds no ARIA role. The consumer owns the loading announcement: put a `role="status"` (or `aria-live`) message in the region, or set `aria-busy="true"` on the loading container, while the placeholders render. Keep the role in the markup before the content changes so the announcement is not missed. The package adds no timers and no auto-dismiss.
+
+Non-color cues: the shimmer animation is the loading affordance; under `prefers-reduced-motion: reduce` the animation stops and the static placeholder surface remains visible.
+
+## Without JavaScript
+
+Skeleton works without JavaScript.
+
+## Browser caveats
+
+None beyond the browser floor, {browserFloor}: the animation, `aspect-ratio`, custom properties and `prefers-reduced-motion` are all at the floor.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no skeleton family. Use `y2-skeleton` placeholders with `aria-hidden="true"` and a consumer-owned loading announcement (`role="status"`/`aria-live` or `aria-busy`) in place of any spinner-only loading state.

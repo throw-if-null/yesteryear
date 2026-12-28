@@ -112,10 +112,10 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   `@throw-if-null/yesteryear/styles/window-chrome.css` carries the shared `y2-chrome`, title bar,
   overlay and backdrop rules; load it when the markup uses `y2-chrome`, `y2-chrome-titlebar` or
   `y2-chrome-title`. Each `@throw-if-null/yesteryear/components/<family>/style.css` carries one
-  family's rules only — one export for each of the 38 families (alert, alert-dialog, article,
+  family's rules only — one export for each of the 39 families (alert, alert-dialog, article,
   avatar, badge, button, checkbox, code-block, cover-image, dialog, docked-panel, dropdown-menu,
   figure, file-upload, form-field, icon, input, label, markdown-editor, overline, password-input,
-  progress, radio-group, scroll-area, select, separator, sheet, slider, spinner, tag-input, text,
+  progress, radio-group, scroll-area, select, separator, sheet, skeleton, slider, spinner, tag-input, text,
   textarea, toast, toggle, toggle-group, toolbar, tooltip, window). Selective files are standalone,
   reference the packaged fonts relatively as `../fonts/<file>` and work from any non-root mount
   ([D-50](docs/decisions/D-50-per-family-css-subpath-exports-and-budgets.md)). A new family adds its
@@ -180,7 +180,7 @@ exported palette API keeps its hex strings.
 ## Components
 
 The markup-only families need no JavaScript: `Alert`, `Avatar`, `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
-`Badge`, `Card`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Callout`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField`, `Spinner`, `SiteFooter`, `Tag` and `SiteHeader`. The others have a controller:
+`Badge`, `Card`, `Checkbox`, `Progress`, `RadioGroup`, `Separator`, `Text`, `Overline`, `Article`, `Callout`, `Window`, `ScrollArea`, `Icon`, `Figure`, `CoverImage`, `FormField`, `Spinner`, `SiteFooter`, `Tag`, `SiteHeader` and `Skeleton`. The others have a controller:
 `Dialog`, `AlertDialog`, `Sheet`, `CodeBlock`, `DockedPanel`, `DropdownMenu`, `FileUpload`, `PasswordInput`, `Select`, `Slider`,
 `TagInput`, `Toast`, `Toggle`, `ToggleGroup`, `Toolbar`, `Tooltip` and `MarkdownEditor`.
 

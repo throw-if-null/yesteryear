@@ -789,6 +789,14 @@
       "find": "    <section aria-labelledby=\"empty-state-heading\">\n      <h2 class=\"y2-overline\" id=\"empty-state-heading\">EmptyState</h2>\n      <div class=\"y2-empty-state\" style=\"max-width: 320px\">\n        <span class=\"y2-empty-state-icon\" aria-hidden=\"true\">\n          <svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n            <path d=\"M11 4a7 7 0 1 0 4.9 11.9L21 21M11 4V4\"></path>\n          </svg>\n        </span>\n        <h2 class=\"y2-empty-state-title\">No results</h2>\n        <p class=\"y2-empty-state-description\">Try a different search.</p>\n        <div class=\"y2-empty-state-actions\">\n          <button type=\"button\" class=\"y2-button\">Clear filters</button>\n        </div>\n      </div>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "css-only-pagination",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "    <section aria-labelledby=\"pagination-heading\">\n      <h2 class=\"y2-overline\" id=\"pagination-heading\">Pagination</h2>\n      <nav aria-label=\"Pagination\" style=\"max-width: 320px\">\n        <ul class=\"y2-pagination\">\n          <li><span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span></li>\n          <li><a class=\"y2-pagination-link\" aria-current=\"page\" href=\"#pagination-heading\">1</a></li>\n          <li><a class=\"y2-pagination-link\" href=\"#pagination-heading\">2</a></li>\n          <li><span class=\"y2-pagination-ellipsis\" aria-hidden=\"true\">…</span></li>\n          <li><a class=\"y2-pagination-link y2-pagination-next\" href=\"#pagination-heading\">Next</a></li>\n        </ul>\n      </nav>\n    </section>\n",
+      "replace": "",
+      "test": "css-only-page"
     }
   ]
 }

@@ -97,6 +97,11 @@
       "import": "./dist/components/tag-input/tag-input.js"
     },
     "./components/tag-input/style.css": "./dist/components/tag-input/style.css",
+    "./components/table-of-contents": {
+      "types": "./dist/components/table-of-contents/table-of-contents.d.ts",
+      "import": "./dist/components/table-of-contents/table-of-contents.js"
+    },
+    "./components/table-of-contents/style.css": "./dist/components/table-of-contents/style.css",
     "./components/text/style.css": "./dist/components/text/style.css",
     "./components/textarea/style.css": "./dist/components/textarea/style.css",
     "./components/toast": {

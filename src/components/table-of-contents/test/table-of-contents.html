@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TableOfContents</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="y2-table-of-contents" id="toc" aria-label="Table of contents" data-y2-toc-target="#article">
+    <ol>
+      <li><a href="#intro">Introduction</a></li>
+      <li><a href="#install">Installation</a>
+        <ol>
+          <li><a href="#install-npm">npm</a></li>
+          <li><a href="#install-cdn">CDN</a></li>
+        </ol>
+      </li>
+      <li><a href="#missing">Missing target</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+    </ol>
+  </nav>
+
+  <article class="y2-article" id="article" style="margin-top: 24px">
+    <h2 id="intro">Introduction</h2>
+    <p>Intro paragraph.</p>
+    <h2 id="install">Installation</h2>
+    <p>Install paragraph.</p>
+    <h3 id="install-npm">npm</h3>
+    <p>npm paragraph.</p>
+    <h3 id="install-cdn">CDN</h3>
+    <p>cdn paragraph.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <p>Conclusion paragraph.</p>
+  </article>
+
+  <script type="module">
+    import { createTableOfContents } from './components/table-of-contents/table-of-contents.js'
+    window.tableOfContentsReady = false
+    try {
+      window.tableOfContentsHandle = createTableOfContents(document.getElementById('toc'))
+      window.tableOfContentsCreated = true
+    } catch (e) {
+      window.tableOfContentsCreated = false
+      window.tableOfContentsError = { category: e.category, code: e.code }
+    }
+    window.tableOfContentsReady = true
+  </script>
+</body>
+</html>

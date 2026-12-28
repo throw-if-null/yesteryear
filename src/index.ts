@@ -37,6 +37,9 @@ export type { RetroPalette } from './themes/retro.js'
 export { applyPalette, DERIVED_TOKENS, PALETTE_TOKENS, parsePalette, readPalette, serializePalette } from './palette/palette.js'
 export type { DerivedPaletteToken, Palette, PaletteToken } from './palette/palette.js'
 
+export { createTableOfContents } from './components/table-of-contents/table-of-contents.js'
+export type { TableOfContentsHandle, TableOfContentsOptions } from './components/table-of-contents/table-of-contents.js'
+
 export { createTagInput } from './components/tag-input/tag-input.js'
 export type { TagInputChangeDetail, TagInputHandle, TagInputOptions } from './components/tag-input/tag-input.js'
 

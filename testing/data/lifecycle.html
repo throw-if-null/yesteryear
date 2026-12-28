@@ -136,6 +136,19 @@
     <textarea class="y2-textarea" id="md-body" name="body">Hello world</textarea>
     <div class="y2-markdown-editor-preview y2-article" hidden></div>
   </div>
+  <h2>Table of contents stress</h2>
+  <nav class="y2-table-of-contents" id="toc-stress" aria-label="Table of contents" data-y2-toc-target="#toc-article-stress">
+    <ol>
+      <li><a href="#toc-intro-stress">Intro</a></li>
+      <li><a href="#toc-body-stress">Body</a></li>
+    </ol>
+  </nav>
+  <article id="toc-article-stress" style="margin-top: 16px">
+    <h2 id="toc-intro-stress">Intro</h2>
+    <p>Intro paragraph.</p>
+    <h2 id="toc-body-stress">Body</h2>
+    <p>Body paragraph.</p>
+  </article>
   </main>
   <script type="module">
     import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
@@ -149,6 +162,7 @@
     import { createSelect } from './components/select/select.js'
     import { createSheet } from './components/sheet/sheet.js'
     import { createTagInput } from './components/tag-input/tag-input.js'
+    import { createTableOfContents } from './components/table-of-contents/table-of-contents.js'
     import { createToastManager } from './components/toast/toast.js'
     import { createToggle } from './components/toggle/toggle.js'
     import { createToggleGroup } from './components/toggle-group/toggle-group.js'
@@ -593,6 +607,30 @@
         if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `markdownEditor timer at cycle ${index}` }
       }
       report.markdownEditor = { nodesStable: counts.nodeLeaks === 0, commands, inputEvents, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
+    }
+
+    // Table of contents: 100 create/destroy cycles, active state set.
+    {
+      const root = document.getElementById('toc-stress')
+      const baselineNodes = countNodes()
+      const baselineListeners = listenerKey([root, document, window])
+      const counts = { cycles: CYCLES, listenerLeaks: 0, nodeLeaks: 0, timerLeaks: 0, positioningLeaks: 0 }
+      let firstFailure = null
+      let updates = 0
+      for (let index = 0; index < CYCLES; index += 1) {
+        const handle = createTableOfContents(root)
+        await tick()
+        updates += 1
+        handle.destroy()
+        await tick()
+        const nodes = countNodes()
+        const listeners = listenerKey([root, document, window])
+        const timers = leakedTimers()
+        if (nodes !== baselineNodes) { counts.nodeLeaks += 1; firstFailure ??= `tableOfContents node at cycle ${index}` }
+        if (listeners !== baselineListeners) { counts.listenerLeaks += 1; firstFailure ??= `tableOfContents listener at cycle ${index}` }
+        if (timers !== 0) { counts.timerLeaks += 1; firstFailure ??= `tableOfContents timer at cycle ${index}` }
+      }
+      report.tableOfContents = { nodesStable: counts.nodeLeaks === 0, updates, openCycles: { cycles: CYCLES, listenerLeaks: counts.listenerLeaks, nodeLeaks: counts.nodeLeaks, timerLeaks: counts.timerLeaks, positioningLeaks: 0, firstFailure } }
     }
 
     window.lifecycleReport = report

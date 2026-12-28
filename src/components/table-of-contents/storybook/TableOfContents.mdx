@@ -1,0 +1,91 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as TableOfContentsStories from './TableOfContents.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={TableOfContentsStories} />
+
+# TableOfContents
+
+An in-page table of contents: a nested `<nav>` of anchor links. The optional controller (`createTableOfContents`) highlights the active section as the reader scrolls.
+
+## Markup
+
+```html
+<nav class="y2-table-of-contents" aria-label="Table of contents" data-y2-toc-target="#article">
+  <ol>
+    <li><a href="#intro">Introduction</a></li>
+    <li><a href="#install">Installation</a>
+      <ol>
+        <li><a href="#install-npm">npm</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-table-of-contents`</td><td>root nav</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-toc-target`</td><td>root</td><td>selector</td><td>document</td><td>consumer</td></tr>
+    <tr><td>`data-y2-sticky`</td><td>root</td><td>boolean</td><td>absent</td><td>consumer</td></tr>
+    <tr><td>`aria-current`</td><td>active link</td><td>`location`</td><td>absent</td><td>controller</td></tr>
+    <tr><td>`href`</td><td>link</td><td>`#id`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+- The root is a `<nav>` landmark; the consumer supplies `aria-label="Table of contents"`.
+- Links are normal anchors: Tab reaches them, Enter follows them.
+- The active link carries `aria-current="location"`, announced by screen readers as the current location.
+
+## Without JavaScript
+
+Links navigate natively to their `#id` targets. The active state is simply absent until the controller runs.
+
+## Controller
+
+```js
+import { createTableOfContents } from '@throw-if-null/yesteryear'
+
+const toc = document.querySelector('.y2-table-of-contents')
+const handle = createTableOfContents(toc, { target: '#article' })
+handle.destroy()
+```
+
+- Import: `import { createTableOfContents } from '@throw-if-null/yesteryear'` (or the `./components/table-of-contents` subpath).
+- `createTableOfContents(root, options?)`: `root` is an element carrying `y2-table-of-contents`. Options:
+  - `target`: an element or selector scoping the observed headings. Defaults to `data-y2-toc-target` on the root, then the document.
+- `handle.destroy()`: removes the observer and listeners and clears the active state.
+
+There are no `y2:` events: the active state lives on the link as `aria-current`.
+
+The attributes the controller writes: `aria-current="location"` on the active link.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Raised when</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`table-of-contents/not-a-table-of-contents`</td><td>`invalid-markup`</td><td>`root` is not an element carrying `y2-table-of-contents`.</td></tr>
+    <tr><td>`yesteryear/unsupported-realm`</td><td>`invalid-markup`</td><td>the element belongs to an unsupported realm (D-42).</td></tr>
+    <tr><td>`table-of-contents/invalid-target`</td><td>`invalid-argument`</td><td>`options.target` (or `data-y2-toc-target`) is not an element or a selector resolving to one.</td></tr>
+    <tr><td>`table-of-contents/no-targets`</td><td>`invalid-markup`</td><td>no anchor link resolves to an existing heading in the scope.</td></tr>
+    <tr><td>`table-of-contents/already-enhanced`</td><td>`invalid-state`</td><td>`root` already has a table-of-contents controller.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`). After creation, changing the links, headings or target requires `destroy()` and a new `createTableOfContents` call.
+
+## Browser caveats
+
+- Uses `IntersectionObserver` when available, with a scroll listener fallback. {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3; there is no 0.7 export.

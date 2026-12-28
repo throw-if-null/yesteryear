@@ -169,6 +169,7 @@ for (const engine of ENGINES) {
           tagInput: { nodesStable: true, cycles: 100, openCycles: noLeaks },
           fileUpload: { nodesStable: true, selections: 100, objectUrls: { created: 100, revoked: 100 }, openCycles: noLeaks },
           markdownEditor: { nodesStable: true, commands: 100, inputEvents: 100, openCycles: noLeaks },
+          tableOfContents: { nodesStable: true, updates: 100, openCycles: noLeaks },
         })
         await context.close()
       } finally {

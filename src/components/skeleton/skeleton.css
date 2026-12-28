@@ -1,0 +1,73 @@
+/* The skeleton family is CSS-only: loading placeholder blocks/lines, avatar and media shapes.
+   No controller. Placeholders are decorative; the consumer owns the loading announcement
+   (role="status"/aria-live or aria-busy on the region). In forced colors the placeholder keeps a
+   visible system-color fill and outline. */
+.y2-skeleton {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  block-size: 1rem;
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-sunken);
+  background-image: linear-gradient(
+    90deg,
+    var(--y2-color-surface-sunken) 0%,
+    var(--y2-color-surface-raised) 50%,
+    var(--y2-color-surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: y2-__skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.y2-skeleton[data-y2-variant="heading"] {
+  block-size: 1.5rem;
+  inline-size: 60%;
+}
+
+.y2-skeleton[data-y2-variant="avatar"] {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+}
+
+.y2-skeleton[data-y2-variant="avatar"][data-y2-size="sm"] {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.y2-skeleton[data-y2-variant="avatar"][data-y2-size="lg"] {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.y2-skeleton[data-y2-variant="image"] {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--y2-radius);
+}
+
+@keyframes y2-__skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .y2-skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .y2-skeleton {
+    background-color: GrayText;
+    background-image: none;
+    animation: none;
+    border: var(--y2-border-width) solid CanvasText;
+  }
+}

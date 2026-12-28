@@ -1,7 +1,7 @@
 {
   "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
   "rows": {
-    "stylesheet": 9448,
+    "stylesheet": 9626,
     "foundations": 2104,
     "window-chrome": 468,
     "css:alert": 419,
@@ -35,6 +35,7 @@
     "css:sheet": 636,
     "css:site-footer": 537,
     "css:site-header": 511,
+    "css:skeleton": 458,
     "css:slider": 532,
     "css:spinner": 265,
     "css:tag": 508,

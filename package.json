@@ -50,6 +50,7 @@
       "import": "./dist/components/dropdown-menu/dropdown-menu.js"
     },
     "./components/dropdown-menu/style.css": "./dist/components/dropdown-menu/style.css",
+    "./components/empty-state/style.css": "./dist/components/empty-state/style.css",
     "./components/figure/style.css": "./dist/components/figure/style.css",
     "./components/file-upload": {
       "types": "./dist/components/file-upload/file-upload.d.ts",

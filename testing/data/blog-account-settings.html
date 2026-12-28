@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog account settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Account settings</h1>
+
+  <section id="profile">
+    <h2>Profile</h2>
+    <form id="profile-form" method="post" action="/account/profile">
+      <div class="y2-field">
+        <label class="y2-label" for="profile-name">Display name</label>
+        <input class="y2-input" id="profile-name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="y2-field">
+        <label class="y2-label" for="profile-bio">Bio</label>
+        <textarea class="y2-textarea" id="profile-bio" name="bio" rows="4"></textarea>
+      </div>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Save profile</button>
+    </form>
+  </section>
+
+  <section id="email">
+    <h2>Email change</h2>
+    <form id="email-form" method="post" action="/account/email">
+      <div class="y2-field">
+        <label class="y2-label" for="current-email">Current email</label>
+        <input class="y2-input" id="current-email" name="current_email" type="email" autocomplete="email" disabled value="zorica@example.com">
+      </div>
+      <div class="y2-field">
+        <label class="y2-label" for="new-email">New email</label>
+        <input class="y2-input" id="new-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Change email</button>
+    </form>
+    <div class="y2-alert" data-y2-variant="info" role="status" id="email-pending">
+      <div>
+        <p class="y2-alert-title">Verification pending</p>
+        <p class="y2-alert-description">Check your new inbox and confirm the change.</p>
+      </div>
+    </div>
+    <div class="y2-alert" data-y2-variant="danger" role="alert" id="email-error">
+      <div>
+        <p class="y2-alert-title">Could not change email</p>
+        <p class="y2-alert-description">Check your connection and try again.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="password">
+    <h2>Password change</h2>
+    <form id="password-form" method="post" action="/account/password">
+      <div class="y2-field">
+        <label class="y2-label" for="current-password">Current password</label>
+        <div class="y2-input-group y2-password-input" id="current-password-field">
+          <input type="password" class="y2-input" name="current_password" id="current-password" autocomplete="current-password" required>
+          <button type="button" class="y2-password-input-toggle" aria-pressed="false" aria-label="Show password">
+            <svg class="y2-icon" data-y2-icon="show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 12C3.5 12 7 6.5 12 6.5C17 6.5 20.5 12 20.5 12C20.5 12 17 17.5 12 17.5C7 17.5 3.5 12 3.5 12ZM14.5 12A2.5 2.5 0 1 1 9.5 12A2.5 2.5 0 1 1 14.5 12"></path></svg>
+            <svg class="y2-icon" data-y2-icon="hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4L20 20M9.3 5.6C10.1 5.5 11 5.5 12 5.5C17 5.5 20.5 12 20.5 12C20.5 12 19 14.4 16.6 16.2M7.2 7.3C4.9 9 3.5 12 3.5 12C3.5 12 7 18.5 12 18.5C13.9 18.5 15.6 17.7 17 16.6M10.2 10.2A2.5 2.5 0 0 0 13.8 13.8"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="y2-field">
+        <label class="y2-label" for="new-password">New password</label>
+        <div class="y2-input-group y2-password-input" id="new-password-field">
+          <input type="password" class="y2-input" name="new_password" id="new-password" autocomplete="new-password" required>
+          <button type="button" class="y2-password-input-toggle" aria-pressed="false" aria-label="Show password">
+            <svg class="y2-icon" data-y2-icon="show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 12C3.5 12 7 6.5 12 6.5C17 6.5 20.5 12 20.5 12C20.5 12 17 17.5 12 17.5C7 17.5 3.5 12 3.5 12ZM14.5 12A2.5 2.5 0 1 1 9.5 12A2.5 2.5 0 1 1 14.5 12"></path></svg>
+            <svg class="y2-icon" data-y2-icon="hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4L20 20M9.3 5.6C10.1 5.5 11 5.5 12 5.5C17 5.5 20.5 12 20.5 12C20.5 12 19 14.4 16.6 16.2M7.2 7.3C4.9 9 3.5 12 3.5 12C3.5 12 7 18.5 12 18.5C13.9 18.5 15.6 17.7 17 16.6M10.2 10.2A2.5 2.5 0 0 0 13.8 13.8"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="y2-field">
+        <label class="y2-label" for="confirm-password">Confirm new password</label>
+        <div class="y2-input-group y2-password-input" id="confirm-password-field">
+          <input type="password" class="y2-input" name="confirm_password" id="confirm-password" autocomplete="new-password" required>
+          <button type="button" class="y2-password-input-toggle" aria-pressed="false" aria-label="Show password">
+            <svg class="y2-icon" data-y2-icon="show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 12C3.5 12 7 6.5 12 6.5C17 6.5 20.5 12 20.5 12C20.5 12 17 17.5 12 17.5C7 17.5 3.5 12 3.5 12ZM14.5 12A2.5 2.5 0 1 1 9.5 12A2.5 2.5 0 1 1 14.5 12"></path></svg>
+            <svg class="y2-icon" data-y2-icon="hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4L20 20M9.3 5.6C10.1 5.5 11 5.5 12 5.5C17 5.5 20.5 12 20.5 12C20.5 12 19 14.4 16.6 16.2M7.2 7.3C4.9 9 3.5 12 3.5 12C3.5 12 7 18.5 12 18.5C13.9 18.5 15.6 17.7 17 16.6M10.2 10.2A2.5 2.5 0 0 0 13.8 13.8"></path></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Change password</button>
+    </form>
+  </section>
+
+  <section id="dangerous">
+    <h2>Dangerous action</h2>
+    <button type="button" class="y2-button" data-y2-variant="danger" commandfor="signout-all-dialog" command="show-modal" id="signout-all-trigger">Sign out of all sessions</button>
+    <dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="signout-all-dialog" aria-labelledby="signout-all-title" aria-describedby="signout-all-description">
+      <div class="y2-chrome-titlebar y2-alert-dialog-header">
+        <h2 class="y2-chrome-title" id="signout-all-title">Sign out of all sessions?</h2>
+      </div>
+      <p class="y2-alert-dialog-description" id="signout-all-description">Every device will be signed out, including this one. You will need to sign in again.</p>
+      <form method="dialog">
+        <div class="y2-alert-dialog-footer">
+          <button class="y2-button" data-y2-variant="secondary" value="cancel" id="signout-all-cancel">Cancel</button>
+          <button class="y2-button" data-y2-variant="danger" value="confirm" id="signout-all-confirm">Sign out all</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+
+  <section>
+    <h2>Plain form (no scripts)</h2>
+    <form id="plain" method="post" action="/account/profile">
+      <label class="y2-label" for="plain-name">Display name</label>
+      <input class="y2-input" id="plain-name" name="name" type="text" required>
+      <label class="y2-label" for="plain-password">Password</label>
+      <input class="y2-input" id="plain-password" name="password" type="password" required>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Save</button>
+    </form>
+  </section>
+
+  <script type="module">
+    import { createPasswordInput } from './components/password-input/password-input.js'
+    import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
+    window.blogAccountSettingsReady = false
+    createPasswordInput(document.getElementById('current-password-field'))
+    createPasswordInput(document.getElementById('new-password-field'))
+    createPasswordInput(document.getElementById('confirm-password-field'))
+    createAlertDialog(document.getElementById('signout-all-dialog'))
+    window.blogAccountSettingsReady = true
+  </script>
+</body>
+</html>

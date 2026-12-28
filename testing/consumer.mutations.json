@@ -706,6 +706,14 @@
       "test": "css-only-page"
     },
     {
+      "id": "css-only-breadcrumb",
+      "criterion": "css-only-page",
+      "file": "testing/data/css-only.html",
+      "find": "        <ol class=\"y2-breadcrumb\">",
+      "replace": "        <ol>",
+      "test": "css-only-page"
+    },
+    {
       "id": "css-only-site-footer",
       "file": "testing/data/css-only.html",
       "find": "    <section aria-labelledby=\"site-footer-heading\">\n      <h2 class=\"y2-overline\" id=\"site-footer-heading\">SiteFooter</h2>\n      <footer class=\"y2-site-footer\" data-y2-variant=\"compact\">\n        <div class=\"y2-site-footer-brand\">© 2026 Yesteryear</div>\n        <nav class=\"y2-site-footer-links\" aria-label=\"Footer\">\n          <a href=\"#site-footer-heading\">Docs</a>\n        </nav>\n      </footer>\n    </section>",

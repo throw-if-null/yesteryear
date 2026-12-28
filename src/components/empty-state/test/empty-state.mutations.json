@@ -1,0 +1,103 @@
+{
+  "tests": {
+    "variants": {
+      "runner": "story-native",
+      "file": "src/components/empty-state/storybook/EmptyState.stories.ts",
+      "name": "Variants"
+    },
+    "error": {
+      "runner": "story-native",
+      "file": "src/components/empty-state/storybook/EmptyState.stories.ts",
+      "name": "Error"
+    },
+    "long-text": {
+      "runner": "story-native",
+      "file": "src/components/empty-state/storybook/EmptyState.stories.ts",
+      "name": "Long Text"
+    },
+    "responsive": {
+      "runner": "story-native",
+      "file": "src/components/empty-state/storybook/EmptyState.stories.ts",
+      "name": "Responsive"
+    },
+    "all-palettes": {
+      "runner": "story-native",
+      "file": "src/components/empty-state/storybook/EmptyState.stories.ts",
+      "name": "All Palettes"
+    }
+  },
+  "mutations": [
+    {
+      "id": "variants-full-gap",
+      "criterion": "empty-state-variants",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  gap: var(--y2-space-3);\n  padding: var(--y2-space-6) var(--y2-space-4);",
+      "replace": "  gap: var(--y2-space-1);\n  padding: var(--y2-space-6) var(--y2-space-4);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-full-padding",
+      "criterion": "empty-state-variants",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  padding: var(--y2-space-6) var(--y2-space-4);",
+      "replace": "  padding: var(--y2-space-1);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-compact-gap",
+      "criterion": "empty-state-variants",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  gap: var(--y2-space-2);\n  padding: var(--y2-space-4) var(--y2-space-3);",
+      "replace": "  gap: var(--y2-space-3);\n  padding: var(--y2-space-4) var(--y2-space-3);",
+      "test": "variants"
+    },
+    {
+      "id": "variants-compact-padding",
+      "criterion": "empty-state-variants",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  padding: var(--y2-space-4) var(--y2-space-3);",
+      "replace": "  padding: var(--y2-space-6) var(--y2-space-4);",
+      "test": "variants"
+    },
+    {
+      "id": "error-actions-display",
+      "criterion": "empty-state-error",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": ".y2-empty-state-actions {\n  display: flex;",
+      "replace": ".y2-empty-state-actions {\n  display: block;",
+      "test": "error"
+    },
+    {
+      "id": "long-text-wrap",
+      "criterion": "empty-state-long-text",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  overflow-wrap: break-word;",
+      "replace": "  overflow-wrap: normal;",
+      "test": "long-text"
+    },
+    {
+      "id": "responsive-wrap",
+      "criterion": "empty-state-responsive",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  overflow-wrap: break-word;",
+      "replace": "  overflow-wrap: normal;",
+      "test": "responsive"
+    },
+    {
+      "id": "all-palettes-background",
+      "criterion": "empty-state-all-palettes",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  background-color: var(--y2-color-surface);",
+      "replace": "  background-color: transparent;",
+      "test": "all-palettes"
+    },
+    {
+      "id": "all-palettes-color",
+      "criterion": "empty-state-all-palettes",
+      "file": "src/components/empty-state/empty-state.css",
+      "find": "  color: var(--y2-color-text);",
+      "replace": "  color: var(--y2-color-text-muted);",
+      "test": "all-palettes"
+    }
+  ]
+}

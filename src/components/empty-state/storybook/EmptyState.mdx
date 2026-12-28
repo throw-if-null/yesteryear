@@ -1,0 +1,103 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as EmptyStateStories from './EmptyState.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={EmptyStateStories} />
+
+# EmptyState
+
+The `y2-empty-state` class styles a `<div>` or `<section>` as a centered empty, no-results or
+error state with an optional icon, title, description and action slot. EmptyState has no
+controller and works without JavaScript.
+
+## Markup
+
+A no-results state:
+
+```html
+<section class="y2-empty-state" aria-labelledby="no-results-title">
+  <span class="y2-empty-state-icon" aria-hidden="true">…optional UI-105 svg…</span>
+  <h2 class="y2-empty-state-title" id="no-results-title">No results</h2>
+  <p class="y2-empty-state-description">Try a different search term.</p>
+</section>
+```
+
+An error state with a retry action:
+
+```html
+<section class="y2-empty-state" aria-labelledby="error-title">
+  <span class="y2-empty-state-icon" aria-hidden="true">…svg…</span>
+  <h2 class="y2-empty-state-title" id="error-title">Could not load</h2>
+  <p class="y2-empty-state-description">Check your connection and try again.</p>
+  <div class="y2-empty-state-actions">
+    <button type="button" class="y2-button" data-y2-variant="primary">Try again</button>
+  </div>
+</section>
+```
+
+A compact first-run state:
+
+```html
+<section class="y2-empty-state" data-y2-size="compact" aria-labelledby="first-run-title">
+  <h2 class="y2-empty-state-title" id="first-run-title">Nothing here yet</h2>
+  <p class="y2-empty-state-description">Create your first item to get started.</p>
+  <div class="y2-empty-state-actions">
+    <button type="button" class="y2-button" data-y2-variant="primary">Create item</button>
+  </div>
+</section>
+```
+
+Without an icon:
+
+```html
+<section class="y2-empty-state" aria-labelledby="empty-title">
+  <h2 class="y2-empty-state-title" id="empty-title">Nothing here yet</h2>
+  <p class="y2-empty-state-description">Create your first item to get started.</p>
+</section>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-empty-state`</td><td>`<div>` or `<section>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-empty-state-icon`</td><td>`<span>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-empty-state-title`</td><td>heading (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-empty-state-description`</td><td>`<p>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-empty-state-actions`</td><td>`<div>` (optional)</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the `y2-empty-state` element</td><td>`compact`</td><td>full (none)</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- The icon, title, description and actions are all optional; only the `y2-empty-state` root is
+  required. The root is a grid that centers its children and wraps long text without overflow.
+- `compact` reduces the padding and gap; the default is the full spacing.
+- The consumer chooses the heading level and the wrapper element (`<section>`, `<div>`, etc.).
+
+## Accessible name and keyboard
+
+EmptyState has no controller and no keyboard interaction of its own. The consumer owns the
+semantics: use a heading (`<h2>` or similar) for the title, give it an `id`, and point the
+root's `aria-labelledby` at it so the region has an accessible name. Actions are real
+`<button>` or `<a>` elements and keep their native focus and keyboard behavior; focus rings
+use `:focus-visible`.
+
+For urgent error messages, prefer the Alert family with `role="alert"` (or `role="status"` for
+non-urgent ones) instead of this family; EmptyState is a layout for a whole empty view, not a
+live region. EmptyState adds no focus stops and no auto-retry timer.
+
+## Without JavaScript
+
+EmptyState works without JavaScript.
+
+## Browser caveats
+
+None: the empty state is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no empty-state family; consumers wrote their own empty view markup. Use the
+classes above for the icon, title, description and action slot. A size becomes `data-y2-size`.

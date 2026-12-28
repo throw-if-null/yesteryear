@@ -31,6 +31,7 @@ const CSS_ONLY_ROOTS = [
   '.y2-input',
   '.y2-input-group',
   '.y2-label',
+  '.y2-pagination',
   '.y2-progress',
   '.y2-radio-group',
   '.y2-scroll-area',

@@ -1,7 +1,7 @@
 {
   "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
   "rows": {
-    "stylesheet": 9928,
+    "stylesheet": 10031,
     "foundations": 2104,
     "window-chrome": 468,
     "css:alert": 419,
@@ -28,6 +28,7 @@
     "css:label": 165,
     "css:markdown-editor": 334,
     "css:overline": 176,
+    "css:pagination": 524,
     "css:password-input": 309,
     "css:progress": 432,
     "css:radio-group": 572,

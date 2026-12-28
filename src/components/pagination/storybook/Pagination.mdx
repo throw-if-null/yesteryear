@@ -1,0 +1,76 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as PaginationStories from './Pagination.stories'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta of={PaginationStories} />
+
+# Pagination
+
+The `y2-pagination` class styles a `<ul>` inside a `<nav>` as previous/next and numbered page navigation. Pagination has no controller and works without JavaScript.
+
+## Markup
+
+```html
+<nav aria-label="Pagination">
+  <ul class="y2-pagination">
+    <li><span class="y2-pagination-link y2-pagination-prev" aria-disabled="true">Previous</span></li>
+    <li><a class="y2-pagination-link" href="/posts?page=1">1</a></li>
+    <li><a class="y2-pagination-link" aria-current="page" href="/posts?page=2">2</a></li>
+    <li><a class="y2-pagination-link" href="/posts?page=3">3</a></li>
+    <li><span class="y2-pagination-ellipsis" aria-hidden="true">…</span></li>
+    <li><a class="y2-pagination-link" href="/posts?page=10">10</a></li>
+    <li><a class="y2-pagination-link y2-pagination-next" href="/posts?page=3">Next</a></li>
+  </ul>
+</nav>
+```
+
+Compact (previous/next only):
+
+```html
+<nav aria-label="Pagination">
+  <ul class="y2-pagination">
+    <li><a class="y2-pagination-link y2-pagination-prev" href="/posts?page=1">Previous</a></li>
+    <li><a class="y2-pagination-link y2-pagination-next" href="/posts?page=3">Next</a></li>
+  </ul>
+</nav>
+```
+
+Disabled previous/next are rendered as plain non-link text (a `<span>`, never a fake `<a href>`):
+
+```html
+<li><span class="y2-pagination-link y2-pagination-prev" aria-disabled="true">Previous</span></li>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-pagination`</td><td>`<ul>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-pagination-link`</td><td>`<a>` or `<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-pagination-prev`</td><td>the previous link or text</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-pagination-next`</td><td>the next link or text</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-pagination-ellipsis`</td><td>`<span>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-current="page"`</td><td>the current page link</td><td>`page`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-disabled="true"`</td><td>a disabled previous/next step (text only)</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-hidden="true"`</td><td>the ellipsis</td><td>`true`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The consumer wraps the list in `<nav aria-label="Pagination">` (or another consumer-chosen label) so the region is a navigation landmark. The current page is marked with `aria-current="page"` on its link. Previous and next steps that are unavailable are rendered as plain non-link text with `aria-disabled="true"`; they are never fake disabled links carrying an `href`. The ellipsis is non-interactive text, marked `aria-hidden="true"`. Icon-only previous/next controls must carry visible text or an `aria-label`. Links are real anchors, so they are focusable and operable with Enter; focus is shown with a 2px focus ring. Touch targets are at least the control height. The list wraps instead of overflowing, including at narrow widths.
+
+## Without JavaScript
+
+Pagination works without JavaScript.
+
+## Browser caveats
+
+None: pagination is plain CSS at the browser floor, {browserFloor}.
+
+## Migrating from 0.7
+
+New in v3: 0.7 had no pagination family; navigation between pages was consumer-built. The `y2-pagination` classes now provide the styling, focus and responsive wrapping; the consumer still owns the URLs and the page set.

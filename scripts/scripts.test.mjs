@@ -130,27 +130,40 @@ test('measure-graph: a module graph is the entry and the modules its relative im
   }
 })
 
+// The fake controller modules the measure fixture writes: family -> the import lines of the
+// module, mirroring the real controllers' closures. A new controller adds itself here, or the
+// fixture-completeness test fails and the measure-report test misses its row.
+const CONTROLLER_FIXTURES = {
+  'alert-dialog': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'code-block': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'dialog': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'docked-panel': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'dropdown-menu': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'file-upload': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n',
+  'markdown-editor': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n',
+  'password-input': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'select': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'sheet': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'slider': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'table-of-contents': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { controllerRealm } from "../../realm/realm.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n',
+  'tag-input': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n',
+  'toast': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'toggle': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'toggle-group': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'toolbar': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'tooltip': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+}
+
+// The report names each graph for its family, camelized.
+const displayName = family => family.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')
+
 test('measure-report: the report carries the stylesheet, the controller graphs and the fonts', () => {
   const dist = mkdtempSync(join(tmpdir(), 'y2-measure-'))
   try {
-    mkdirSync(join(dist, 'components', 'toggle'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'dialog'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'alert-dialog'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'code-block'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'toggle-group'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'toast'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'dropdown-menu'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'file-upload'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'select'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'sheet'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'slider'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'tag-input'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'markdown-editor'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'tooltip'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'toolbar'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'docked-panel'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'password-input'), { recursive: true })
-    mkdirSync(join(dist, 'components', 'table-of-contents'), { recursive: true })
+    for (const [family, content] of Object.entries(CONTROLLER_FIXTURES)) {
+      mkdirSync(join(dist, 'components', family), { recursive: true })
+      writeFileSync(join(dist, 'components', family, `${family}.js`), content)
+    }
     mkdirSync(join(dist, 'positioning'), { recursive: true })
     mkdirSync(join(dist, 'realm'), { recursive: true })
     mkdirSync(join(dist, 'controller-lifecycle'), { recursive: true })
@@ -159,24 +172,6 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'styles.css'), '@layer y2 {}\n')
     writeFileSync(join(dist, 'yesteryear-error', 'yesteryear-error.js'), 'export class YesteryearError {}\n')
     writeFileSync(join(dist, 'controller-lifecycle', 'controller-lifecycle.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\n')
-    writeFileSync(join(dist, 'components', 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'code-block', 'code-block.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'toast', 'toast.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'dropdown-menu', 'dropdown-menu.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'file-upload', 'file-upload.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
-    writeFileSync(join(dist, 'components', 'select', 'select.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'slider', 'slider.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'tag-input', 'tag-input.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
-    writeFileSync(join(dist, 'components', 'markdown-editor', 'markdown-editor.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
-    writeFileSync(join(dist, 'components', 'tooltip', 'tooltip.js'), 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'password-input', 'password-input.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'components', 'table-of-contents', 'table-of-contents.js'), 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { controllerRealm } from "../../realm/realm.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n')
     writeFileSync(join(dist, 'positioning', 'positioning.js'), 'export const place = () => {}\n')
     writeFileSync(join(dist, 'realm', 'realm.js'), 'export const controllerRealm = () => {}\n')
     mkdirSync(join(dist, 'styles'), { recursive: true })
@@ -191,33 +186,22 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     }
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
-    const displayName = family => family.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')
     const report = measure(dist)
-    assert.deepEqual(report.rows.map(row => row.scenario), [
+    const scenarios = report.rows.map(row => row.scenario)
+    assert.deepEqual(scenarios.slice(0, 3 + cssFamilies.length), [
       'dist/styles.css (tokens, all palettes, all components)',
       'dist/styles/foundations.css (tokens, palettes and fonts)',
       'dist/styles/window-chrome.css (shared window chrome)',
       ...cssFamilies.map(family => `dist/components/${family}/style.css (${displayName(family)} styles)`),
-      'AlertDialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)',
-      'CodeBlock graph (code-block.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)',
-      'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
-      'DropdownMenu graph (dropdown-menu.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'FileUpload graph (file-upload.js, controller-lifecycle.js, yesteryear-error.js)',
-      'MarkdownEditor graph (markdown-editor.js, controller-lifecycle.js, yesteryear-error.js)',
-      'PasswordInput graph (password-input.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Select graph (select.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Slider graph (slider.js, controller-lifecycle.js, yesteryear-error.js)',
-      'TableOfContents graph (table-of-contents.js, controller-lifecycle.js, realm.js, yesteryear-error.js)',
-      'TagInput graph (tag-input.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)',
-      'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
-      'Tooltip graph (tooltip.js, controller-lifecycle.js, positioning.js, yesteryear-error.js)',
-      'All 18 controllers, shared modules once',
     ])
+    // Every registered controller has one graph row, in the family's alphabetical order; the
+    // row's exact closure is pinned against the real dist by `npm run measure -- --check`.
+    const graphScenarios = scenarios.filter(scenario => scenario.includes(' graph ('))
+    assert.deepEqual(
+      graphScenarios.map(scenario => scenario.slice(0, scenario.indexOf(' graph ('))),
+      Object.keys(CONTROLLER_FIXTURES).sort().map(family => displayName(family)),
+    )
+    assert.equal(scenarios.at(-1), `All ${Object.keys(CONTROLLER_FIXTURES).length} controllers, shared modules once`)
     assert.deepEqual(report.rows.map(row => row.id).slice(0, 3 + cssFamilies.length), [
       'stylesheet', 'foundations', 'window-chrome', ...cssFamilies.map(family => `css:${family}`),
     ])
@@ -228,15 +212,27 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     const { fonts } = report
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
-    // The combined row counts every shared module once: eighteen graphs whose union is twenty-two
-    // modules (eighteen controller entries, the lifecycle, ui-error, the menu and select's shared
-    // positioning, and the table-of-contents' realm).
-    assert.equal(report.rows.at(-1).files.length, 22)
+    // The combined row counts every shared module once: the controller entries plus the union of
+    // their imports' modules.
+    assert.equal(
+      report.rows.at(-1).files.length,
+      Object.keys(CONTROLLER_FIXTURES).length
+        + new Set(Object.values(CONTROLLER_FIXTURES).flatMap(content => [...content.matchAll(/from "\.\.\/\.\.\/([a-z-]+)\//g)].map(match => `${match[1]}.js`))).size,
+    )
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }
 })
 
+
+test('measure-fixture: the fake controller set matches the public subpaths', () => {
+  const exportsMap = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).exports
+  assert.deepEqual(
+    Object.keys(CONTROLLER_FIXTURES).sort(),
+    controllerSubpaths(exportsMap).sort(),
+    'a controller subpath has no fake module in CONTROLLER_FIXTURES',
+  )
+})
 
 test('docs-tables: a Markdown table is found, an HTML table and prose are not', () => {
   assert.deepEqual(markdownTables('intro\n\n| Key | What |\n|---|---|\n| Tab | moves |\n'), [3])

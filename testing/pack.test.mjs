@@ -39,46 +39,9 @@ after(() => {
   for (const dir of temp) rmSync(dir, { recursive: true, force: true })
 })
 
-// The documented capability of every public subpath: the value a consumer creates with, and the
-// types the declarations name. A new subpath or export adds itself here, or the probe fails.
-const COMPONENTS = {
-  'alert-dialog': { values: ['createAlertDialog'], types: ['AlertDialogHandle'] },
-  'code-block': { values: ['createCodeBlock'], types: ['CodeBlockHandle'] },
-  'dialog': { values: ['createDialog'], types: ['DialogHandle', 'DialogOptions'] },
-  'docked-panel': {
-    values: ['createDockedPanel'],
-    types: ['DockedPanelCloseRequestDetail', 'DockedPanelHandle', 'DockedPanelOptions'],
-  },
-  'dropdown-menu': {
-    values: ['createDropdownMenu'],
-    types: ['DropdownMenuChangeDetail', 'DropdownMenuHandle', 'DropdownMenuOptions', 'DropdownMenuPlacement'],
-  },
-  'file-upload': {
-    values: ['createFileUpload'],
-    types: ['FileUploadChangeDetail', 'FileUploadHandle', 'FileUploadOptions'],
-  },
-  'markdown-editor': { values: ['createMarkdownEditor'], types: ['MarkdownEditorHandle', 'MarkdownEditorOptions'] },
-  'password-input': { values: ['createPasswordInput'], types: ['PasswordInputHandle'] },
-  'select': { values: ['createSelect'], types: ['SelectChangeDetail', 'SelectHandle', 'SelectOptions', 'SelectPlacement'] },
-  'sheet': { values: ['createSheet'], types: ['SheetHandle', 'SheetOptions'] },
-  'slider': { values: ['createSlider'], types: ['SliderHandle'] },
-  'table-of-contents': { values: ['createTableOfContents'], types: ['TableOfContentsHandle', 'TableOfContentsOptions'] },
-  'tag-input': { values: ['createTagInput'], types: ['TagInputChangeDetail', 'TagInputHandle', 'TagInputOptions'] },
-  'toast': {
-    values: ['createToastManager'],
-    types: ['ToastManagerHandle', 'ToastManagerOptions', 'ToastOptions', 'ToastRef'],
-  },
-  'toggle': { values: ['createToggle'], types: ['ToggleChangeDetail', 'ToggleHandle'] },
-  'toggle-group': {
-    values: ['createToggleGroup'],
-    types: ['ToggleGroupChangeDetail', 'ToggleGroupHandle', 'ToggleGroupOptions'],
-  },
-  'toolbar': { values: ['createToolbar'], types: ['ToolbarHandle', 'ToolbarOptions'] },
-  'tooltip': {
-    values: ['createTooltip', 'createTooltipGroup'],
-    types: ['TooltipGroup', 'TooltipGroupOptions', 'TooltipHandle', 'TooltipOptions', 'TooltipPlacement'],
-  },
-}
+// The documented capability of every public subpath lives in ./components-manifest.mjs: the
+// probe reads it, and src/index.test.mjs's registration guard pins its keys to package.json.
+import { COMPONENTS } from './components-manifest.mjs'
 
 const COMPONENT_ENTRIES = Object.entries(COMPONENTS)
 const COMPONENT_FAMILIES = new Set(Object.keys(COMPONENTS))

@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { COMPONENTS } from '../testing/components-manifest.mjs'
+import { TIERS, controllerSubpaths } from '../scripts/measure.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SRC = fileURLToPath(new URL('.', import.meta.url))
@@ -107,6 +109,23 @@ test('native-modules-mirror-source: each emitted module is one source module', (
   for (const file of modules) {
     const source = file.replace(/\.js$/, '.ts')
     assert.ok(existsSync(join(SRC, source)), `${file} has no src/${source}`)
+  }
+})
+
+// The registries a new controller must register itself in, pinned to the shipped surface: the
+// packed probe table and the measure tiers. Both hard lists have drifted behind package.json
+// before; this guard runs in every family pull request's mandated local check.
+test('registration: every public controller subpath is probed and measured', () => {
+  const { exports } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+  const controllers = controllerSubpaths(exports).sort()
+  assert.ok(controllers.length > 0, 'no controller subpaths discovered')
+  assert.deepEqual(
+    Object.keys(COMPONENTS).sort(),
+    controllers,
+    'a controller subpath is missing from testing/components-manifest.mjs (the packed probe table)',
+  )
+  for (const family of controllers) {
+    assert.ok(TIERS[family] !== undefined, `${family} declares no measure tier in scripts/measure.mjs`)
   }
 })
 

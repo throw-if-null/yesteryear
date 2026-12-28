@@ -120,6 +120,18 @@
       "name": "^blog-account-page: with scripts disabled",
       "matches": 1
     },
+    "blog-account-settings-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-account-settings-page: the account settings recipe renders",
+      "matches": 1
+    },
+    "blog-account-settings-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-account-settings-page: with scripts disabled",
+      "matches": 1
+    },
     "blog-list-page": {
       "runner": "node",
       "file": "testing/consumer.test.mjs",
@@ -789,6 +801,54 @@
       "find": "    <section aria-labelledby=\"empty-state-heading\">\n      <h2 class=\"y2-overline\" id=\"empty-state-heading\">EmptyState</h2>\n      <div class=\"y2-empty-state\" style=\"max-width: 320px\">\n        <span class=\"y2-empty-state-icon\" aria-hidden=\"true\">\n          <svg class=\"y2-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n            <path d=\"M11 4a7 7 0 1 0 4.9 11.9L21 21M11 4V4\"></path>\n          </svg>\n        </span>\n        <h2 class=\"y2-empty-state-title\">No results</h2>\n        <p class=\"y2-empty-state-description\">Try a different search.</p>\n        <div class=\"y2-empty-state-actions\">\n          <button type=\"button\" class=\"y2-button\">Clear filters</button>\n        </div>\n      </div>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "blog-account-settings-password-wiring",
+      "criterion": "blog-account-settings-page",
+      "file": "testing/data/blog-account-settings.html",
+      "edits": [
+        {
+          "find": "    createPasswordInput(document.getElementById('current-password-field'))\n",
+          "replace": ""
+        }
+      ],
+      "test": "blog-account-settings-page"
+    },
+    {
+      "id": "blog-account-settings-confirm-wiring",
+      "criterion": "blog-account-settings-page",
+      "file": "testing/data/blog-account-settings.html",
+      "edits": [
+        {
+          "find": "      <form method=\"dialog\">",
+          "replace": "      <form>"
+        }
+      ],
+      "test": "blog-account-settings-page"
+    },
+    {
+      "id": "blog-account-settings-pending-alert",
+      "criterion": "blog-account-settings-page",
+      "file": "testing/data/blog-account-settings.html",
+      "edits": [
+        {
+          "find": "<div class=\"y2-alert\" data-y2-variant=\"info\" role=\"status\" id=\"email-pending\">",
+          "replace": "<div class=\"y2-alert\" data-y2-variant=\"info\" role=\"status\" id=\"email-pending-disabled\">"
+        }
+      ],
+      "test": "blog-account-settings-page"
+    },
+    {
+      "id": "blog-account-settings-no-js-form",
+      "criterion": "blog-account-settings-page-no-js",
+      "file": "testing/data/blog-account-settings.html",
+      "edits": [
+        {
+          "find": "    <h2>Plain form (no scripts)</h2>\n    <form id=\"plain\" method=\"post\" action=\"/account/profile\">",
+          "replace": "  <h2>Plain form (no scripts)</h2>\n  <!-- removed -->"
+        }
+      ],
+      "test": "blog-account-settings-page-no-js"
     }
   ]
 }

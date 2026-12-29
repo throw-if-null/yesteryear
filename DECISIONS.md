@@ -71,7 +71,8 @@ D-01 to D-10 decide the native migration planned in
 | D-51 | [Built-in icon set API and licensing](docs/decisions/D-51-built-in-icon-set-api-and-licensing.md) | 2026-12-24 |  |
 | D-52 | [Auth UI boundary and recipe deliverables](docs/decisions/D-52-auth-ui-boundary-and-recipe-deliverables.md) | 2026-12-24 |  |
 | D-53 | [Adjust code highlight string and function recipes for contrast](docs/decisions/D-53-adjust-code-highlight-string-and-function-recipes-for-contrast.md) | 2026-12-24 |  |
-| D-54 | [Raise the combined controller ceiling for the v3 family set](docs/decisions/D-54-raise-the-combined-controller-ceiling-for-the-v3-family-set.md) | 2026-12-26 |  |
+| D-54 | [Raise the combined controller ceiling for the v3 family set](docs/decisions/D-54-raise-the-combined-controller-ceiling-for-the-v3-family-set.md) | 2026-12-26 | D-58 |
 | D-55 | [Author the palette roles in OKLCH](docs/decisions/D-55-author-palette-roles-in-oklch.md) | 2026-12-26 |  |
 | D-56 | [Popup positioning: side placements for the Popover family](docs/decisions/D-56-popup-positioning-side-placements.md) | 2026-12-29 |  |
 | D-57 | [Register controller listeners through the lifecycle door](docs/decisions/D-57-listeners-through-the-lifecycle-door.md) | 2026-12-26 |  |
+| D-58 | [Raise the combined controller ceiling to 35 KB](docs/decisions/D-58-raise-the-combined-controller-ceiling-to-35-kb.md) | 2026-12-29 |  |

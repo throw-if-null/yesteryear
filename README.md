@@ -244,7 +244,7 @@ npm run test:mutations -- <component> --concurrency 4  # entries at once (defaul
 npm run test:mutations -- <component> --manifest <path> # another manifest file than .cache/mutations.json
 npm run test:scripts              # the tests of scripts/
 npm run arch-check                # the architecture rules ESLint cannot express: import layering, index entries and CSS token discipline
-npm run measure                   # the gzip -9 payload of the built package against the D-50, D-43 and D-36 budgets; run the build first
+npm run measure                   # the gzip -9 payload of the built package against the D-50, D-43 and D-58 budgets; run the build first
 npm run measure -- --check        # the same, failing when a scenario is over its budget (CI runs this)
 npm run measure -- --update       # records the current numbers as the approved baseline of D-10's warning
 ```
@@ -253,9 +253,9 @@ The payload numbers are a conservative sum of **separately gzipped modules**: ea
 compressed alone and the sizes are added, so the figure overstates a real network payload, which
 compresses one response much better. The combined figure counts each shared module once. A
 controller's graph includes the crosscuts it imports. `--check` enforces the hard ceilings of D-50,
-D-43 and D-36: the complete stylesheet 16 KB, foundations 3 KB, window chrome 1.5 KB and each
+D-43 and D-58: the complete stylesheet 16 KB, foundations 3 KB, window chrome 1.5 KB and each
 family stylesheet 2 KB, a simple controller 2 KB, a composite or popup one 5 KB, and the combined
-set 20 KB. Beside it, the command compares every row with the approved baseline in
+set 35 KB. Beside it, the command compares every row with the approved baseline in
 `scripts/measure-baseline.json` and warns, without failing, when a row grew by more than both
 5 % and 0.5 KB (D-10). A new controller is discovered from the package's `./components/*`
 JavaScript exports; its tier is declared in `scripts/measure.mjs`, and measurement fails until it

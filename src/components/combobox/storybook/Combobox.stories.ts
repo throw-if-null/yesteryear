@@ -43,11 +43,8 @@ function render(mount: Element): HTMLElement {
 
 const meta = {
   title: 'Components/Combobox',
-  render: (args, { canvasElement }) => {
-    const el = render(canvasElement)
-    canvasElement.appendChild(el)
-    return canvasElement
-  },
+  beforeEach: ({ canvasElement }) => () => destroyOwned(canvasElement),
+  render: (_args, { canvasElement }) => render(canvasElement),
   parameters: { layout: 'centered' },
 } satisfies Meta
 
@@ -124,8 +121,7 @@ export const LoadingState: Story = {
     const el = render(canvasElement)
     const container = el.querySelector('.y2-combobox') as HTMLElement
     container.setAttribute('data-loading', 'true')
-    canvasElement.appendChild(el)
-    return canvasElement
+    return el
   },
   play: async ({ canvasElement }) => {
     destroyOwned(canvasElement)
@@ -133,12 +129,10 @@ export const LoadingState: Story = {
 }
 
 export const FormValidation: Story = {
-  render: (args, { canvasElement }) => {
+  render: (_args, { canvasElement }) => {
     const form = document.createElement('form')
-    const el = render(canvasElement)
-    form.appendChild(el)
-    canvasElement.appendChild(form)
-    return canvasElement
+    form.appendChild(render(canvasElement))
+    return form
   },
   play: async ({ canvasElement }) => {
     destroyOwned(canvasElement)
@@ -146,11 +140,10 @@ export const FormValidation: Story = {
 }
 
 export const NoJsMarkup: Story = {
-  render: (_args, { canvasElement }) => {
+  render: () => {
     const root = document.createElement('div')
     root.innerHTML = `<div class="y2-combobox"><label class="y2-label" for="x">C</label><input class="y2-input y2-combobox-input" id="x" /><select class="y2-select"><option>Sweden</option></select></div>`
-    canvasElement.appendChild(root)
-    return canvasElement
+    return root
   },
   play: async () => {},
 }

@@ -6,6 +6,7 @@
 export const COMPONENTS = {
   'alert-dialog': { values: ['createAlertDialog'], types: ['AlertDialogHandle'] },
   'code-block': { values: ['createCodeBlock'], types: ['CodeBlockHandle'] },
+  'combobox': { values: ['createCombobox'], types: ['ComboboxChangeDetail', 'ComboboxHandle', 'ComboboxOptions', 'ComboboxPlacement'] },
   'dialog': { values: ['createDialog'], types: ['DialogHandle', 'DialogOptions'] },
   'docked-panel': {
     values: ['createDockedPanel'],

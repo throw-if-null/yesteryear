@@ -151,6 +151,7 @@ for (const engine of ENGINES) {
           toggleGroup: { nodesStable: true, changes: 1, value: ['b'] },
           dropdownMenu: { nodesStable: true, changes: 1, value: 'b', openCycles: noLeaks },
           select: { nodesStable: true, changes: 1, value: 'GB', openCycles: noLeaks },
+          combobox: { nodesStable: true, openCycles: noLeaks },
           tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false, openCycles: noLeaks, pendingOpened: false },
           popover: { nodesStable: true, opened: true, openCycles: noLeaks },
           toast: {

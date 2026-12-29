@@ -1,7 +1,7 @@
 {
   "note": "Approved graph sizes in gzip bytes. Update with `npm run measure -- --update` after a deliberate change.",
   "rows": {
-    "stylesheet": 10243,
+    "stylesheet": 10436,
     "foundations": 2104,
     "window-chrome": 468,
     "css:alert": 419,
@@ -15,6 +15,7 @@
     "css:card": 691,
     "css:checkbox": 495,
     "css:code-block": 695,
+    "css:combobox": 745,
     "css:cover-image": 277,
     "css:dialog": 539,
     "css:docked-panel": 437,
@@ -55,13 +56,14 @@
     "css:window": 137,
     "alert-dialog": 1545,
     "code-block": 2045,
+    "combobox": 5079,
     "dialog": 1755,
     "docked-panel": 1772,
     "dropdown-menu": 4380,
     "file-upload": 2853,
     "markdown-editor": 3058,
     "password-input": 1896,
-    "popover": 4965,
+    "popover": 4974,
     "select": 5097,
     "sheet": 1756,
     "slider": 1565,
@@ -72,6 +74,6 @@
     "toggle-group": 2285,
     "toolbar": 2011,
     "tooltip": 5112,
-    "combined": 29347
+    "combined": 32300
   }
 }

@@ -6,6 +6,9 @@ export type { AlertDialogHandle } from './components/alert-dialog/alert-dialog.j
 export { createCodeBlock } from './components/code-block/code-block.js'
 export type { CodeBlockHandle } from './components/code-block/code-block.js'
 
+export { createCombobox } from './components/combobox/combobox.js'
+export type { ComboboxChangeDetail, ComboboxHandle, ComboboxOptions, ComboboxPlacement } from './components/combobox/combobox.js'
+
 export { createDialog } from './components/dialog/dialog.js'
 export type { DialogHandle, DialogOptions } from './components/dialog/dialog.js'
 

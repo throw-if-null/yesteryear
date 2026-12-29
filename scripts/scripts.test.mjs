@@ -136,6 +136,7 @@ test('measure-graph: a module graph is the entry and the modules its relative im
 const CONTROLLER_FIXTURES = {
   'alert-dialog': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'code-block': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'combobox': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'dialog': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'docked-panel': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'dropdown-menu': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',

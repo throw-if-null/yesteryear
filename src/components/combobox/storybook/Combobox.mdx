@@ -1,0 +1,78 @@
+# Combobox
+
+An accessible composite controller for a filterable text input with a listbox of options. Single-select only; multi-select tags are TagInput's.
+
+## Markup
+
+```html
+<div class="y2-combobox">
+  <label class="y2-label" for="country-input">Country</label>
+  <div class="y2-combobox-control">
+    <input type="text" class="y2-input y2-combobox-input" id="country-input" role="combobox" aria-expanded="false" aria-controls="country-list" aria-autocomplete="list" />
+  </div>
+  <div popover class="y2-chrome y2-combobox-popup" id="country-popup">
+    <div class="y2-combobox-list" role="listbox" id="country-list" aria-label="Country">
+      <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="SE">Sweden</div>
+      <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="GB">United Kingdom</div>
+      <div class="y2-combobox-empty" role="presentation">No results</div>
+    </div>
+  </div>
+</div>
+```
+
+The input's `aria-controls` names the listbox; the listbox sits inside a popover named by the input's `popovertarget` or its nearest popover ancestor. An optional toggle button (`.y2-combobox-toggle` or any button whose `popovertarget` names the popup) opens and closes the listbox.
+
+## Classes and attributes
+
+<table>
+  <thead><tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr></thead>
+  <tbody>
+    <tr><td><code>y2-combobox</code></td><td>container</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-control</code></td><td>div</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-input</code></td><td>input</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-toggle</code></td><td>button</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-popup</code></td><td>popover</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-list</code></td><td>div</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-option</code></td><td>div</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>y2-combobox-empty</code></td><td>div</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>role="combobox"</code></td><td>input</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td><code>aria-expanded</code></td><td>input</td><td><code>true</code>/<code>false</code></td><td><code>false</code></td><td>controller</td></tr>
+    <tr><td><code>aria-controls</code></td><td>input</td><td>listbox id</td><td></td><td>consumer</td></tr>
+    <tr><td><code>aria-activedescendant</code></td><td>input</td><td>option id</td><td></td><td>controller</td></tr>
+    <tr><td><code>aria-autocomplete</code></td><td>input</td><td><code>list</code></td><td></td><td>consumer</td></tr>
+    <tr><td><code>data-y2-value</code></td><td>option</td><td>non-empty string</td><td></td><td>consumer</td></tr>
+    <tr><td><code>aria-selected</code></td><td>option</td><td><code>true</code>/<code>false</code></td><td></td><td>consumer/controller</td></tr>
+    <tr><td><code>aria-disabled</code></td><td>option</td><td><code>true</code></td><td></td><td>consumer</td></tr>
+    <tr><td><code>data-loading</code></td><td>container</td><td><code>true</code></td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The input carries the combobox role. Its accessible name comes from its associated label. Keyboard: Down/Up Arrow opens and moves the active option (aria-activedescendant); Enter selects the active option; Escape closes and reverts the typed value; Tab closes without selecting; Home/End jump to first/last visible option; typing filters the options. Pointer selection on click.
+
+## Forms
+
+The input participates in forms with its typed text. A hidden input carries the selected value under `name` when `name` (or `required`/`disabled`) is given or present in markup; the controller updates it on selection and resets it on form reset. Required/disabled follow the input and hidden input.
+
+## Without JavaScript
+
+A plain `<input>` with a visible fallback list (or a `<select>`) keeps a critical workflow working: the input accepts text and the list is shown statically.
+
+## Controller
+
+- Import: `import { createCombobox } from '@throw-if-null/yesteryear'`, or from the `./components/combobox` subpath.
+- `createCombobox(input, options)`: `placement` (default `bottom-start`), `sideOffset` (default `6`), `name`, `required`.
+- Handle: `value` getter; `destroy()`.
+- Event: `y2:combobox-change` fires on the input when selection changes, `detail: { value }`.
+- Errors: `invalid-markup` `combobox/not-an-input`, `combobox/no-listbox`, `combobox/no-popup`, `combobox/without-option`, `combobox/invalid-value`, `combobox/duplicate-value`, `combobox/invalid-selected`; `invalid-argument` `combobox/invalid-option`; `invalid-state` `combobox/already-enhanced`, `combobox/destroyed`.
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+Popover and `:popover-open` require a browser at the Baseline 2024 floor; without them the listbox stays hidden and the input remains usable.
+
+## Migrating from 0.7
+
+Use the native markup above and `createCombobox`. Single-select only.

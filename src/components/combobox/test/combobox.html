@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Combobox</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Combobox</h1>
+    <div class="y2-combobox">
+      <label class="y2-label" for="cb-input">Country</label>
+      <div class="y2-combobox-control">
+        <input type="text" class="y2-input y2-combobox-input" id="cb-input" role="combobox" aria-expanded="false" aria-controls="cb-list" aria-autocomplete="list" popovertarget="cb-popup" />
+      </div>
+      <div popover class="y2-chrome y2-combobox-popup" id="cb-popup">
+        <div class="y2-combobox-list" role="listbox" id="cb-list" aria-label="Country">
+          <div class="y2-combobox-option" role="option" aria-selected="true" data-y2-value="SE" id="opt-se">Sweden</div>
+          <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="GB" id="opt-gb">United Kingdom</div>
+          <div class="y2-combobox-empty" role="status">No results</div>
+        </div>
+      </div>
+    </div>
+    <script type="module">
+      import { createCombobox } from '/index.js'
+      const input = document.getElementById('cb-input')
+      createCombobox(input)
+    </script>
+  </main>
+</body>
+</html>

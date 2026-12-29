@@ -1,0 +1,37 @@
+{
+  "tests": {
+    "node-creates": {
+      "runner": "node",
+      "file": "src/components/combobox/test/combobox.test.mjs",
+      "name": "^creates controller"
+    },
+    "node-filters": {
+      "runner": "node",
+      "file": "src/components/combobox/test/combobox.test.mjs",
+      "name": "^filters on typing"
+    },
+    "node-selects": {
+      "runner": "node",
+      "file": "src/components/combobox/test/combobox.test.mjs",
+      "name": "^selects option"
+    }
+  },
+  "mutations": [
+    {
+      "id": "combobox-filter-inverted",
+      "criterion": "filters on typing",
+      "file": "src/components/combobox/combobox.ts",
+      "find": "option.hidden = !match",
+      "replace": "option.hidden = match",
+      "test": "node-filters"
+    },
+    {
+      "id": "combobox-value-not-se",
+      "criterion": "selects option",
+      "file": "src/components/combobox/combobox.ts",
+      "find": "other === option ? 'true' : 'false'",
+      "replace": "'false'",
+      "test": "node-selects"
+    }
+  ]
+}

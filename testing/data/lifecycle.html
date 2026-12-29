@@ -47,6 +47,19 @@
       </div>
     </div>
 
+    <div class="y2-combobox">
+      <label id="combobox-label">Country</label>
+      <div class="y2-combobox-control">
+        <input type="text" class="y2-input y2-combobox-input" id="combobox-input" role="combobox" aria-expanded="false" aria-controls="combobox-list" aria-autocomplete="list" popovertarget="combobox-popup" />
+      </div>
+      <div popover class="y2-chrome y2-combobox-popup" id="combobox-popup">
+        <div class="y2-combobox-list" role="listbox" id="combobox-list" aria-label="Country">
+          <div class="y2-combobox-option" role="option" aria-selected="true" data-y2-value="SE" id="combobox-se">Sweden</div>
+          <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="GB" id="combobox-gb">United Kingdom</div>
+        </div>
+      </div>
+    </div>
+
     <button type="button" class="y2-button" aria-describedby="tip" id="tip-trigger">Tooltip</button>
     <div id="tip" popover="manual" class="y2-tooltip" role="tooltip">Hint</div>
 
@@ -153,6 +166,7 @@
   <script type="module">
     import { createAlertDialog } from './components/alert-dialog/alert-dialog.js'
     import { createCodeBlock } from './components/code-block/code-block.js'
+    import { createCombobox } from './components/combobox/combobox.js'
     import { createDialog } from './components/dialog/dialog.js'
     import { createDockedPanel } from './components/docked-panel/docked-panel.js'
     import { createDropdownMenu } from './components/dropdown-menu/dropdown-menu.js'
@@ -315,6 +329,22 @@
       document.querySelector('#select-list [data-y2-value="GB"]').click()
       report.select = { nodesStable: openCycles.nodeLeaks === 0, changes, value: handle.value, openCycles }
       handle.destroy()
+    }
+
+    {
+      const input = document.getElementById('combobox-input')
+      const popup = document.getElementById('combobox-popup')
+      const openCycles = await stressCycles({
+        name: 'combobox',
+        create: () => createCombobox(input),
+        open: async () => { input.focus(); await tick(); await input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })) },
+        close: async () => { input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await tick() },
+        popup: () => popup,
+        extra: () => [input],
+      })
+      const handle = createCombobox(input)
+      handle.destroy()
+      report.combobox = { nodesStable: openCycles.nodeLeaks === 0, openCycles }
     }
 
     {

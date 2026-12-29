@@ -100,6 +100,7 @@ export function cssFamilySubpaths(exports) {
 export const TIERS = {
   'alert-dialog': 'simple',
   'code-block': 'simple',
+  'combobox': 'composite',
   'password-input': 'simple',
   'dialog': 'simple',
   'docked-panel': 'simple',

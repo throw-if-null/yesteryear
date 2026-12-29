@@ -35,6 +35,11 @@
       "import": "./dist/components/code-block/code-block.js"
     },
     "./components/code-block/style.css": "./dist/components/code-block/style.css",
+    "./components/combobox": {
+      "types": "./dist/components/combobox/combobox.d.ts",
+      "import": "./dist/components/combobox/combobox.js"
+    },
+    "./components/combobox/style.css": "./dist/components/combobox/style.css",
     "./components/cover-image/style.css": "./dist/components/cover-image/style.css",
     "./components/dialog": {
       "types": "./dist/components/dialog/dialog.d.ts",

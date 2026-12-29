@@ -27,7 +27,7 @@ const markup = (selected?: string) => `
         ${option('SE', 'Sweden', selected === 'SE')}
         ${option('GB', 'United Kingdom', selected === 'GB')}
         ${option('FI', 'Finland', selected === 'FI', true)}
-        <div class="y2-combobox-empty" role="status">No results</div>
+        <div class="y2-combobox-empty" role="presentation">No results</div>
       </div>
     </div>
   </div>`

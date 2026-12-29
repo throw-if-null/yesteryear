@@ -26,7 +26,7 @@ const markup = `<div class="y2-combobox">
     <div class="y2-combobox-list" role="listbox" id="cb-list" aria-label="Country">
       <div class="y2-combobox-option" role="option" aria-selected="true" data-y2-value="SE" id="opt-se">Sweden</div>
       <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="GB" id="opt-gb">United Kingdom</div>
-      <div class="y2-combobox-empty" role="status">No results</div>
+      <div class="y2-combobox-empty" role="presentation">No results</div>
     </div>
   </div>
 </div>`

@@ -1,5 +1,12 @@
 # @throw-if-null/ui
 
+## 3.3.0
+
+### Minor Changes
+
+- 6e663ac: Add the `combobox` family: a filterable text input with an accessible listbox.
+- 53cb26c: Add the `popover` family: a generic anchored popover with CSS and a controller.
+
 ## 3.2.0
 
 ### Minor Changes

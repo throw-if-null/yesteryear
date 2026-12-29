@@ -152,6 +152,7 @@ for (const engine of ENGINES) {
           dropdownMenu: { nodesStable: true, changes: 1, value: 'b', openCycles: noLeaks },
           select: { nodesStable: true, changes: 1, value: 'GB', openCycles: noLeaks },
           tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false, openCycles: noLeaks, pendingOpened: false },
+          popover: { nodesStable: true, opened: true, openCycles: noLeaks },
           toast: {
             nodesStable: true,
             viewports: 0,

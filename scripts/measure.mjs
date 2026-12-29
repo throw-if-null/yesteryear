@@ -101,6 +101,7 @@ export const TIERS = {
   'alert-dialog': 'simple',
   'code-block': 'simple',
   'password-input': 'simple',
+  'popover': 'composite',
   'dialog': 'simple',
   'docked-panel': 'simple',
   'dropdown-menu': 'composite',

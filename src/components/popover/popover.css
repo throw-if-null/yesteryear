@@ -1,0 +1,62 @@
+.y2-popover {
+  max-width: 24rem;
+  max-height: var(--available-height);
+  overflow: auto;
+  padding: var(--y2-space-3);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius);
+  background-color: var(--y2-color-surface-raised);
+  color: var(--y2-color-text);
+  box-shadow: var(--y2-shadow);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--y2-duration),
+    scale var(--y2-duration);
+}
+
+/* The popover is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
+   `margin: auto`, which the positioning module's coordinates replace. */
+.y2-popover[popover] {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 16px));
+  opacity: 0;
+  scale: 0.96;
+  z-index: var(--y2-z-popover);
+}
+
+.y2-popover[popover]:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .y2-popover[popover]:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* FALLBACK(overlay): limited availability; without it the exit transition is skipped.
+   A closing popover stays displayed and in the top layer until its exit transition ends only
+   where the browser supports `overlay`; elsewhere it leaves the top layer at once (D-05). */
+@supports (overlay: auto) {
+  .y2-popover[popover] {
+    transition:
+      opacity var(--y2-duration),
+      scale var(--y2-duration),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
+  }
+}
+
+/* Reduced motion shows and hides the popover without the fade and the scale. */
+@media (prefers-reduced-motion: reduce) {
+  .y2-popover[popover] {
+    transition: none;
+  }
+}

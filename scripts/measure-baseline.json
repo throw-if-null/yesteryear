@@ -56,11 +56,11 @@
     "code-block": 2045,
     "dialog": 1755,
     "docked-panel": 1772,
-    "dropdown-menu": 4219,
+    "dropdown-menu": 4380,
     "file-upload": 2853,
     "markdown-editor": 3058,
     "password-input": 1896,
-    "select": 4936,
+    "select": 5097,
     "sheet": 1756,
     "slider": 1565,
     "table-of-contents": 2000,
@@ -69,7 +69,7 @@
     "toggle": 1591,
     "toggle-group": 2285,
     "toolbar": 2011,
-    "tooltip": 4898,
-    "combined": 27592
+    "tooltip": 5112,
+    "combined": 27806
   }
 }

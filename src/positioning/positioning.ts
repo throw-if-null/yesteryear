@@ -19,6 +19,11 @@ import { controllerRealm } from '../realm/realm.js'
  * - The custom-property and attribute names above are what the component CSS of all three widgets
  *   reads (component-inventory.md section 3). Select and Tooltip consume this module unchanged;
  *   a change here is a change to all three controllers at once.
+ * - The crosscut defines both the six vertical placements (`PopupPlacement`) and the six side
+ *   placements (`PopupSidePlacement`, D-56) used by consumers that anchor beside their trigger.
+ *   The three existing families expose only `PopupPlacement`; side placements widen only the
+ *   internal parameter of `positionPopup`/`positionWithAnchor`, never a family's public option
+ *   type. The native path declines side placements to the measured path (D-56).
  *
  * It is an internal crosscut: it is not exported from `src/index.ts`, and publishing it would be
  * a contract change.
@@ -27,9 +32,15 @@ import { controllerRealm } from '../realm/realm.js'
 /** Where a popup sits against its anchor: the six vertical placements of the DOM baselines. */
 export type PopupPlacement = 'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' | 'top-end'
 
+/** Side placements (left/right) for consumers that anchor beside their trigger (D-56, UI-136). */
+export type PopupSidePlacement = 'left' | 'left-start' | 'left-end' | 'right' | 'right-start' | 'right-end'
+
+/** The placement set the positioning crosscut accepts internally (D-56). */
+export type PopupFullPlacement = PopupPlacement | PopupSidePlacement
+
 export interface PositionPopupOptions {
   /** Where the popup sits against the anchor. The controller that opens the popup owns the default. */
-  placement: PopupPlacement
+  placement: PopupFullPlacement
   /** Distance between anchor and popup, in px. */
   sideOffset: number
 }
@@ -70,42 +81,77 @@ function positionWithMetrics(anchor: Element, popup: HTMLElement, options: Posit
     // would measure the scaled box.
     const width = popup.offsetWidth
     const height = popup.offsetHeight
-    const side = placement.startsWith('top') ? 'top' : 'bottom'
+    const horizontal = placement.startsWith('left') || placement.startsWith('right')
+    const sidePref = horizontal
+      ? (placement.startsWith('left') ? 'left' : 'right')
+      : (placement.startsWith('top') ? 'top' : 'bottom')
     const align = placement.endsWith('-start') ? 'start' : placement.endsWith('-end') ? 'end' : 'center'
-    const spaceBelow = window.innerHeight - PADDING - anchorRect.bottom - sideOffset
-    const spaceAbove = anchorRect.top - sideOffset - PADDING
 
-    // Flip only when the preferred side cannot hold the popup and the other side holds more.
-    let placed = side
-    if (side === 'bottom' && height > spaceBelow && spaceAbove > spaceBelow) placed = 'top'
-    if (side === 'top' && height > spaceAbove && spaceBelow > spaceAbove) placed = 'bottom'
+    let placed = sidePref
+    let availableHeight: number
+    let top: number
+    let left: number
+    let transformOrigin: string
 
-    const availableHeight = Math.max(placed === 'bottom' ? spaceBelow : spaceAbove, 0)
-    // At the first write the popup's own max-height has not applied yet, so the height it will show
-    // is the measured one held to the available space.
-    const shownHeight = Math.min(height, availableHeight)
-    let top = placed === 'bottom'
-      ? anchorRect.bottom + sideOffset
-      : anchorRect.top - sideOffset - shownHeight
-    let left = align === 'start'
-      ? anchorRect.left
-      : align === 'end'
-        ? anchorRect.right - width
-        : anchorRect.left + (anchorRect.width - width) / 2
-    // Shift back into the viewport when the popup overflows a side.
-    if (left + width > window.innerWidth - PADDING) left = window.innerWidth - PADDING - width
-    if (left < PADDING) left = PADDING
-    if (top + shownHeight > window.innerHeight - PADDING) top = window.innerHeight - PADDING - shownHeight
-    if (top < PADDING) top = PADDING
+    if (!horizontal) {
+      const spaceBelow = window.innerHeight - PADDING - anchorRect.bottom - sideOffset
+      const spaceAbove = anchorRect.top - sideOffset - PADDING
+
+      // Flip only when the preferred side cannot hold the popup and the other side holds more.
+      if (sidePref === 'bottom' && height > spaceBelow && spaceAbove > spaceBelow) placed = 'top'
+      if (sidePref === 'top' && height > spaceAbove && spaceBelow > spaceAbove) placed = 'bottom'
+
+      availableHeight = Math.max(placed === 'bottom' ? spaceBelow : spaceAbove, 0)
+      // At the first write the popup's own max-height has not applied yet, so the height it will show
+      // is the measured one held to the available space.
+      const shownHeight = Math.min(height, availableHeight)
+      top = placed === 'bottom'
+        ? anchorRect.bottom + sideOffset
+        : anchorRect.top - sideOffset - shownHeight
+      left = align === 'start'
+        ? anchorRect.left
+        : align === 'end'
+          ? anchorRect.right - width
+          : anchorRect.left + (anchorRect.width - width) / 2
+      // Shift back into the viewport when the popup overflows a side.
+      if (left + width > window.innerWidth - PADDING) left = window.innerWidth - PADDING - width
+      if (left < PADDING) left = PADDING
+      if (top + shownHeight > window.innerHeight - PADDING) top = window.innerHeight - PADDING - shownHeight
+      if (top < PADDING) top = PADDING
+
+      transformOrigin = `${placed === 'bottom' ? 'top' : 'bottom'} ${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'}`
+    } else {
+      const spaceRight = window.innerWidth - PADDING - anchorRect.right - sideOffset
+      const spaceLeft = anchorRect.left - sideOffset - PADDING
+
+      // Flip only when the preferred side cannot hold the popup and the other side holds more.
+      if (sidePref === 'right' && width > spaceRight && spaceLeft > spaceRight) placed = 'left'
+      if (sidePref === 'left' && width > spaceLeft && spaceRight > spaceLeft) placed = 'right'
+
+      availableHeight = Math.max(window.innerHeight - 2 * PADDING, 0)
+      const shownHeight = Math.min(height, availableHeight)
+      top = align === 'start'
+        ? anchorRect.top
+        : align === 'end'
+          ? anchorRect.bottom - height
+          : anchorRect.top + (anchorRect.height - height) / 2
+      left = placed === 'right'
+        ? anchorRect.right + sideOffset
+        : anchorRect.left - sideOffset - width
+      // Shift back into the viewport when the popup overflows a side.
+      if (left + width > window.innerWidth - PADDING) left = window.innerWidth - PADDING - width
+      if (left < PADDING) left = PADDING
+      if (top + shownHeight > window.innerHeight - PADDING) top = window.innerHeight - PADDING - shownHeight
+      if (top < PADDING) top = PADDING
+
+      transformOrigin = `${align === 'start' ? 'top' : align === 'end' ? 'bottom' : 'center'} ${placed === 'right' ? 'left' : 'right'}`
+    }
 
     popup.style.left = `${left}px`
     popup.style.top = `${top}px`
     popup.style.setProperty('--available-height', `${availableHeight}px`)
     popup.style.setProperty('--anchor-width', `${anchorRect.width}px`)
-    popup.style.setProperty(
-      '--transform-origin',
-      `${placed === 'bottom' ? 'top' : 'bottom'} ${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'}`,
-    )
+    popup.style.setProperty('--transform-origin', transformOrigin)
     popup.dataset.y2Side = placed
     popup.dataset.align = align
   }

@@ -1,5 +1,5 @@
 import { controllerRealm } from '../realm/realm.js'
-import { PADDING, type PopupPlacement, type PopupPosition } from './positioning.js'
+import { PADDING, positionPopup, type PopupFullPlacement, type PopupPosition } from './positioning.js'
 
 /**
  * Whether the engine implements the anchor-positioning features the native path needs. Read at
@@ -20,7 +20,12 @@ let anchorCount = 0
  * resizes, so no coordinates are written and no scroll listener is needed for the tether. The
  * controller still reports the contract's metadata, read from where CSS placed the popup.
  */
-export function positionWithAnchor(anchor: Element, popup: HTMLElement, { placement, sideOffset }: { placement: PopupPlacement, sideOffset: number }): PopupPosition {
+export function positionWithAnchor(anchor: Element, popup: HTMLElement, { placement, sideOffset }: { placement: PopupFullPlacement, sideOffset: number }): PopupPosition {
+  // Side placements are declined to the measured path: the anchor tether is vertical-only
+  // (D-56), and supportsAnchorPositioning() keeps being read per open by the caller.
+  if (placement.startsWith('left') || placement.startsWith('right')) {
+    return positionPopup(anchor, popup, { placement, sideOffset })
+  }
   // The anchor's realm, as the measured path does: the viewport the popup is laid out in.
   const { document, window } = controllerRealm(anchor)
   const listeners = new AbortController()

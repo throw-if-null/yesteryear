@@ -167,6 +167,18 @@
       "file": "testing/consumer.test.mjs",
       "name": "^blog-newsletter-page: with scripts disabled",
       "matches": 1
+    },
+    "blog-search-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-search-page: the search recipe renders",
+      "matches": 1
+    },
+    "blog-search-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-search-page: with scripts disabled",
+      "matches": 1
     }
   },
   "mutations": [
@@ -993,6 +1005,78 @@
       "find": "  <h2>Plain form (no scripts)</h2>\n  <form id=\"plain\" method=\"post\" action=\"/newsletter/subscribe\">",
       "replace": "  <h2>Plain form (no scripts)</h2>\n  <!-- removed -->",
       "test": "blog-newsletter-page-no-js"
+    },
+    {
+      "id": "blog-search-input-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "<input class=\"y2-input\" id=\"search-input\" name=\"q\" type=\"search\" placeholder=\"Search posts\u2026\" aria-label=\"Search posts\">",
+      "replace": "<input class=\"y2-input\" id=\"search-input-disabled\" name=\"q\" type=\"search\" placeholder=\"Search posts\u2026\" aria-label=\"Search posts\">",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-card-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "      <article class=\"y2-card\">\n        <div class=\"y2-card-media\">\n          <figure class=\"y2-cover-image\" data-y2-variant=\"thumbnail\">\n            <img src=\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E\" alt=\"\">\n          </figure>\n        </div>\n        <div class=\"y2-card-body\">\n          <p class=\"y2-overline\">Engineering</p>\n          <h3 class=\"y2-card-title\"><a href=\"/posts/1\">How we ship a <mark style=\"background: var(--y2-color-highlight); color: var(--y2-color-highlight-text)\">design</mark> system</a></h3>\n          <p class=\"y2-text\" data-y2-size=\"sm\" data-y2-tone=\"muted\">A short excerpt of the post.</p>\n          <p class=\"y2-text\" data-y2-size=\"xs\" data-y2-tone=\"muted\">\n            <time datetime=\"2026-12-26\">2026-12-26</time> \u00b7 5 min read\n          </p>\n          <ul class=\"y2-tag-list\">\n            <li><a class=\"y2-tag\" href=\"/tags/typescript\">TypeScript</a></li>\n            <li><a class=\"y2-tag\" href=\"/tags/css\">CSS</a></li>\n          </ul>\n        </div>\n      </article>",
+      "replace": "",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-empty-query-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "No results for \"zzzz\"",
+      "replace": "No results",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-error-alert-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "id=\"error-alert\"",
+      "replace": "id=\"error-alert-disabled\"",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-retry-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"secondary\" id=\"retry\">Retry</button>",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"secondary\" id=\"retry-disabled\">Retry</button>",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-spinner-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "<span class=\"y2-spinner\" aria-hidden=\"true\"></span>",
+      "replace": "",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-skeleton-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "<div class=\"y2-skeleton\" data-y2-variant=\"heading\" aria-hidden=\"true\"></div>",
+      "replace": "",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-suggestion-removed",
+      "criterion": "blog-search-page",
+      "file": "testing/data/blog-search.html",
+      "find": "<div class=\"y2-combobox-option\" role=\"option\" aria-selected=\"false\" data-y2-value=\"design-system\" id=\"opt-design\">Design system</div>",
+      "replace": "",
+      "test": "blog-search-page"
+    },
+    {
+      "id": "blog-search-no-js-form",
+      "criterion": "blog-search-page-no-js",
+      "file": "testing/data/blog-search.html",
+      "find": "    <h2>Plain search (no scripts)</h2>\n    <form id=\"plain\" method=\"get\" action=\"/search\"",
+      "replace": "    <h2>Plain search (no scripts)</h2>\n    <!-- removed -->",
+      "test": "blog-search-page-no-js"
     }
   ]
 }

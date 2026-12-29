@@ -736,5 +736,79 @@ for (const engine of ENGINES) {
         await stopServer(harness)
       }
     })
+
+    test('blog-search-page: the search recipe renders from the built package', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-search.html`)
+        await page.waitForFunction(() => window.blogSearchReady === true, null, { timeout: 5000 })
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        // keyboard search field is usable
+        const searchInput = page.locator('#search-input')
+        assert.equal(await searchInput.isVisible(), true, 'the search input is not visible')
+        await searchInput.fill('design')
+        assert.equal(await searchInput.inputValue(), 'design', 'the search input did not accept text')
+
+        // suggestions appear while typing in the combobox variant
+        const suggestInput = page.locator('#suggest-input')
+        await suggestInput.click()
+        await suggestInput.type('des')
+        await page.waitForFunction(() => {
+          const popup = document.getElementById('suggest-popup')
+          return !!popup && popup.matches(':popover-open')
+        }, null, { timeout: 5000 })
+        const visibleSuggestions = await page.locator('#suggest-list .y2-combobox-option:not([hidden])').count()
+        assert.ok(visibleSuggestions >= 1, `expected at least 1 suggestion, got ${visibleSuggestions}`)
+
+        // results render
+        const cardCount = await page.locator('#results .y2-card').count()
+        assert.ok(cardCount >= 3, `expected at least 3 result cards, got ${cardCount}`)
+        const tagCount = await page.locator('#results .y2-tag').count()
+        assert.ok(tagCount >= 4, `expected at least 4 tags, got ${tagCount}`)
+        assert.equal(await page.locator('#results-count').isVisible(), true, 'the results count is not visible')
+
+        // empty state names the query
+        const emptyTitle = await page.textContent('#empty .y2-empty-state-title')
+        assert.ok(emptyTitle && emptyTitle.includes('zzzz'), `empty title does not name the query: ${emptyTitle}`)
+
+        // error state with retry
+        assert.equal(await page.locator('#error-alert').isVisible(), true, 'the error alert is not visible')
+        assert.equal(await page.locator('#retry').isVisible(), true, 'the retry button is not visible')
+
+        // loading state
+        assert.equal(await page.locator('#loading .y2-spinner').isVisible(), true, 'the loading spinner is not visible')
+        const skeletonCount = await page.locator('#loading .y2-skeleton').count()
+        assert.ok(skeletonCount >= 3, `expected at least 3 skeletons, got ${skeletonCount}`)
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-search-page: with scripts disabled, the form remains usable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-search.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        assert.equal(await page.locator('#plain').isVisible(), true, 'the plain search form is not visible without scripts')
+        assert.equal(await page.locator('#plain button[type="submit"]').isVisible(), true, 'the plain submit button is not visible without scripts')
+        assert.equal(await page.locator('#search-input').isVisible(), true, 'the search input is not visible without scripts')
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
   })
 }

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog search</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Search</h1>
+
+  <section id="search">
+    <h2>Search field</h2>
+    <form id="search-form" role="search" method="get" action="/search" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: end; max-width: 480px">
+      <div class="y2-input-group" style="flex: 1 1 240px">
+        <span class="y2-input-group-icon" aria-hidden="true">
+          <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M16.8 10.6A6.3 6.3 0 1 1 4.2 10.6A6.3 6.3 0 1 1 16.8 10.6M15.4 15.4L20 20"></path>
+          </svg>
+        </span>
+        <input class="y2-input" id="search-input" name="q" type="search" placeholder="Search posts…" aria-label="Search posts">
+      </div>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Search</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" id="clear-search">Clear</button>
+    </form>
+  </section>
+
+  <section id="autocomplete">
+    <h2>Autocomplete</h2>
+    <div class="y2-combobox">
+      <label class="y2-label" for="suggest-input">Search posts</label>
+      <div class="y2-combobox-control">
+        <input type="text" class="y2-input y2-combobox-input" id="suggest-input" role="combobox" aria-expanded="false" aria-controls="suggest-list" aria-autocomplete="list" popovertarget="suggest-popup" placeholder="Search posts…">
+      </div>
+      <div popover class="y2-chrome y2-combobox-popup" id="suggest-popup">
+        <div class="y2-combobox-list" role="listbox" id="suggest-list" aria-label="Search suggestions">
+          <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="design-system" id="opt-design">Design system</div>
+          <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="css" id="opt-css">CSS tokens</div>
+          <div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="accessibility" id="opt-a11y">Accessibility</div>
+          <div class="y2-combobox-empty" role="presentation">No results</div>
+        </div>
+      </div>
+    </div>
+    <script type="module">
+      import { createCombobox } from './components/combobox/combobox.js'
+      const input = document.getElementById('suggest-input')
+      createCombobox(input)
+      window.blogSearchReady = true
+    </script>
+  </section>
+
+  <section id="results" aria-labelledby="results-heading">
+    <h2 id="results-heading">Results</h2>
+    <p class="y2-text" data-y2-size="sm" data-y2-tone="muted" role="status" id="results-count">3 results for "design"</p>
+    <div style="display: grid; gap: 16px">
+      <article class="y2-card">
+        <div class="y2-card-media">
+          <figure class="y2-cover-image" data-y2-variant="thumbnail">
+            <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ccc%22%2F%3E%3C%2Fsvg%3E" alt="">
+          </figure>
+        </div>
+        <div class="y2-card-body">
+          <p class="y2-overline">Engineering</p>
+          <h3 class="y2-card-title"><a href="/posts/1">How we ship a <mark style="background: var(--y2-color-highlight); color: var(--y2-color-highlight-text)">design</mark> system</a></h3>
+          <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+          <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+            <time datetime="2026-12-26">2026-12-26</time> · 5 min read
+          </p>
+          <ul class="y2-tag-list">
+            <li><a class="y2-tag" href="/tags/typescript">TypeScript</a></li>
+            <li><a class="y2-tag" href="/tags/css">CSS</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="y2-card">
+        <div class="y2-card-body">
+          <p class="y2-overline">Design</p>
+          <h3 class="y2-card-title"><a href="/posts/2">CSS tokens in practice</a></h3>
+          <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+          <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+            <time datetime="2026-12-20">2026-12-20</time> · 3 min read
+          </p>
+          <ul class="y2-tag-list">
+            <li><a class="y2-tag" href="/tags/css">CSS</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="y2-card">
+        <div class="y2-card-body">
+          <p class="y2-overline">Accessibility</p>
+          <h3 class="y2-card-title"><a href="/posts/3">Keyboard patterns</a></h3>
+          <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">A short excerpt of the post.</p>
+          <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+            <time datetime="2026-12-18">2026-12-18</time> · 4 min read
+          </p>
+          <ul class="y2-tag-list">
+            <li><a class="y2-tag" href="/tags/a11y">Accessibility</a></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="loading">
+    <h2>Loading</h2>
+    <div style="display: grid; gap: 8px" aria-busy="true" aria-live="polite">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span class="y2-spinner" aria-hidden="true"></span>
+        <span class="y2-text" data-y2-tone="muted">Loading results…</span>
+      </div>
+      <div class="y2-skeleton" data-y2-variant="heading" aria-hidden="true"></div>
+      <div class="y2-skeleton" aria-hidden="true"></div>
+      <div class="y2-skeleton" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="empty">
+    <h2>No results</h2>
+    <div class="y2-empty-state" aria-labelledby="no-results-title">
+      <span class="y2-empty-state-icon" aria-hidden="true">
+        <svg class="y2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M16.8 10.6A6.3 6.3 0 1 1 4.2 10.6A6.3 6.3 0 1 1 16.8 10.6M15.4 15.4L20 20"></path>
+        </svg>
+      </span>
+      <h2 class="y2-empty-state-title" id="no-results-title">No results for "zzzz"</h2>
+      <p class="y2-empty-state-description">Try a different search term.</p>
+    </div>
+  </section>
+
+  <section id="error">
+    <h2>Error</h2>
+    <div class="y2-alert" data-y2-variant="danger" role="alert" id="error-alert">
+      <div>
+        <p class="y2-alert-title">Could not search</p>
+        <p class="y2-alert-description">Check your connection and try again.</p>
+      </div>
+    </div>
+    <button type="button" class="y2-button" data-y2-variant="secondary" id="retry">Retry</button>
+  </section>
+
+  <section id="plain-section">
+    <h2>Plain search (no scripts)</h2>
+    <form id="plain" method="get" action="/search" style="display: flex; gap: 8px; align-items: end; max-width: 480px">
+      <label class="y2-label" for="plain-q">Search</label>
+      <input class="y2-input" id="plain-q" name="q" type="search">
+      <button type="submit" class="y2-button" data-y2-variant="primary">Search</button>
+    </form>
+  </section>
+</body>
+</html>

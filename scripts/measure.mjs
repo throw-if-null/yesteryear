@@ -102,6 +102,7 @@ export const TIERS = {
   'code-block': 'simple',
   'combobox': 'composite',
   'password-input': 'simple',
+  'popover': 'composite',
   'dialog': 'simple',
   'docked-panel': 'simple',
   'dropdown-menu': 'composite',

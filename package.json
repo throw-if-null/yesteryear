@@ -74,6 +74,11 @@
       "import": "./dist/components/password-input/password-input.js"
     },
     "./components/password-input/style.css": "./dist/components/password-input/style.css",
+    "./components/popover": {
+      "types": "./dist/components/popover/popover.d.ts",
+      "import": "./dist/components/popover/popover.js"
+    },
+    "./components/popover/style.css": "./dist/components/popover/style.css",
     "./components/progress/style.css": "./dist/components/progress/style.css",
     "./components/radio-group/style.css": "./dist/components/radio-group/style.css",
     "./components/scroll-area/style.css": "./dist/components/scroll-area/style.css",

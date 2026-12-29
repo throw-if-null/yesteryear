@@ -155,6 +155,18 @@
       "file": "testing/consumer.test.mjs",
       "name": "^blog-author-page: with scripts disabled",
       "matches": 1
+    },
+    "blog-newsletter-page": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-newsletter-page: the newsletter recipe renders",
+      "matches": 1
+    },
+    "blog-newsletter-page-no-js": {
+      "runner": "node",
+      "file": "testing/consumer.test.mjs",
+      "name": "^blog-newsletter-page: with scripts disabled",
+      "matches": 1
     }
   },
   "mutations": [
@@ -914,9 +926,73 @@
       "id": "css-only-pagination",
       "criterion": "css-only-page",
       "file": "testing/data/css-only.html",
-      "find": "    <section aria-labelledby=\"pagination-heading\">\n      <h2 class=\"y2-overline\" id=\"pagination-heading\">Pagination</h2>\n      <nav aria-label=\"Pagination\" style=\"max-width: 320px\">\n        <ul class=\"y2-pagination\">\n          <li><span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span></li>\n          <li><a class=\"y2-pagination-link\" aria-current=\"page\" href=\"#pagination-heading\">1</a></li>\n          <li><a class=\"y2-pagination-link\" href=\"#pagination-heading\">2</a></li>\n          <li><span class=\"y2-pagination-ellipsis\" aria-hidden=\"true\">…</span></li>\n          <li><a class=\"y2-pagination-link y2-pagination-next\" href=\"#pagination-heading\">Next</a></li>\n        </ul>\n      </nav>\n    </section>\n",
+      "find": "    <section aria-labelledby=\"pagination-heading\">\n      <h2 class=\"y2-overline\" id=\"pagination-heading\">Pagination</h2>\n      <nav aria-label=\"Pagination\" style=\"max-width: 320px\">\n        <ul class=\"y2-pagination\">\n          <li><span class=\"y2-pagination-link y2-pagination-prev\" aria-disabled=\"true\">Previous</span></li>\n          <li><a class=\"y2-pagination-link\" aria-current=\"page\" href=\"#pagination-heading\">1</a></li>\n          <li><a class=\"y2-pagination-link\" href=\"#pagination-heading\">2</a></li>\n          <li><span class=\"y2-pagination-ellipsis\" aria-hidden=\"true\">\u2026</span></li>\n          <li><a class=\"y2-pagination-link y2-pagination-next\" href=\"#pagination-heading\">Next</a></li>\n        </ul>\n      </nav>\n    </section>\n",
       "replace": "",
       "test": "css-only-page"
+    },
+    {
+      "id": "blog-newsletter-required-removed",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "<input class=\"y2-input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>",
+      "replace": "<input class=\"y2-input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\">",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-success-alert",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "id=\"success-alert\"",
+      "replace": "id=\"success-alert-disabled\"",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-error-alert",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "id=\"error-alert\"",
+      "replace": "id=\"error-alert-disabled\"",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-retry-button",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"secondary\" id=\"retry\">Retry</button>",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"secondary\" id=\"retry-disabled\">Retry</button>",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-submitting-disabled",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "disabled aria-busy=\"true\" id=\"submitting-button\"",
+      "replace": "aria-busy=\"true\" id=\"submitting-button\"",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-invalid-mark",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "aria-invalid=\"true\" aria-describedby=\"invalid-error\"",
+      "replace": "aria-describedby=\"invalid-error\"",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-consent-required",
+      "criterion": "blog-newsletter-page",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "<input type=\"checkbox\" class=\"y2-checkbox-input\" name=\"consent\" required id=\"consent-checkbox\">",
+      "replace": "<input type=\"checkbox\" class=\"y2-checkbox-input\" name=\"consent\" id=\"consent-checkbox\">",
+      "test": "blog-newsletter-page"
+    },
+    {
+      "id": "blog-newsletter-no-js-form",
+      "criterion": "blog-newsletter-page-no-js",
+      "file": "testing/data/blog-newsletter.html",
+      "find": "  <h2>Plain form (no scripts)</h2>\n  <form id=\"plain\" method=\"post\" action=\"/newsletter/subscribe\">",
+      "replace": "  <h2>Plain form (no scripts)</h2>\n  <!-- removed -->",
+      "test": "blog-newsletter-page-no-js"
     }
   ]
 }

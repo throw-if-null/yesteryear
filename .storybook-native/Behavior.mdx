@@ -881,6 +881,8 @@ when it should fail is reported as `SURVIVED`.
     <tr><td>consumer</td><td>`blog-editor-page: with scripts disabled, the form fields stay usable`</td></tr>
     <tr><td>consumer</td><td>`blog-list-page: the post list recipe renders from the built package`</td></tr>
     <tr><td>consumer</td><td>`blog-list-page: with scripts disabled, the cards remain visible`</td></tr>
+    <tr><td>consumer</td><td>`blog-newsletter-page: the newsletter recipe renders from the built package`</td></tr>
+    <tr><td>consumer</td><td>`blog-newsletter-page: with scripts disabled, the form remains usable`</td></tr>
     <tr><td>consumer</td><td>`blog-reading-page: the reading recipe renders from the built package and its controllers work`</td></tr>
     <tr><td>consumer</td><td>`blog-reading-page: with scripts disabled, the article and code remain readable`</td></tr>
     <tr><td>consumer</td><td>`css-only-page: the page served from a non-root path renders every CSS-only family with fonts and requests no design-system JS`</td></tr>
@@ -1569,6 +1571,32 @@ when it should fail is reported as `SURVIVED`.
     <tr><td>node</td><td>`the declarations type the handle for a consumer`</td></tr>
     <tr><td>node</td><td>`toggle: click flips type, pressed and label`</td></tr>
     <tr><td>node</td><td>`visible getter reflects input type`</td></tr>
+  </tbody>
+</table>
+
+## popover
+
+<table>
+  <thead>
+    <tr><th>Tier</th><th>Criterion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>browser</td><td>`FocusReturn`</td></tr>
+    <tr><td>browser</td><td>`Keyboard`</td></tr>
+    <tr><td>browser</td><td>`LightDismissAndEscape`</td></tr>
+    <tr><td>browser</td><td>`NestedIndependent`</td></tr>
+    <tr><td>browser</td><td>`NoJs`</td></tr>
+    <tr><td>browser</td><td>`Open`</td></tr>
+    <tr><td>browser</td><td>`OpensOnClick`</td></tr>
+    <tr><td>browser</td><td>`RichContent`</td></tr>
+    <tr><td>consumer</td><td>`controller-page popover.html: the family initializes from a selective relative import and works`</td></tr>
+    <tr><td>consumer</td><td>`no-js popover.html: with scripts disabled, the family renders and degrades as documented`</td></tr>
+    <tr><td>node</td><td>`Escape closes and returns focus`</td></tr>
+    <tr><td>node</td><td>`already-enhanced raises invalid-state`</td></tr>
+    <tr><td>node</td><td>`destroy removes mark and listeners`</td></tr>
+    <tr><td>node</td><td>`invalid markup raises and changes nothing`</td></tr>
+    <tr><td>node</td><td>`opens and closes on click`</td></tr>
+    <tr><td>node</td><td>`positioning writes data-y2-side`</td></tr>
   </tbody>
 </table>
 

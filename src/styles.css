@@ -36,6 +36,7 @@
 @import "./components/overline/overline.css" layer(y2);
 @import "./components/pagination/pagination.css" layer(y2);
 @import "./components/password-input/password-input.css" layer(y2);
+@import "./components/popover/popover.css" layer(y2);
 @import "./components/progress/progress.css" layer(y2);
 @import "./components/radio-group/radio-group.css" layer(y2);
 @import "./components/scroll-area/scroll-area.css" layer(y2);

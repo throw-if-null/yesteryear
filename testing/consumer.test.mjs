@@ -153,6 +153,7 @@ for (const engine of ENGINES) {
           select: { nodesStable: true, changes: 1, value: 'GB', openCycles: noLeaks },
           combobox: { nodesStable: true, openCycles: noLeaks },
           tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false, openCycles: noLeaks, pendingOpened: false },
+          popover: { nodesStable: true, opened: true, openCycles: noLeaks },
           toast: {
             nodesStable: true,
             viewports: 0,
@@ -677,6 +678,59 @@ for (const engine of ENGINES) {
         assert.equal(await page.locator('#plain').isVisible(), true, 'the plain card is not visible without scripts')
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
         assert.ok(overflow <= 0, `the author page overflows horizontally by ${overflow}px without scripts`)
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-newsletter-page: the newsletter recipe renders from the built package', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser)
+        const urls = requestedUrls(page)
+        await page.goto(`${harness.origin}${MOUNT}blog-newsletter.html`)
+
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+
+        // native validation blocks an empty required field
+        const valid = await page.evaluate(() => document.getElementById('newsletter').checkValidity())
+        assert.equal(valid, false, 'empty required field passed validity')
+
+        // each state renders
+        assert.equal(await page.locator('#success-alert').isVisible(), true, 'success alert not visible')
+        assert.equal(await page.locator('#error-alert').isVisible(), true, 'error alert not visible')
+        assert.equal(await page.locator('#retry').isVisible(), true, 'retry button not visible')
+        const submittingDisabled = await page.getAttribute('#submitting-button', 'disabled')
+        assert.equal(submittingDisabled, '', 'submitting button is not disabled')
+        assert.equal(await page.getAttribute('#invalid-email', 'aria-invalid'), 'true', 'invalid email is not marked invalid')
+
+        // consent checkbox required
+        const consentCheckboxRequired = await page.getAttribute('#consent-checkbox', 'required')
+        assert.equal(consentCheckboxRequired, '', 'consent checkbox is not required')
+        const consentValid = await page.evaluate(() => document.getElementById('consent-form').checkValidity())
+        assert.equal(consentValid, false, 'consent form passed validity without input')
+
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('blog-newsletter-page: with scripts disabled, the form remains usable', async () => {
+      const harness = await startServer()
+      try {
+        const { context, page } = await openPage(browser, { javaScriptEnabled: false })
+        await page.goto(`${harness.origin}${MOUNT}blog-newsletter.html`)
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+        assert.deepEqual(
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS without scripts',
+        )
+        assert.equal(await page.locator('#plain').isVisible(), true, 'the plain form is not visible without scripts')
+        assert.equal(await page.locator('#plain button[type="submit"]').isVisible(), true, 'the plain submit button is not visible without scripts')
         await context.close()
       } finally {
         await stopServer(harness)

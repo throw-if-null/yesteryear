@@ -63,6 +63,9 @@
     <button type="button" class="y2-button" aria-describedby="tip" id="tip-trigger">Tooltip</button>
     <div id="tip" popover="manual" class="y2-tooltip" role="tooltip">Hint</div>
 
+    <button type="button" class="y2-button" popovertarget="popover" id="popover-trigger">Popover</button>
+    <div id="popover" popover class="y2-popover">Rich content</div>
+
     <div role="toolbar" class="y2-chrome y2-toolbar" id="toolbar" aria-label="Tools">
       <button type="button" class="y2-button" id="tool-a">A</button>
       <button type="button" class="y2-button" id="tool-b">B</button>
@@ -182,6 +185,7 @@
     import { createToggleGroup } from './components/toggle-group/toggle-group.js'
     import { createToolbar } from './components/toolbar/toolbar.js'
     import { createTooltip } from './components/tooltip/tooltip.js'
+    import { createPopover } from './components/popover/popover.js'
 
     const CYCLES = 100
     const report = {}
@@ -381,6 +385,25 @@
       trigger.dispatchEvent(new PointerEvent('pointerleave'))
       recreated.destroy()
       report.tooltip = { nodesStable: openCycles.nodeLeaks === 0, opened, openedAfterDestroy, openCycles, pendingOpened }
+    }
+
+    {
+      const trigger = document.getElementById('popover-trigger')
+      const popoverEl = document.getElementById('popover')
+      const openCycles = await stressCycles({
+        name: 'popover',
+        create: () => createPopover(trigger),
+        open: async () => { trigger.click(); await tick() },
+        close: async () => { trigger.click(); await tick() },
+        popup: () => popoverEl,
+        extra: () => [trigger],
+      })
+      const handle = createPopover(trigger)
+      trigger.click()
+      await tick()
+      const opened = popoverEl.matches(':popover-open')
+      handle.destroy()
+      report.popover = { nodesStable: openCycles.nodeLeaks === 0, opened, openCycles }
     }
 
     {

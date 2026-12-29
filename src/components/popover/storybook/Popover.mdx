@@ -1,0 +1,81 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { browserFloor } from '../../../../.storybook-native/browser-floor'
+
+<Meta title="Components/Popover" />
+
+# Popover
+
+A generic anchored popover for rich content, filters and previews, with a controller that adds
+positioning, placement, focus return and the ARIA a trigger needs. It is not a menu: it carries no
+`role="menu"` and no menu keyboard pattern.
+
+## Markup
+
+```html
+<button type="button" class="y2-button" popovertarget="filters-popover" id="filters-trigger">Filters</button>
+<div id="filters-popover" popover class="y2-popover">
+  <p>Rich content inside the popover.</p>
+  <button type="button" class="y2-button" popovertarget="filters-popover" popovertargetaction="hide">Close</button>
+</div>
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`y2-popover`</td><td>the content `<div popover>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`popover`</td><td>the content `<div>`</td><td>`auto` (default)</td><td>`auto`</td><td>consumer</td></tr>
+    <tr><td>`popovertarget`</td><td>the trigger `<button>`</td><td>the popover's id</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-expanded`</td><td>the trigger `<button>`</td><td>`true`/`false`</td><td>`false`</td><td>controller</td></tr>
+    <tr><td>`aria-controls`</td><td>the trigger `<button>`</td><td>the popover's id</td><td>written by the controller when it is missing</td><td>controller</td></tr>
+    <tr><td>`data-y2-side`, `data-align`</td><td>the content `<div popover>`</td><td>`bottom`/`top`/`left`/`right`, `start`/`center`/`end`</td><td>written by the positioning while the popover is open</td><td>controller</td></tr>
+    <tr><td>`--available-height`, `--anchor-width`, `--transform-origin`</td><td>the content `<div popover>`</td><td></td><td>written by the positioning while the popover is open</td><td>controller</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The trigger is a `<button>` named by its content, `aria-label`, a `<label for>` or `aria-labelledby`.
+The popover carries no role: it is generic content. It does not trap focus.
+
+The trigger's native activation (Enter, Space, click) opens and closes the popover. Escape closes
+an open popover and returns focus to the trigger. An outside press closes it and returns focus to
+the trigger.
+
+## Without JavaScript
+
+The native `popover` attribute and the `popovertarget` pair work without JavaScript: the button
+toggles the popover in the top layer, with light dismiss and Escape. The controller adds
+positioning, placement, focus return and `aria-expanded`.
+
+## Controller
+
+- Import: `import { createPopover } from '@throw-if-null/yesteryear'`, or from the
+  `./components/popover` subpath.
+- `createPopover(trigger, options)`: `trigger` is the `<button>` whose `popovertarget` names the
+  popover. Options: `placement` (one of the full placement set, default `bottom-start`) and
+  `sideOffset` (px, `0` or more, default `6`).
+- The handle exposes `destroy()`.
+- No `y2:` events are dispatched: every transition the platform reports (`toggle`, `click`,
+  Escape and light dismiss) stays native.
+- The attributes the controller adds: `aria-expanded` (and `aria-controls` when it is missing)
+  on the trigger; `left`, `top`, `--available-height`, `--anchor-width`, `--transform-origin`,
+  `data-y2-side` and `data-align` on the popover while it is open.
+- Error codes: `invalid-markup` `popover/not-a-button`; `invalid-argument`
+  `popover/invalid-option`; `invalid-state` `popover/already-enhanced`; `invalid-markup`
+  `popover/no-popover`; `invalid-markup` `yesteryear/unsupported-realm`.
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+Positioning uses CSS anchor positioning where the engine supports it for the vertical placements,
+and the measured path everywhere else, including the side placements, {browserFloor}. The native
+`popover` attribute, light dismiss and Escape are at the browser floor.
+
+## Migrating from 0.7
+
+Use the native markup above and call `createPopover` on the trigger after the markup is on the page.

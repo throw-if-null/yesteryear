@@ -22,6 +22,7 @@ export const COMPONENTS = {
   },
   'markdown-editor': { values: ['createMarkdownEditor'], types: ['MarkdownEditorHandle', 'MarkdownEditorOptions'] },
   'password-input': { values: ['createPasswordInput'], types: ['PasswordInputHandle'] },
+  'popover': { values: ['createPopover'], types: ['PopoverHandle', 'PopoverOptions', 'PopoverPlacement'] },
   'select': { values: ['createSelect'], types: ['SelectChangeDetail', 'SelectHandle', 'SelectOptions', 'SelectPlacement'] },
   'sheet': { values: ['createSheet'], types: ['SheetHandle', 'SheetOptions'] },
   'slider': { values: ['createSlider'], types: ['SliderHandle'] },

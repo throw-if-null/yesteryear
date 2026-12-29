@@ -143,6 +143,7 @@ const CONTROLLER_FIXTURES = {
   'file-upload': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n',
   'markdown-editor': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\nimport { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\n',
   'password-input': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
+  'popover': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'select': 'import { YesteryearError } from "../../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../../positioning/positioning.js"\nimport { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'sheet': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',
   'slider': 'import { createControllerLifecycle } from "../../controller-lifecycle/controller-lifecycle.js"\n',

@@ -1,0 +1,32 @@
+{
+  "tests": {
+    "node-open": {
+      "runner": "node",
+      "file": "src/components/popover/test/popover.test.mjs",
+      "name": "^opens and closes on click"
+    },
+    "node-escape": {
+      "runner": "node",
+      "file": "src/components/popover/test/popover.test.mjs",
+      "name": "^Escape closes and returns focus"
+    }
+  },
+  "mutations": [
+    {
+      "id": "open-showpopover",
+      "criterion": "opens",
+      "file": "src/components/popover/popover.ts",
+      "find": "    popup.showPopover()",
+      "replace": "    // popup.showPopover()",
+      "test": "node-open"
+    },
+    {
+      "id": "escape-return",
+      "criterion": "escape",
+      "file": "src/components/popover/popover.ts",
+      "find": "    if (event.defaultPrevented) return\n    if (!isOpen()) return\n    event.preventDefault()\n    close(true)",
+      "replace": "    if (event.defaultPrevented) return\n    if (!isOpen()) return\n    // event.preventDefault()\n    // close(true)",
+      "test": "node-escape"
+    }
+  ]
+}

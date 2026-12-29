@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Popover</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Popover</h1>
+    <button type="button" class="y2-button" popovertarget="filters-popover" id="filters-trigger">Filters</button>
+
+    <div id="filters-popover" popover class="y2-popover">
+      <p>Rich content inside the popover.</p>
+      <label><input type="checkbox" id="active-only"> Active only</label>
+      <button type="button" class="y2-button" popovertarget="filters-popover" popovertargetaction="hide" id="apply-button">Apply</button>
+    </div>
+
+    <button type="button" class="y2-button" popovertarget="side-popover" id="side-trigger" style="position: absolute; right: 8px; top: 160px">Side</button>
+    <div id="side-popover" popover class="y2-popover">Side content</div>
+  </main>
+  <script type="module">
+    import { createPopover } from './components/popover/popover.js'
+    const trigger = document.getElementById('filters-trigger')
+    const handle = createPopover(trigger, { placement: 'bottom-start', sideOffset: 6 })
+    window.popoverHandle = handle
+    window.popoverReady = true
+
+    const sideTrigger = document.getElementById('side-trigger')
+    createPopover(sideTrigger, { placement: 'right', sideOffset: 6 })
+    window.sidePopoverReady = true
+  </script>
+</body>
+</html>

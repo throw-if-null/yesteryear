@@ -25,6 +25,9 @@ export type { MarkdownEditorHandle, MarkdownEditorOptions } from './components/m
 export { createPasswordInput } from './components/password-input/password-input.js'
 export type { PasswordInputHandle } from './components/password-input/password-input.js'
 
+export { createPopover } from './components/popover/popover.js'
+export type { PopoverHandle, PopoverOptions, PopoverPlacement } from './components/popover/popover.js'
+
 export { createSelect } from './components/select/select.js'
 export type { SelectChangeDetail, SelectHandle, SelectOptions, SelectPlacement } from './components/select/select.js'
 

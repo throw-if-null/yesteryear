@@ -108,6 +108,7 @@ export const NoResults: Story = {
     const input = canvasElement.querySelector<HTMLInputElement>('#cb-input')!
     await userEvent.type(input, 'zzz')
     await waitFor(() => expect(canvasElement.querySelector('.y2-combobox-empty')?.hasAttribute('hidden')).toBe(false))
+    await userEvent.clear(input)
   },
 }
 
@@ -133,7 +134,7 @@ export const FormValidation: Story = {
 export const NoJsMarkup: Story = {
   render: () => {
     const root = document.createElement('div')
-    root.innerHTML = `<div class="y2-combobox"><label class="y2-label" for="x">C</label><input class="y2-input y2-combobox-input" id="x" role="combobox" aria-expanded="false" aria-controls="x-list" aria-autocomplete="list" /><div class="y2-combobox-list" role="listbox" id="x-list" hidden><div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="SE">Sweden</div></div><select class="y2-select"><option>Sweden</option></select></div>`
+    root.innerHTML = `<div class="y2-combobox"><label class="y2-label" for="x">C</label><input class="y2-input y2-combobox-input" id="x" role="combobox" aria-expanded="false" aria-controls="x-list" aria-autocomplete="list" /><div class="y2-combobox-list" role="listbox" id="x-list" hidden><div class="y2-combobox-option" role="option" aria-selected="false" data-y2-value="SE">Sweden</div></div><select class="y2-select" aria-label="Country"><option>Sweden</option></select></div>`
     return root
   },
   play: async () => {},

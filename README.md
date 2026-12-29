@@ -383,6 +383,8 @@ accessibility violation anywhere in `<body>`.
   (user/account menu, sign-out control/confirmation).
 - The "Post list recipes" page, `.storybook-native/PostListRecipes.mdx`, documents the blog post list recipe
   pack (PostCard vertical/horizontal, PostList single column and responsive grid).
+- The "Search recipes" page, `.storybook-native/SearchRecipes.mdx`, documents the blog search recipe pack
+  (search field variants, results, loading, no-results and error states).
 
 ### Visual regression
 

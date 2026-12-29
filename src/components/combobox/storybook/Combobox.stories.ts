@@ -7,6 +7,7 @@ function own<T extends { destroy(): void }>(mount: Element, handle: T): T {
   owned.set(mount, [...(owned.get(mount) ?? []), handle])
   return handle
 }
+
 function destroyOwned(mount: Element): void {
   for (const handle of owned.get(mount) ?? []) handle.destroy()
   owned.delete(mount)
@@ -57,7 +58,6 @@ export const Filtering: Story = {
     await userEvent.type(input, 'sw')
     await waitFor(() => expect(canvasElement.querySelector('#opt-GB')?.hasAttribute('hidden')).toBe(true))
     await waitFor(() => expect(canvasElement.querySelector('#opt-SE')?.hasAttribute('hidden')).toBe(false))
-    destroyOwned(canvasElement)
   },
 }
 
@@ -69,7 +69,6 @@ export const KeyboardNavigation: Story = {
     await waitFor(() => expect(input.getAttribute('aria-activedescendant')).toBe('opt-SE'))
     await userEvent.keyboard('{ArrowDown}')
     await waitFor(() => expect(input.getAttribute('aria-activedescendant')).toBe('opt-GB'))
-    destroyOwned(canvasElement)
   },
 }
 
@@ -79,7 +78,6 @@ export const Selection: Story = {
     input.focus()
     await userEvent.keyboard('{ArrowDown}{Enter}')
     await waitFor(() => expect(input.value).toBe('Sweden'))
-    destroyOwned(canvasElement)
   },
 }
 
@@ -92,7 +90,6 @@ export const ClearRevert: Story = {
     await userEvent.type(input, 'x')
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(input.value).toBe('Sweden'))
-    destroyOwned(canvasElement)
   },
 }
 
@@ -103,7 +100,6 @@ export const DisabledOption: Story = {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
     // Finland disabled: value unchanged
     await waitFor(() => expect(input.value).not.toBe('Finland'))
-    destroyOwned(canvasElement)
   },
 }
 
@@ -112,7 +108,6 @@ export const NoResults: Story = {
     const input = canvasElement.querySelector<HTMLInputElement>('#cb-input')!
     await userEvent.type(input, 'zzz')
     await waitFor(() => expect(canvasElement.querySelector('.y2-combobox-empty')?.hasAttribute('hidden')).toBe(false))
-    destroyOwned(canvasElement)
   },
 }
 
@@ -123,9 +118,7 @@ export const LoadingState: Story = {
     container.setAttribute('data-loading', 'true')
     return el
   },
-  play: async ({ canvasElement }) => {
-    destroyOwned(canvasElement)
-  },
+  play: async () => {},
 }
 
 export const FormValidation: Story = {
@@ -134,9 +127,7 @@ export const FormValidation: Story = {
     form.appendChild(render(canvasElement))
     return form
   },
-  play: async ({ canvasElement }) => {
-    destroyOwned(canvasElement)
-  },
+  play: async () => {},
 }
 
 export const NoJsMarkup: Story = {

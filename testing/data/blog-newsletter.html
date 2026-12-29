@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blog newsletter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Newsletter</h1>
+
+  <section id="inline">
+    <h2>Inline signup</h2>
+    <form id="newsletter" method="post" action="/newsletter/subscribe" novalidate style="display: flex; flex-wrap: wrap; gap: 8px; align-items: end; max-width: 480px">
+      <div class="y2-field" style="flex: 1 1 240px">
+        <label class="y2-label" for="email">Email</label>
+        <input class="y2-input" id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Subscribe</button>
+    </form>
+  </section>
+
+  <section id="states">
+    <h2>States</h2>
+
+    <div class="y2-alert" data-y2-variant="success" role="status" id="success-alert">
+      <div>
+        <p class="y2-alert-title">Check your inbox</p>
+        <p class="y2-alert-description">We sent a confirmation link. Confirm to finish subscribing.</p>
+      </div>
+    </div>
+
+    <div class="y2-alert" data-y2-variant="danger" role="alert" id="error-alert">
+      <div>
+        <p class="y2-alert-title">Could not subscribe</p>
+        <p class="y2-alert-description">Check your connection and try again.</p>
+      </div>
+    </div>
+    <button type="button" class="y2-button" data-y2-variant="secondary" id="retry">Retry</button>
+
+    <button type="submit" class="y2-button" data-y2-variant="primary" disabled aria-busy="true" id="submitting-button">
+      <span class="y2-spinner" aria-hidden="true"></span> Subscribing…
+    </button>
+
+    <div class="y2-field" style="max-width: 360px">
+      <label class="y2-label" for="invalid-email">Email</label>
+      <input class="y2-input" id="invalid-email" name="email" type="email" autocomplete="email" required
+             aria-invalid="true" aria-describedby="invalid-error">
+      <p class="y2-field-error" id="invalid-error">Enter a valid email address.</p>
+    </div>
+  </section>
+
+  <section id="consent">
+    <h2>Consent</h2>
+    <form id="consent-form" method="post" action="/newsletter/subscribe" novalidate style="display: grid; gap: 8px; max-width: 360px">
+      <div class="y2-field">
+        <label class="y2-label" for="consent-email">Email</label>
+        <input class="y2-input" id="consent-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <label class="y2-checkbox">
+        <input type="checkbox" class="y2-checkbox-input" name="consent" required id="consent-checkbox">
+        <span>I agree to receive the newsletter and accept the privacy policy.</span>
+      </label>
+      <button type="submit" class="y2-button" data-y2-variant="primary">Subscribe</button>
+    </form>
+  </section>
+
+  <section id="footer">
+    <h2>Footer signup</h2>
+    <div style="max-width: 420px; display: grid; gap: 8px">
+      <p class="y2-overline">Newsletter</p>
+      <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Get the latest posts in your inbox.</p>
+      <form method="post" action="/newsletter/subscribe" novalidate style="display: grid; gap: 8px">
+        <div class="y2-field">
+          <label class="y2-label" for="footer-email">Email</label>
+          <input class="y2-input" id="footer-email" name="email" type="email" autocomplete="email" required
+                 aria-describedby="footer-error">
+          <p class="y2-field-error" id="footer-error">Enter an email address, like name@example.com.</p>
+        </div>
+        <div style="position: absolute; left: -9999px" aria-hidden="true">
+          <label for="footer-website">Website</label>
+          <input type="text" id="footer-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <button type="submit" class="y2-button" data-y2-variant="primary">Subscribe</button>
+      </form>
+      <p class="y2-text" data-y2-size="xs" data-y2-tone="muted">
+        We only email you about new posts. Unsubscribe any time. See our privacy policy.
+      </p>
+    </div>
+  </section>
+
+  <h2>Plain form (no scripts)</h2>
+  <form id="plain" method="post" action="/newsletter/subscribe">
+    <label class="y2-label" for="plain-email">Email</label>
+    <input class="y2-input" id="plain-email" name="email" type="email" autocomplete="email" required>
+    <button type="submit" class="y2-button" data-y2-variant="primary">Subscribe</button>
+  </form>
+</body>
+</html>

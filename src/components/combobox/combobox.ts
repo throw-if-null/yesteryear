@@ -310,22 +310,28 @@ export function createCombobox(input: HTMLInputElement, options: ComboboxOptions
     }
     if (key === 'ArrowDown') {
       event.preventDefault()
-      if (!isOpen()) open()
-      const visible = visibleOptions()
-      if (visible.length === 0) return
-      const currentIdx = visible.findIndex(o => o.id === activeId())
-      const next = currentIdx < 0 ? visible[0] : visible[(currentIdx + 1) % visible.length]
-      moveActive(next)
+      const wasOpen = isOpen()
+      if (!wasOpen) open()
+      if (wasOpen) {
+        const visible = visibleOptions()
+        if (visible.length === 0) return
+        const currentIdx = visible.findIndex(o => o.id === activeId())
+        const next = currentIdx < 0 ? visible[0] : visible[(currentIdx + 1) % visible.length]
+        moveActive(next)
+      }
       return
     }
     if (key === 'ArrowUp') {
       event.preventDefault()
-      if (!isOpen()) open()
-      const visible = visibleOptions()
-      if (visible.length === 0) return
-      const currentIdx = visible.findIndex(o => o.id === activeId())
-      const next = currentIdx <= 0 ? visible[visible.length - 1] : visible[currentIdx - 1]
-      moveActive(next)
+      const wasOpen = isOpen()
+      if (!wasOpen) open()
+      if (wasOpen) {
+        const visible = visibleOptions()
+        if (visible.length === 0) return
+        const currentIdx = visible.findIndex(o => o.id === activeId())
+        const next = currentIdx <= 0 ? visible[visible.length - 1] : visible[currentIdx - 1]
+        moveActive(next)
+      }
       return
     }
     if (key === 'Home') {

@@ -136,3 +136,51 @@ orchestrator who reviews the report — except this gate. Before presenting any 
   the same change: a new story gets a row, a renamed selector gets the probe's update. The probes
   run one story per page, so ids repeated across a family's stories are safe there.
 
+## 10. Refreshing visual baselines — whoever lands a rendering change
+
+A red `Visual / compare` on a pull request that changes a rendering input (`RENDERING_INPUTS`
+in `.github/workflows/visual.yml`, D-15) is one of two things, and only one of them is fixed by
+refreshing the baselines:
+
+- **The pull request's own intended rendering change** — new or reworked stories, changed
+  markup or styles. A new story fails compare until its first baseline exists, so the refresh
+  is a closing step of the change, not an exception.
+- **A diff the pull request does not intend.** §5 applies: stop, measure the blast radius from
+  the `visual-diffs` artifact, report. Never refresh past an unexpected diff — the refreshed
+  baseline hides a regression or a false value-identity premise, and history keeps no record
+  that anything moved.
+
+The refresh runs only through CI. Baselines come from no other source (D-09, D-14): never edit
+`native-visual/__screenshots__/` by hand, never commit a locally rendered PNG, never run
+`--update` outside the workflow. Local `npm run test:visual` with `UI_VISUAL=1` compares and
+writes none. A dispatch that changes nothing reports "the generated baselines equal the
+committed ones" and opens no pull request: the branch's baselines already match its stories.
+
+The procedure (README's [Visual regression](../README.md#visual-regression) owns the details):
+
+1. Finish the branch's rendering edits first: the dispatch regenerates every story, and any
+   later rendering edit re-reddens the compare and needs another dispatch.
+2. Run the Visual workflow manually **on the branch** (Actions → Visual → Run workflow).
+   `generate` re-renders every story in the three palettes from an empty folder — a removed
+   story loses its screenshots — and `propose` opens `visual-baselines/<run id>` against the
+   branch. It must be a branch dispatch; the job skips a tag or a SHA.
+3. Audit the baseline pull request's image diff: it is the blast-radius report. Every changed
+   image either maps to a change the pull request's body declares, or is pixel-identical to
+   the eye — D-33's measured antialiasing jitter (≤ 64 pixels) passes compare already, so a
+   visible difference is never jitter. A visible difference outside the declared scope is a
+   stop-and-report, not a merge.
+4. Merge the baseline pull request with the documented bypass (D-37), the one the
+   "Version packages" pull request uses. It carries no checks by design — GitHub runs no
+   workflow on a pull request `GITHUB_TOKEN` opens — so nothing re-dispatched will add them,
+   and no other route around the missing checks exists.
+5. Merging it into the branch changes `native-visual/`, itself a rendering input, so the
+   feature pull request's compare re-runs against the merged baselines and passes.
+6. Report in the feature pull request's body: the baseline pull request's link, the image
+   categories (added, changed, removed), and the audit's result. §8's gate reads this section
+   like any guarantee: an image in the diff that no line of the report explains fails the
+   gate.
+
+A story whose pre-play render is byte-identical to another story's never enters the matrix:
+add it to `EXCLUDED_STORIES` in `native-visual/visual.test.ts` with its reason (UI-076). It
+needs no baseline, and compare does not miss it.
+

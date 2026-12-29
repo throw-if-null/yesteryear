@@ -172,10 +172,7 @@ export function createCombobox(input: HTMLInputElement, options: ComboboxOptions
   const visibleOptions = () => options_().filter(o => !o.hidden)
 
   const moveActive = (option: HTMLElement | null) => {
-    if (option) {
-      setActive(option)
-      try { option.scrollIntoView({ block: 'nearest' }) } catch { /* ignore */ }
-    }
+    if (option) setActive(option)
   }
 
   const open = () => {
@@ -310,28 +307,20 @@ export function createCombobox(input: HTMLInputElement, options: ComboboxOptions
     }
     if (key === 'ArrowDown') {
       event.preventDefault()
-      const wasOpen = isOpen()
-      if (!wasOpen) open()
-      if (wasOpen) {
-        const visible = visibleOptions()
-        if (visible.length === 0) return
-        const currentIdx = visible.findIndex(o => o.id === activeId())
-        const next = currentIdx < 0 ? visible[0] : visible[(currentIdx + 1) % visible.length]
-        moveActive(next)
-      }
+      if (!isOpen()) { open(); return }
+      const visible = visibleOptions()
+      if (!visible.length) return
+      const currentIdx = visible.findIndex(o => o.id === activeId())
+      moveActive(currentIdx < 0 ? visible[0] : visible[(currentIdx + 1) % visible.length])
       return
     }
     if (key === 'ArrowUp') {
       event.preventDefault()
-      const wasOpen = isOpen()
-      if (!wasOpen) open()
-      if (wasOpen) {
-        const visible = visibleOptions()
-        if (visible.length === 0) return
-        const currentIdx = visible.findIndex(o => o.id === activeId())
-        const next = currentIdx <= 0 ? visible[visible.length - 1] : visible[currentIdx - 1]
-        moveActive(next)
-      }
+      if (!isOpen()) { open(); return }
+      const visible = visibleOptions()
+      if (!visible.length) return
+      const currentIdx = visible.findIndex(o => o.id === activeId())
+      moveActive(currentIdx <= 0 ? visible[visible.length - 1] : visible[currentIdx - 1])
       return
     }
     if (key === 'Home') {

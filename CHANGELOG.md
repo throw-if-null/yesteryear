@@ -1,5 +1,13 @@
 # @throw-if-null/ui
 
+## 3.4.0
+
+### Minor Changes
+
+- ab8e8f7: Document and polish `<input type="date">` under the `y2-input` class: the Input page
+  covers the date type, its ISO value and validation contract and the engine picker, and
+  the calendar-picker indicator takes the pointer cursor.
+
 ## 3.3.0
 
 ### Minor Changes

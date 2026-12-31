@@ -6,14 +6,23 @@ import { browserFloor } from '../../../../.storybook-native/browser-floor'
 
 # Input
 
-The `y2-input` class styles a single-line `<input>`. The `y2-input-group` class frames one input with
-a decorative leading icon, for example a search field. Input has no controller.
+The `y2-input` class styles a single-line `<input>`, including `<input type="date">`. The
+`y2-input-group` class frames one input with a decorative leading icon, for example a
+search field. Input has no controller.
 
 ## Markup
 
 ```html
 <label class="y2-label" for="item-name">Name</label>
 <input class="y2-input" id="item-name" name="name">
+```
+
+A date input for a publish date (the value is ISO `YYYY-MM-DD`; the displayed format
+follows the browser locale):
+
+```html
+<label class="y2-label" for="publish-date">Publish date</label>
+<input class="y2-input" id="publish-date" name="publishDate" type="date">
 ```
 
 An input group holds one `y2-input` and an icon that is hidden from assistive technology:
@@ -37,7 +46,7 @@ An input group holds one `y2-input` and an icon that is hidden from assistive te
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`y2-input`</td><td>`<input>` of a text type, such as `text`, `number`, `url` or `search`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-input`</td><td>`<input>` of a text type, such as `text`, `number`, `url` or `search`, or `<input type="date">`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`id`</td><td>`<input>`, referenced by the `for` of its label</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`disabled`</td><td>`<input>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`placeholder`</td><td>`<input>`</td><td>text</td><td></td><td>consumer</td></tr>
@@ -64,11 +73,19 @@ focus ring is a 2px outline in `--y2-color-focus`, shown on `:focus-visible`. In
 on the group while any element inside it has focus (`:focus-within`). A disabled input is out of the Tab
 order and cannot be focused.
 
+For `<input type="date">` the browser handles every key: digits fill the segments in the browser's locale
+order, the arrow keys move and step the segments, and Enter, Space or the calendar indicator opens the
+engine's picker. The package adds no controller; the indicator carries `cursor: pointer`. Whether the
+engine's picker opens is platform behavior, checked by hand in a real browser with trusted input.
+
 ## Forms
 
 The input submits its `value` under its `name`, and a form reset restores the `value` attribute. A disabled
 input submits nothing. `required`, `min`, `max`, `step` and `pattern` use the browser's validation. The
 group is a plain `<div>` and submits nothing itself.
+
+For `<input type="date">` the value is ISO `YYYY-MM-DD` (the displayed format follows the browser locale),
+`required`, `min` and `max` validate natively, and `placeholder` is ignored.
 
 ## Without JavaScript
 
@@ -76,7 +93,10 @@ Input and InputGroup work without JavaScript.
 
 ## Browser caveats
 
-None: the input is a native form control styled with plain CSS at the browser floor, {browserFloor}.
+The input is a native form control styled with plain CSS at the browser floor, {browserFloor}. On iOS
+Safari a date input renders as a segmented control that opens a modal wheel picker and does not honor
+the height and padding the same way; this is platform behavior, stated as such. Only `type="date"` is
+covered by this page; the other date and time types are not.
 
 ## Migrating from 0.7
 

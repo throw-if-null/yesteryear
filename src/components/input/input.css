@@ -67,3 +67,7 @@
   border-radius: 0;
   outline: none;
 }
+
+.y2-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}

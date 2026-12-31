@@ -4,6 +4,21 @@
       "runner": "story-native",
       "file": "src/components/input/storybook/Input.stories.ts",
       "name": "Search With Icon"
+    },
+    "date-only": {
+      "runner": "story-native",
+      "file": "src/components/input/storybook/Input.stories.ts",
+      "name": "Date Only"
+    },
+    "date-disabled": {
+      "runner": "story-native",
+      "file": "src/components/input/storybook/Input.stories.ts",
+      "name": "Date Disabled"
+    },
+    "date-invalid": {
+      "runner": "story-native",
+      "file": "src/components/input/storybook/Input.stories.ts",
+      "name": "Date Invalid"
     }
   },
   "mutations": [
@@ -22,6 +37,30 @@
       "find": " aria-hidden=\"true\"",
       "replace": "",
       "test": "search-with-icon"
+    },
+    {
+      "id": "date-type-dropped",
+      "criterion": "date-value-typed",
+      "file": "src/components/input/storybook/Input.stories.ts",
+      "find": "      <input class=\"y2-input\" id=\"publish-date\" name=\"publishDate\" type=\"date\">",
+      "replace": "      <input class=\"y2-input\" id=\"publish-date\" name=\"publishDate\" type=\"text\">",
+      "test": "date-only"
+    },
+    {
+      "id": "date-disabled-removed",
+      "criterion": "date-disabled-match",
+      "file": "src/components/input/storybook/Input.stories.ts",
+      "find": "<input class=\"y2-input\" type=\"date\" value=\"2026-12-30\" aria-label=\"Publish date\" disabled style=\"width: 280px\">",
+      "replace": "<input class=\"y2-input\" type=\"date\" value=\"2026-12-30\" aria-label=\"Publish date\" style=\"width: 280px\">",
+      "test": "date-disabled"
+    },
+    {
+      "id": "date-invalid-removed",
+      "criterion": "date-invalid-accent",
+      "file": "src/components/input/storybook/Input.stories.ts",
+      "find": "             aria-describedby=\"publish-date-hint publish-date-error\" aria-invalid=\"true\" required>",
+      "replace": "             aria-describedby=\"publish-date-hint publish-date-error\" required>",
+      "test": "date-invalid"
     }
   ]
 }
